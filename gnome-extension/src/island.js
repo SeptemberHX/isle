@@ -518,6 +518,9 @@ export const Island = GObject.registerClass({
     morph(size, view) {
         // Content travels with the shape: out with it as it grows, in from it as it shrinks.
         const growing = size.height + size.width > this._height.target + this._width.target;
+        // The view kept, only its width another: its sides keep to the island's ends on the way (see `_sync`). Not
+        // from a shape still on its way from another view's, whose ends are far from this one's.
+        this._riding = view === this._view && (this._riding || this._width.settled);
         this._pointerAtMorph = global.get_pointer();
         this._width.setTarget(size.width);
         this._height.setTarget(size.height);
@@ -844,6 +847,7 @@ export const Island = GObject.registerClass({
             if (view.visible)
                 this._placeView(view);
         }
+        this._view?.rideEnds?.(this._riding ? Math.round((width - this._width.target) / 2) : 0);
         this._backdropShape = {outerWidth, height, margin, width, room};
         this._placeBackdrop();
         this._syncShape();

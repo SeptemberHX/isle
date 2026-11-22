@@ -341,8 +341,13 @@ export class TopBar extends Signals.EventEmitter {
     _otherBars() {
         return Main.uiGroup.get_children()
             .filter(box => box.name === 'panelBox' && box !== Main.layoutManager.panelBox)
-            .map(box => ({box, clock: box.get_first_child()?.statusArea?.dateMenu}))
+            .map(box => ({box, panel: box.get_first_child(), clock: box.get_first_child()?.statusArea?.dateMenu}))
             .filter(({clock}) => clock && clock !== this._dateMenu);
+    }
+
+    /** Those bars themselves: Isle gives them the colour and text it gives GNOME's own, one bar on every display. */
+    _otherPanels() {
+        return this._otherBars().map(({panel}) => panel);
     }
 
     /** Looks at the other bars again once the stage's group has settled (a bar is filled after it is added). */
@@ -358,6 +363,8 @@ export class TopBar extends Signals.EventEmitter {
 
     /** Hides the clock of each other bar on a display the island is on, and shows it again on one it left. */
     _syncOtherBars() {
+        if (!this._destroyed)
+            this._applyStyle();
         const under = new Set(this._otherBars()
             .filter(({box}) => this._islandMonitors.has(Main.layoutManager.findIndexForActor(box)))
             .map(({clock}) => clock));
@@ -548,13 +555,16 @@ export class TopBar extends Signals.EventEmitter {
         // Its colour left to the theme or another extension (#63): nor its text's white and shadow, which go with
         // Isle's colours. Its height is still Isle's, round the island.
         const colored = styled && this.colors;
-        setStyleClasses(Main.panel, {
-            [BAR_CLASS]: colored,
-            [COMPACT_BAR_CLASS]: styled && this._settings.get_boolean('compact-top-bar'),
-            [NOTCH_BAR_CLASS]: styled && inBar,
-            [PILL_BAR_CLASS]: styled && inBar && this._settings.get_string('island-shape') === 'pill',
-            [GLASS_BAR_CLASS]: colored && this.opacity < SHADOW_BELOW,
-        });
+        // Other extensions' bars on the other displays as GNOME's own.
+        for (const panel of [Main.panel, ...this._otherPanels()]) {
+            setStyleClasses(panel, {
+                [BAR_CLASS]: colored,
+                [COMPACT_BAR_CLASS]: styled && this._settings.get_boolean('compact-top-bar'),
+                [NOTCH_BAR_CLASS]: styled && inBar,
+                [PILL_BAR_CLASS]: styled && inBar && this._settings.get_string('island-shape') === 'pill',
+                [GLASS_BAR_CLASS]: colored && this.opacity < SHADOW_BELOW,
+            });
+        }
     }
 
     /** Whether Isle colours the bar (Settings), from glass to black; off, it keeps the colour the theme or another
@@ -600,15 +610,21 @@ export class TopBar extends Signals.EventEmitter {
 
     /** The bar's style with Isle's colour at `opacity`, the rest of it left alone: the current one itself when
      * Isle's colour is already in effect there. */
-    _wantedStyle(opacity = this._color) {
+    _wantedStyle(opacity = this._color, panel = Main.panel) {
         const rule = this._barRule(opacity);
         if (rule)
             this._own.add(normalized(rule));
-        return restyle(Main.panel.get_style(), rule ? [rule] : [], text => this._own.has(text));
+        return restyle(panel.get_style(), rule ? [rule] : [], text => this._own.has(text));
     }
 
     /** Sets Isle's colour, leaving the rest of the style alone; writes nothing when it is in effect already. */
     _syncColor(opacity = this._color) {
+        // Other extensions' bars on the other displays too (see `_otherPanels`): one colour on every display.
+        for (const panel of this._otherPanels()) {
+            const wanted = this._wantedStyle(opacity, panel);
+            if (wanted !== panel.get_style())
+                panel.set_style(wanted);
+        }
         const wanted = this._wantedStyle(opacity);
         if (wanted === Main.panel.get_style())
             return;
@@ -648,6 +664,7 @@ export class TopBar extends Signals.EventEmitter {
             GLib.source_remove(this._otherBarsId);
         this._otherBarsId = 0;
         // Other extensions' clocks as they were.
+        this._destroyed = true;
         this._islandMonitors = new Set();
         this._syncOtherBars();
         this._barClock?.destroy();
@@ -661,10 +678,12 @@ export class TopBar extends Signals.EventEmitter {
 
         // No colour of Isle's: the theme's again.
         this._syncColor(null);
-        setStyleClasses(Main.panel, {
-            [BAR_CLASS]: false, [COMPACT_BAR_CLASS]: false, [NOTCH_BAR_CLASS]: false, [PILL_BAR_CLASS]: false,
-            [GLASS_BAR_CLASS]: false,
-        });
+        for (const panel of [Main.panel, ...this._otherPanels()]) {
+            setStyleClasses(panel, {
+                [BAR_CLASS]: false, [COMPACT_BAR_CLASS]: false, [NOTCH_BAR_CLASS]: false, [PILL_BAR_CLASS]: false,
+                [GLASS_BAR_CLASS]: false,
+            });
+        }
         this._dateMenu.set_width(-1);
         this._dateMenu.opacity = 255;
         this._dateMenu.reactive = true;

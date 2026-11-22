@@ -12,6 +12,7 @@ import Cairo from 'cairo';
 import GdkPixbuf from 'gi://GdkPixbuf';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import {Cat} from './cat.js';
@@ -52,9 +53,19 @@ class Companion extends St.DrawingArea {
         this._tickMs = 0;
         /** The strip of the expression playing: {expression, surface}, let go once it is over. */
         this._sheet = null;
+        /** Where the pointer was at the last step, and when it last moved: its speed, and keys told from it. */
+        this._pointer = null;
+        this._movedAt = 0;
+        // Something copied: a cat has a sniff at it.
+        this._selection = global.display.get_selection();
+        this._copied = this._selection.connect('owner-changed', (_selection, type) => {
+            if (type === Meta.SelectionType.SELECTION_CLIPBOARD)
+                this._pet.notice?.('copy');
+        });
         this.connect('repaint', area => this._paint(area));
         this.connect('notify::mapped', () => this._sync());
         this.connect('destroy', () => {
+            this._selection.disconnect(this._copied);
             this._stop();
             this._dropSheet();
         });
@@ -84,6 +95,30 @@ class Companion extends St.DrawingArea {
 
     _resize() {
         this.set_size(Math.round(px(this._height) * WIDTH / HEIGHT), px(this._height));
+    }
+
+    /** Whether stage (`x`, `y`) is on a cat: it is stroked, poked and petted there, where the eyes are not. */
+    touches(x, y) {
+        if (!this.mapped || !(this._pet instanceof Cat))
+            return false;
+        const [left, top] = this.get_transformed_position();
+        const [width, height] = this.get_transformed_size();
+        return x >= left && x < left + width && y >= top && y < top + height;
+    }
+
+    /** A click on the cat. */
+    poke() {
+        this._pet.poke?.();
+    }
+
+    /** The wheel turned on the cat. */
+    stroke() {
+        this._pet.stroke?.();
+    }
+
+    /** Something went on for a cat to look at: 'alert'. */
+    notice(name) {
+        this._pet.notice?.(name);
     }
 
     /** Pleased: something was just done (a focus session, a reminder, a file put on the shelf). */
@@ -132,6 +167,17 @@ class Companion extends St.DrawingArea {
         const dy = placed ? (pointerY - y) / unit : 15;
         const idle = this._monitor.get_idletime() / 1000;
         const pet = this._pet;
+        if (pet.sense) {
+            // How fast the pointer goes, in the cat's units a second. Input with the pointer still is keys.
+            const before = this._pointer ?? [pointerX, pointerY];
+            const speed = dt > 0 ? Math.hypot(pointerX - before[0], pointerY - before[1]) / unit / dt : 0;
+            if (speed > 0)
+                this._movedAt = now;
+            const hour = new Date().getHours();
+            pet.sense({dx, dy, speed, over: this.touches(pointerX, pointerY), typing: idle < 0.4 && now - this._movedAt > 0.8,
+                night: hour >= 23 || hour < 6});
+        }
+        this._pointer = [pointerX, pointerY];
         pet.noticeIdle(idle, now);
         pet.advance(dt, true);
         const state = stateFor(pet, {now, idle, focusing: this.focusing, worried: this.worried, singing: this.singing,

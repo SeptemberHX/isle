@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {ACT_NAMES, Cat, HEIGHT, STYLES, WIDTH} from '../../gnome-extension/src/cat.js';
+import {ACT_NAMES, Cat, HEIGHT, IDLE_ACTS, STYLES, WIDTH} from '../../gnome-extension/src/cat.js';
 import {stateFor} from '../../gnome-extension/src/pet.js';
 
 const calm = {now: 0, focusing: false, worried: false, singing: false, alerting: false, hovered: false, idle: 0};
@@ -103,7 +103,7 @@ test('awake it does each thing of its own in turn, and comes back to sit', () =>
     const done = new Set();
     for (let frame = 0; frame < 20 * 400; frame++) {
         const t = frame / 20;
-        cat.step('awake', t, 1 / 20, [Math.sin(t / 3) * 3, 0], true);
+        cat.step('awake', t, 1 / 20, [0, 0], true);
         if (cat.act)
             done.add(cat.act.name);
         const {box, pen} = recorder();
@@ -111,7 +111,8 @@ test('awake it does each thing of its own in turn, and comes back to sit', () =>
         assert.ok(inBox(box), `${cat.act?.name ?? cat.rest} at ${t} s: ${JSON.stringify({...box, colours: undefined})}`);
         assert.ok(Math.abs(cat.px) <= 5.001);
     }
-    assert.deepEqual([...done].sort(), [...ACT_NAMES].sort());
+    // By day, the pointer far off and still: all it does unasked, and nothing else.
+    assert.deepEqual([...done].sort(), [...IDLE_ACTS].sort());
 });
 
 test('anything it does, from anywhere in its box and looking either way, stays in the box', () => {
@@ -132,19 +133,104 @@ test('anything it does, from anywhere in its box and looking either way, stays i
     }
 });
 
-test('the pointer beside it makes it ready to pounce, right over it strokes it', () => {
+// Steps `cat` for `seconds` in `state`, the pointer where `pointer(t)` says ({dx, dy, speed, over, typing, night});
+// returns the names of what it did.
+function live(cat, state, seconds, pointer, from = 0) {
+    const did = [];
+    for (let frame = 0; frame < seconds * 20; frame++) {
+        const t = from + frame / 20;
+        const p = {dx: 0, dy: 15, speed: 0, over: false, typing: false, night: false, ...pointer(t)};
+        cat.sense(p);
+        cat.step(state, t, 1 / 20, [Math.max(-3, Math.min(3, p.dx / 28)), 0], true);
+        if (cat.act && did.at(-1) !== cat.act.name)
+            did.push(cat.act.name);
+        const {box, pen} = recorder();
+        cat.draw(pen, WIDTH / 2, t);
+        assert.ok(inBox(box), `${cat.act?.name ?? state} at ${t} s: ${JSON.stringify({...box, colours: undefined})}`);
+    }
+    return did;
+}
+
+test('it faces the pointer, and goes to the end of its box the pointer is far off at', () => {
     const cat = new Cat();
-    cat.step('curious', 0, 1 / 20, [-2, 0], true);
+    live(cat, 'awake', 3, () => ({dx: -60}));
     assert.equal(cat.dir, -1);
-    assert.ok(cat._pounce > 0);
-    for (let frame = 1; frame < 60; frame++)
-        cat.step('curious', frame / 20, 1 / 20, [0.1, 0], true);
-    assert.ok(cat.props.some(prop => prop.kind === 'purr'));
-    // Not ready to pounce again at once.
-    cat.step('awake', 3, 1 / 20, [0, 0], true);
-    cat.step('curious', 3.05, 1 / 20, [2, 0], true);
-    assert.equal(cat._pounce, 0);
+    const did = live(cat, 'awake', 12, () => ({dx: 400}), 3);
+    assert.ok(did.includes('walk'), did.join());
+    assert.ok(Math.abs(cat.px - 5) < 0.1);
     assert.equal(cat.dir, 1);
+});
+
+test('a pointer that comes by is watched, batted at while it moves, and pounced on', () => {
+    const cat = new Cat();
+    const did = live(cat, 'curious', 6, t => ({dx: 20 + Math.sin(t * 3) * 6, dy: 20, speed: 60}));
+    assert.ok(cat._batting > 0);
+    assert.ok(did.includes('pounce'), did.join());
+    // Not pounced on again at once.
+    assert.equal(live(cat, 'curious', 5, t => ({dx: -20 + Math.sin(t * 3) * 6, dy: 20, speed: 60}), 6).filter(name => name === 'pounce').length, 0);
+});
+
+test('a pointer that shoots past startles it, one that goes round it makes it dizzy, one that stops bores it', () => {
+    const fast = new Cat();
+    assert.deepEqual(live(fast, 'curious', 1.5, t => ({dx: 20, dy: 20, speed: t < 0.2 ? 2000 : 0})), ['startle']);
+    const round = new Cat();
+    const did = live(round, 'curious', 4, t => ({dx: Math.cos(t * 6) * 25, dy: 14 + Math.sin(t * 6) * 12, speed: 150}));
+    assert.ok(did.includes('dizzy'), did.join());
+    // Still for long, it goes back to what it does of itself; moved, it is watched again.
+    const still = new Cat();
+    const idle = live(still, 'curious', 16, () => ({dx: 30, dy: 30}));
+    assert.ok(still._bored);
+    assert.ok(idle.some(name => IDLE_ACTS.includes(name)), idle.join());
+    live(still, 'curious', 0.2, () => ({dx: 30, dy: 30, speed: 80}), 16);
+    assert.equal(still._bored, false);
+});
+
+test('the pointer on it strokes it, a click pokes it, the wheel has it lean in', () => {
+    const cat = new Cat();
+    live(cat, 'curious', 3, () => ({over: true, speed: 20}));
+    assert.ok(cat.props.some(prop => prop.kind === 'purr'));
+    assert.equal(cat.act, null);
+    // Three pokes each get their own answer; poked on and on, it turns its back.
+    const answers = [];
+    for (let poke = 0; poke < 2; poke++) {
+        cat.poke();
+        answers.push(cat.act.name);
+        live(cat, 'curious', 0.5, () => ({over: true}), 3 + poke);
+    }
+    cat.poke();
+    answers.push(cat.act.name);
+    assert.deepEqual(answers, ['hop', 'swat', 'huff']);
+    const before = cat.dir;
+    live(cat, 'curious', 2, () => ({dx: 30 * before, over: false, speed: 50}), 5);
+    assert.equal(cat.act.name, 'huff');
+    assert.equal(cat.dir, before);
+    cat.act = null;
+    cat.stroke();
+    assert.equal(cat.act.name, 'lean');
+    // Asleep it is left to sleep.
+    const asleep = new Cat();
+    asleep.step('sleeping', 0, 1 / 20, [0, 0], true);
+    asleep.poke();
+    asleep.stroke();
+    assert.equal(asleep.act, null);
+});
+
+test('it types along, looks at what comes and what is copied, and is slow at night', () => {
+    const cat = new Cat();
+    assert.deepEqual(live(cat, 'awake', 3.6, () => ({typing: true})), ['type']);
+    // Not again for a while.
+    cat.act = null;
+    assert.ok(!live(cat, 'awake', 8, () => ({typing: true}), 4).includes('type'));
+    const looks = new Cat();
+    looks.notice('alert');
+    assert.deepEqual(live(looks, 'awake', 0.2, () => ({})), ['perk']);
+    looks.act = null;
+    looks.notice('copy');
+    assert.deepEqual(live(looks, 'awake', 0.2, () => ({}), 1), ['sniff']);
+    const late = new Cat();
+    const did = live(late, 'awake', 40, () => ({night: true}));
+    assert.ok(did.includes('yawn') && did.includes('lie'), did.join());
+    assert.ok(!did.includes('zoom') && !did.includes('yarn'));
 });
 
 test('it is pleased, sings and sleeps in more ways than one', () => {

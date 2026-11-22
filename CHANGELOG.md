@@ -22,6 +22,18 @@ All notable changes to Isle are listed here. The format follows
   its tail keeping time; in a focus session it types at a little computer in glasses; in a worry its back goes
   up and its tail out, then it keeps low; it nods off as a loaf, sleeps curled up and dreams of a fish, wakes
   with a stretch, and is pleased in three ways when something is done (`companion-kind`).
+- **The cat minds the pointer, and you.** Wherever the pointer is on the screen it faces it, its eye following,
+  and with the pointer far off to one side it walks to that end of its box to look. Near by, a pointer that
+  moves is batted at with a paw held out to it, one watched a while is leapt on, one that shoots past makes it
+  jump with its back up, one that goes round and round it leaves it dizzy with stars over its head, and one
+  that keeps still for six seconds bores it: it goes back to its own doings until the pointer moves. It can be
+  touched: the pointer resting on the cat strokes it (it purrs, and lies down under the hand after a while)
+  and no longer opens the island, which the rest of the island still does; a click on it is a poke (a hop and
+  a meow, a swat back, or its head pushed into your hand, in turn; three pokes in a row and it turns its back
+  with its tail going); the wheel on it has it stand and lean in. And it minds what you do: it types along for
+  a few seconds when keys have been going a while (told from input with a still pointer; no key is read),
+  pricks its ears when an alert comes, sniffs at what is copied, and late at night (23 to 6) is slow, yawning
+  and lying down.
 - **Brighten, on the Call page.** While the camera is in use, a third round control beside Mute and Open lifts a
   dim picture: each click a level further (Off, Low, Medium, High, then Off), a scroll either way. It turns the
   camera itself through v4l2-ctl (v4l-utils), so the call and its preview show the change at once: brightness and
@@ -97,6 +109,11 @@ All notable changes to Isle are listed here. The format follows
 
 ### Changed
 
+- **The closed island changes shape in one piece.** A song starting or stopping, a call, the timer: what the
+  island showed changed at once and its shape followed after, so signs were cut off by its edge or gone before
+  it had narrowed. Now a sign that leaves fades out first, the signs keep to the island's ends as it widens or
+  narrows, the time glides to its place when the day or the weather beside it comes or goes, and several changes
+  in a row (the next song: paused, played, its lyrics read) change the shape once, not each time.
 - **The display in use is the one the pointer is on.** With Settings → Island → Display on Display in use or All
   displays, the island goes to the display the pointer is on, once closed, not to the one of the window in front.
 - **On all displays, an alert shows on the display in use alone.** The copies on the other displays keep showing
@@ -120,6 +137,9 @@ All notable changes to Isle are listed here. The format follows
 
 ### Fixed
 
+- **The top bar's colour on every display.** With an extension that puts a top bar on each display, Isle coloured
+  GNOME's own alone: the others kept the theme's colour and text. They now take the colour, the white text and its
+  shadow, and the height Isle gives the bar, and give them back when Isle is turned off.
 - Apps page: the bars start and end in one line again in languages whose times differ in width ("1小时14分"
   beside "28分钟"); every row's time takes the width of the widest.
 - Calls in WeChat, Tencent Meeting, Feishu (Lark), DingTalk and QQ are calls: WeChat names its microphone stream

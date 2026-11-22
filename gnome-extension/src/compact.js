@@ -22,7 +22,7 @@ import * as Theme from './theme.js';
 import {watchClock} from './wallClock.js';
 import {Companion} from './companion.js';
 import {degrees, iconName, isStale} from './weather.js';
-import {Art, Bars, LOW_BATTERY, PrivacyDots, RecordingDot, Ring, icon, restsAt} from './widgets.js';
+import {Art, Bars, LOW_BATTERY, PrivacyDots, RecordingDot, Ring, icon, restsAt, slideBy} from './widgets.js';
 
 /** Sizes hanging below the top bar, and inside it with smaller text, in CSS pixels. `clock` is the
  * island with nothing beside the clock, and the least it gets beside an activity. */
@@ -51,6 +51,16 @@ const TEXT_INSET = {hanging: 13, inBar: 10};
 const MOON_GAP = 6;
 /** The music bars' opacity while the song is paused. */
 const PAUSED_OPACITY = 110;
+/** How long a sign that is leaving takes to fade, before the sides are set anew and the island takes its width. */
+const LEAVE_MS = 140;
+/** How long the island waits before it narrows: wider again by then (a song paused and played, the next one's
+ * lyrics come), it never moved. */
+const NARROW_HOLD_MS = 160;
+/** How long the line sung keeps its room once nothing is sung, the song still there (paused, or the next one's
+ * lyrics not read yet). */
+const LYRIC_HOLD_MS = 1500;
+/** How long the time takes to its new place as the day or the weather beside it comes or goes. */
+const GLIDE_MS = 320;
 /** How often the focus ring is redrawn; it moves too slowly to need more. */
 const RING_REFRESH_S = 5;
 /** The focus timer's colour: white while focusing, green on a break. */
@@ -255,12 +265,10 @@ export const CompactView = GObject.registerClass({
 
         this._daemonChanged = daemon.connect('changed', (_daemon, key) => {
             this._petNotices(key);
-            if (['nowPlaying', 'pomodoro', 'share'].includes(key))
-                this._refresh();
+            if (['nowPlaying', 'pomodoro', 'share', 'lyrics'].includes(key))
+                this._refreshSoon();
             else if (key === 'weather')
                 this._syncWeather();
-            else if (key === 'lyrics')
-                this._refresh();
         });
         this._lyricsChanged = settings.connect('changed::closed-lyrics', () => this._refresh());
         this._weatherChanged = ['weather-enabled', 'weather-closed'].map(key =>
@@ -272,8 +280,8 @@ export const CompactView = GObject.registerClass({
             this._refit();
         });
         this._pagesChanged = settings.connect('changed::hidden-pages', () => this._refresh());
-        this._privacyChanged = privacy.connect('changed', () => this._refresh());
-        this._callChanged = call.connect('changed', () => this._refresh());
+        this._privacyChanged = privacy.connect('changed', () => this._refreshSoon());
+        this._callChanged = call.connect('changed', () => this._refreshSoon());
         // Music bars only dance, and the times and the timer's ring only tick, while this view is on screen.
         this.connect('notify::mapped', () => {
             this._syncBars();
@@ -294,6 +302,33 @@ export const CompactView = GObject.registerClass({
             this._refresh();
         }, {now: false});
         this.connect('destroy', () => this._onDestroy());
+    }
+
+    /** Whether stage (`x`, `y`) is on the companion when it is a cat, which takes the pointer for itself: resting
+     * there strokes it and opens nothing. */
+    onPet(x, y) {
+        return this._settings.get_boolean('companion') && this._pet.touches(x, y);
+    }
+
+    /** A click on the cat at stage (`x`, `y`); whether there was a cat to take it. */
+    pokePet(x, y) {
+        if (!this.onPet(x, y))
+            return false;
+        this._pet.poke();
+        return true;
+    }
+
+    /** The wheel on the cat at stage (`x`, `y`); whether there was a cat to take it. */
+    strokePet(x, y) {
+        if (!this.onPet(x, y))
+            return false;
+        this._pet.stroke();
+        return true;
+    }
+
+    /** Something went on for the companion to look at: 'alert'. */
+    petNotice(name) {
+        this._pet.notice(name);
     }
 
     /** The page the side at stage `x` opens (its sign's: music, the timer, a call, notifications), or null for
@@ -406,8 +441,23 @@ export const CompactView = GObject.registerClass({
         const activity = (this._lead.visible && !quiet(this._lead.child)) ||
             (this._right.visible && !beside && !quiet(this._right.child));
         const date = this._settings.get_boolean('clock-date') && !activity && !this._privacy.recording;
+        const weather = this._weatherOn && !activity && !beside && !this._privacy.recording;
+        const coming = [[this._clockDate, date], [this._clockWeather, weather]]
+            .filter(([part, shown]) => shown && !part.visible).map(([part]) => part);
+        if (date !== this._clockDate.visible || weather !== this._clockWeather.visible)
+            this._glideTime();
         this._clockDate.visible = date;
-        this._clockWeather.visible = this._weatherOn && !activity && !beside && !this._privacy.recording;
+        this._clockWeather.visible = weather;
+        // What comes fades in: once shown, as ease() skips to the end on what is not.
+        if (this._clock.mapped && St.Settings.get().enable_animations) {
+            for (const part of coming) {
+                // The day keeps clear with the clock away (see `clockAway`).
+                const opacity = part === this._clockDate && this._clockAway ? 0 : 255;
+                part.remove_transition('opacity');
+                part.opacity = 0;
+                part.ease({opacity, duration: GLIDE_MS, delay: 80, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            }
+        }
         // The time (and the day), each label measured itself, not the row round them, which may still give its size
         // from before; the moon's room on both sides of it.
         let time = 0, moonRoom = 0;
@@ -434,6 +484,33 @@ export const CompactView = GObject.registerClass({
         this._contentWidth = 2 * Math.ceil(width / 2);
     }
 
+    // The day or the weather beside the time is about to come or go: the time glides to its new place rather than
+    // jumping there.
+    _glideTime() {
+        if (!this.mapped || !this._clock.mapped || !St.Settings.get().enable_animations)
+            return;
+        // On screen: the view's middle keeps its place there, whatever width the view and the island take.
+        const time = this._clockTime;
+        const place = () => time.get_transformed_position()[0];
+        const before = place();
+        if (this._glide)
+            time.disconnect(this._glide);
+        // Laid out anew: where it is now, less what it is slid by, is where it goes.
+        this._glide = time.connect('notify::allocation', () => {
+            const offset = Math.round(before - (place() - time.translation_x));
+            time.disconnect(this._glide);
+            this._glide = 0;
+            this._cancel('glide');
+            for (const part of [time, this._meridiem])
+                slideBy(part, 'x', offset, 0, {duration: GLIDE_MS});
+        });
+        // Not laid out anew after all: nothing to glide.
+        this._later('glide', 250, () => {
+            time.disconnect(this._glide);
+            this._glide = 0;
+        });
+    }
+
     /** The island's height sets how far in the signs sit: measured again when it changes. */
     vfunc_allocate(box) {
         super.vfunc_allocate(box);
@@ -447,10 +524,34 @@ export const CompactView = GObject.registerClass({
 
     /** Measures again after a time changed its length, asking for another width if it needs one. */
     _refit() {
-        const widthBefore = this.preferredWidth;
         this._fit();
-        if (this.preferredWidth !== widthBefore)
-            this.emit('width-changed');
+        this._announce();
+    }
+
+    /** Tells the island of another width: at once when wider, after a moment when narrower (see NARROW_HOLD_MS). */
+    _announce(now = false) {
+        const width = this.preferredWidth;
+        if (width === this._announced) {
+            this._cancel('narrow');
+            return;
+        }
+        if (!now && width < this._announced && this.mapped && St.Settings.get().enable_animations) {
+            if (!this._timeouts.narrow)
+                this._later('narrow', NARROW_HOLD_MS, () => this._announce(true));
+            return;
+        }
+        this._cancel('narrow');
+        this._announced = width;
+        this.emit('width-changed');
+    }
+
+    /** The island is `offset` px wider (or, below 0, narrower) at each end than this view, on its way to the
+     * view's width (see island.js `_sync`): the sides keep to its ends, coming and going with them. */
+    rideEnds(offset) {
+        if (this._left.translation_x !== -offset)
+            this._left.translation_x = -offset;
+        if (this._rightSide.translation_x !== offset)
+            this._rightSide.translation_x = offset;
     }
 
     /** Privacy dots are on in Settings and something is using the camera, microphone or screen. */
@@ -464,7 +565,7 @@ export const CompactView = GObject.registerClass({
         if (unseen === this._unseen)
             return;
         this._unseen = unseen;
-        this._refresh();
+        this._refreshSoon();
     }
 
     // The companion is pleased when something is done: a focus session over, a reminder ticked, a file put on
@@ -501,7 +602,7 @@ export const CompactView = GObject.registerClass({
         if (waiting === this._waiting)
             return;
         this._waiting = waiting;
-        this._refresh();
+        this._refreshSoon();
     }
 
     /** Shows a moon before the time while Do Not Disturb is on. */
@@ -509,11 +610,9 @@ export const CompactView = GObject.registerClass({
         if (on === this._moon.visible)
             return;
         // Measured before it shows: the clock alone makes room for it (see `preferredWidth`).
-        const widthBefore = this.preferredWidth;
         this._moon.visible = on;
         this._fit();
-        if (this.preferredWidth !== widthBefore)
-            this.emit('width-changed');
+        this._announce();
     }
 
     /** Shows that isled is not running, on the right before anything else. */
@@ -526,7 +625,7 @@ export const CompactView = GObject.registerClass({
         if (down === Boolean(this._isServiceDown))
             return;
         this._isServiceDown = down;
-        this._refresh();
+        this._refreshSoon();
     }
 
     /** Shows that the assistant works on a request, on the right, first of all. */
@@ -534,7 +633,7 @@ export const CompactView = GObject.registerClass({
         if (busy === Boolean(this._assistantBusy))
             return;
         this._assistantBusy = busy;
-        this._refresh();
+        this._refreshSoon();
     }
 
     /** In a pill (Settings → Shape): its ends round as half its height, and its clock alone narrower. */
@@ -544,6 +643,7 @@ export const CompactView = GObject.registerClass({
         this._pill = pill;
         // Measured afresh, not told: the island reads the width as it shapes itself (see `bodyHeight`).
         this._fit();
+        this._announced = this.preferredWidth;
     }
 
     /** The island's height where the signs sit, in stage pixels, as the controller shapes it: known before it is laid
@@ -553,6 +653,7 @@ export const CompactView = GObject.registerClass({
             return;
         this._pillHeight = height;
         this._fit();
+        this._announced = this.preferredWidth;
     }
 
     /** Fits the view inside the top bar, like a notch, or below it. */
@@ -598,9 +699,8 @@ export const CompactView = GObject.registerClass({
         this._syncBars();
     }
 
-    /** Picks what each side shows, and emits `width-changed` when the island needs another width. */
-    _refresh() {
-        this._refreshed = true;
+    /** What each side shows, from what goes on: the signs, the pages they open, and what they were picked by. */
+    _pick() {
         const {nowPlaying, pomodoro} = this._daemon.state;
         const playing = Playback.isPlaying(nowPlaying);
         // A paused song stays until its player closes, a browser's until it is over; none with the Music page left out.
@@ -608,7 +708,6 @@ export const CompactView = GObject.registerClass({
         const timerActive = pomodoro && pomodoro.phase !== 'idle';
         const recording = this._privacy.recording;
         const onCall = this._call.active;
-        const widthBefore = this.preferredWidth;
 
         // The first activity that applies takes the left: recording, a call, the music, the timer. The next, if any,
         // shows its sign on the right; the rest only on the open island.
@@ -625,58 +724,95 @@ export const CompactView = GObject.registerClass({
         // Left: the activity's sign, else the notifications' bell.
         const timerSign = anyDot ? this._ring : this._timerIcon;
         let left = {recording: this._recordingDot, call: this._phone, music: this._art, timer: timerSign}[primary] ?? null;
-        /** The page each side opens when the pointer rests on it (see `pageAt`). */
-        this._leftPage = {call: 'call', music: 'music', timer: 'focus'}[primary] ?? null;
+        let leftPage = {call: 'call', music: 'music', timer: 'focus'}[primary] ?? null;
         const bell = this._unseen || this._waiting;
         if (!left && bell) {
             left = this._bell;
-            this._leftPage = 'notifications';
+            leftPage = 'notifications';
         }
         // The companion on the left when nothing is there.
         const pet = this._settings.get_boolean('companion');
         if (!left && pet)
             left = this._pet;
-        if (this._lead.child !== left)
-            this._swap(this._lead, left);
-        this._lead.visible = Boolean(left);
         // Right, the first that applies: isled down, the assistant at work, a call's muted microphone, the next
         // activity's sign, what goes with the first (the song's bars, the timer's time left).
         let right = second ? {music: this._secondArt, timer: this._secondRing, call: this._secondPhone}[second]
             : {music: this._bars, timer: anyDot ? null : this._timerTime}[primary] ?? null;
-        this._rightPage = right ? {music: 'music', timer: 'focus', call: 'call'}[second ?? primary] ?? null : null;
+        let rightPage = right ? {music: 'music', timer: 'focus', call: 'call'}[second ?? primary] ?? null : null;
         // Unread with the left taken: the bell on a free right, or in place of the song's bars (they only go
         // with the cover), never before the timer's time left, another activity's sign or what follows.
         // Read ones waiting take a free right only.
         if (bell && left !== this._bell && (!right || (this._unseen && right === this._bars))) {
             right = this._secondBell;
-            this._rightPage = 'notifications';
+            rightPage = 'notifications';
         }
         // The bell alone on the left and the right free: the weather there, not after the time (see `_sideWeather`).
         // The bell on the left: the companion across from it, the weather staying after the time. A song
         // playing: it sings where the music bars would be.
         if (pet && !anyDot && !recording && ((left === this._bell && !right) || right === this._bars)) {
             right = this._pet;
-            this._rightPage = left === this._art ? 'music' : null;
+            rightPage = left === this._art ? 'music' : null;
         }
-        this._pet.singing = playing && primary === 'music';
-        this._pet.focusing = Boolean(pomodoro?.running && pomodoro.phase === 'focus');
         if ((left === this._bell || left === this._pet) && !right && this._weatherOn && !anyDot && !recording) {
             right = this._sideWeather;
-            this._rightPage = this._settings.get_strv('hidden-pages').includes('weather') ? null : 'weather';
+            rightPage = this._settings.get_strv('hidden-pages').includes('weather') ? null : 'weather';
         }
         if (onCall && this._call.muted) {
             right = this._micOff;
-            this._rightPage = 'call';
+            rightPage = 'call';
         }
         if (this._assistantBusy) {
             right = this._assistant;
-            this._rightPage = null;
+            rightPage = null;
         }
-        this._assistant.alive = right === this._assistant;
         if (this._isServiceDown) {
             right = this._serviceDown;
-            this._rightPage = null;
+            rightPage = null;
         }
+        return {left, right, leftPage, rightPage, primary, playing, hasTrack, timerActive, recording, dots, pomodoro,
+            nowPlaying};
+    }
+
+    /** As `_refresh`, for what goes on changing: a sign that is to leave fades out first, the sides set anew
+     * after; what changes meanwhile is shown with it, the island changing shape once. */
+    _refreshSoon() {
+        if (!this._refreshed || !this.mapped || !St.Settings.get().enable_animations) {
+            this._refresh();
+            return;
+        }
+        if (this._timeouts.leave)
+            return;
+        const {left, right} = this._pick();
+        const leaving = [[this._lead, left], [this._right, right]]
+            .filter(([side, sign]) => side.visible && side.child && side.child !== sign).map(([side]) => side.child);
+        if (!leaving.length) {
+            this._refresh();
+            return;
+        }
+        for (const sign of leaving) {
+            sign.remove_transition('opacity');
+            sign.ease({opacity: 0, duration: LEAVE_MS, mode: Clutter.AnimationMode.EASE_IN_QUAD});
+        }
+        this._later('leave', LEAVE_MS, () => this._refresh());
+    }
+
+    /** Picks what each side shows, and emits `width-changed` when the island needs another width. */
+    _refresh() {
+        this._refreshed = true;
+        this._cancel('leave');
+        const {left, right, leftPage, rightPage, primary, playing, hasTrack, timerActive, recording, dots, pomodoro,
+            nowPlaying} = this._pick();
+        /** The page each side opens when the pointer rests on it (see `pageAt`). */
+        this._leftPage = leftPage;
+        this._rightPage = rightPage;
+        const stays = [this._lead, this._right].filter(side => side.child === (side === this._lead ? left : right))
+            .map(side => side.child);
+        if (this._lead.child !== left)
+            this._swap(this._lead, left);
+        this._lead.visible = Boolean(left);
+        this._pet.singing = playing && primary === 'music';
+        this._pet.focusing = Boolean(pomodoro?.running && pomodoro.phase === 'focus');
+        this._assistant.alive = right === this._assistant;
         // Both sides taken: the unread bell is a red dot on the left sign.
         this._leadBadge.visible = Boolean(this._unseen && left && left !== this._bell && right !== this._secondBell);
         for (const sign of [this._bell, this._secondBell])
@@ -694,6 +830,12 @@ export const CompactView = GObject.registerClass({
             const opacity = on ? 255 : PAUSED_OPACITY;
             if (!restsAt(actor, 'opacity', opacity))
                 actor.ease({opacity, duration: 200});
+        }
+        // One that was leaving and stays after all (see `_refreshSoon`) comes back.
+        const dimmed = [this._bars, this._timerIcon, this._timerTime, this._ring, this._secondRing];
+        for (const sign of stays) {
+            if (sign && !dimmed.includes(sign) && !restsAt(sign, 'opacity', 255))
+                sign.ease({opacity: 255, duration: 200});
         }
         this._syncBars();
 
@@ -713,8 +855,22 @@ export const CompactView = GObject.registerClass({
 
         // The line sung in place of the clock: the song playing, first of the activities, its lyrics timed.
         const {lyrics} = this._daemon.state;
-        this._lyricOn = primary === 'music' && playing && this._settings.get_boolean('closed-lyrics') &&
-            lyrics?.status === 'synced' && lyrics.lines?.length > 0;
+        const lyricsOn = primary === 'music' && this._settings.get_boolean('closed-lyrics');
+        this._lyricSung = lyricsOn && playing && lyrics?.status === 'synced' && lyrics.lines?.length > 0;
+        // Nothing sung, the song still there (paused, or the next one's lyrics not read yet): the line keeps its room
+        // a moment, the island its width if it is sung again by then.
+        const held = this._lyricOn && lyricsOn && !this._lyricSung && !this._lyricHeld && this.mapped &&
+            St.Settings.get().enable_animations;
+        if (held && !this._timeouts.lyricHold) {
+            this._later('lyricHold', LYRIC_HOLD_MS, () => {
+                this._lyricHeld = true;
+                this._refresh();
+            });
+        } else if (!held) {
+            this._cancel('lyricHold');
+            this._lyricOn = this._lyricSung;
+            this._lyricHeld = false;
+        }
         if (recording) {
             this._crossfade(this._elapsed);
             this._tickRecording();
@@ -725,8 +881,7 @@ export const CompactView = GObject.registerClass({
         this._tickLyric();
 
         this._fit();
-        if (this.preferredWidth !== widthBefore)
-            this.emit('width-changed');
+        this._announce();
     }
 
     /** Puts `sign` in `side`, fading in once on screen: one sign giving way to another reads as a change. */
@@ -737,10 +892,15 @@ export const CompactView = GObject.registerClass({
         if (from && from !== side)
             from.child = null;
         side.child = sign;
-        if (!sign || !this.mapped || !St.Settings.get().enable_animations)
+        if (!sign)
             return;
         // To full: a paused song's bars or timer's time are dimmed after (see `_refresh`).
         sign.remove_transition('opacity');
+        if (!this.mapped || !St.Settings.get().enable_animations) {
+            // It may have faded out as it left (see `_refreshSoon`).
+            sign.opacity = 255;
+            return;
+        }
         sign.opacity = 0;
         sign.ease({opacity: 255, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
@@ -753,8 +913,9 @@ export const CompactView = GObject.registerClass({
                     other.opacity = 0;
                     other.show();
                 }
+                // The line sung a touch later: the island is widening for it.
                 if (!restsAt(other, 'opacity', 255))
-                    other.ease({opacity: 255, duration: 200});
+                    other.ease({opacity: 255, duration: other === this._lyric ? 260 : 200, delay: other === this._lyric ? 100 : 0});
             } else if (other.visible) {
                 other.ease({opacity: 0, duration: 150, onComplete: () => other.hide()});
             }
@@ -836,6 +997,14 @@ export const CompactView = GObject.registerClass({
             return;
         }
         const {nowPlaying, lyrics} = this._daemon.state;
+        // Its room kept with nothing sung (see `_refresh`): the line it had while its song is paused, a note for
+        // another's.
+        if (!this._lyricSung) {
+            this._cancel('lyric');
+            if (lyrics?.status !== 'synced')
+                this._lyric.text = '♪';
+            return;
+        }
         const index = Playback.lineIndexAt(lyrics.lines, Playback.positionMs(nowPlaying));
         const text = lyrics.lines[index]?.text.trim() || '♪';
         if (this._lyric.text !== text) {

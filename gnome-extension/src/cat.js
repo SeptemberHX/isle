@@ -224,10 +224,10 @@ const ACTS = {
     }},
     // Walks to another place in its box, and sits down looking in.
     walk: {
-        time(cat) {
+        time(cat, to) {
             const places = [-RANGE, RANGE, 0];
-            cat.to = places[cat.walks++ % places.length];
-            if (Math.abs(cat.to - cat.px) < 1)
+            cat.to = to ?? places[cat.walks++ % places.length];
+            if (to === undefined && Math.abs(cat.to - cat.px) < 1)
                 cat.to = places[cat.walks++ % places.length];
             return 0.5 + Math.abs(cat.to - cat.px) / 5.5 + 0.8;
         },
@@ -314,6 +314,102 @@ const ACTS = {
         T.look = [cat.dir * clamp((fly[0] - 4) / 8, -1, 1), clamp((fly[1] - 10) / 5, -1, 1)];
         cat.props.push({kind: 'butterfly', x: fly[0], y: fly[1], flap: at * 26, k: 1 - smoothstep(7.2, 8.2, at)});
     }},
+    // The pointer shot past: a jump, its back up and its tail thick.
+    startle: {time: 1.1, run(cat, at, T) {
+        T.pose = pose(at < 0.7 ? 'arch' : 'sit');
+        Object.assign(T.face, {flat: 1, puff: 1, pupil: 0.5, open: 1.15, lift: at < 0.45 ? -2.2 * Math.sin(Math.PI * at / 0.45) : 0});
+    }},
+    // Down, a wiggle, and a leap to where the pointer is.
+    pounce: {
+        time(cat) {
+            cat.to = clamp(cat.pointer.dx, -RANGE, RANGE);
+            return 1.7;
+        },
+        run(cat, at, T, dt) {
+            T.pose = pose(at < 1.35 ? 'crouch' : 'sit');
+            T.face.pupil = 1.5;
+            if (at < 0.6) {
+                cat.wiggle = Math.sin(at * 26) * during(at, 0.05, 0.6, 0.15);
+                cat.dir = Math.sign(cat.to - cat.px) || cat.dir;
+            } else if (at < 1.05) {
+                const left = cat.to - cat.px;
+                cat.px += Math.sign(left) * Math.min(Math.abs(left), 24 * dt);
+                T.face.lift = -3 * Math.sin(Math.PI * (at - 0.6) / 0.45);
+                T.pose.fl = [12.5, 23.5];
+                T.pose.fr = [11, 24.5];
+            }
+        },
+    },
+    // The pointer went round and round it: its head goes round too.
+    dizzy: {time: 3, run(cat, at, T) {
+        const hold = during(at, 0, 3, 0.4);
+        Object.assign(T.face, {tilt: Math.sin(at * 8) * 0.24 * hold, headX: Math.cos(at * 8) * 0.7 * hold, open: 0.55, swish: 0.2});
+        T.look = [0, 0];
+        cat.props.push({kind: 'dizzy', k: hold});
+    }},
+    // Poked: a hop and a meow.
+    hop: {time: 0.9, run(cat, at, T) {
+        const call = during(at, 0.05, 0.7, 0.15);
+        Object.assign(T.face, {lift: at < 0.5 ? -1.9 * Math.sin(Math.PI * at / 0.5) : 0, mouth: call * 0.6, flat: 0.3 * call, pupil: 1.3});
+        cat.props.push({kind: 'call', k: call});
+    }},
+    // Poked: it hits back, up on its haunches.
+    swat: {time: 1.2, run(cat, at, T) {
+        const hit = Math.sin(at * 15);
+        T.pose = pose('beg');
+        T.pose.fl = [8 + Math.max(0, hit) * 2, 12.5 - Math.max(0, hit) * 1.5];
+        T.pose.fr = [6.8 + Math.max(0, -hit) * 2, 14 - Math.max(0, -hit) * 1.5];
+        Object.assign(T.face, {flat: 0.35, pupil: 1.4, rate: 6});
+    }},
+    // Poked: it pushes its head into the hand.
+    bunt: {time: 1.7, run(cat, at, T) {
+        const hold = during(at, 0.05, 1.6, 0.3);
+        Object.assign(T.face, {headX: 1.7 * hold, headY: 0.5 * hold, tilt: 0.28 * hold, open: 1 - hold, arc: -1});
+        T.look = [0, 0];
+        if (at > 0.5)
+            cat.props.push({kind: 'purr', age: at - 0.5});
+    }},
+    // Poked once too often: it turns its back, its tail going.
+    huff: {
+        time(cat) {
+            cat.dir = -(Math.sign(cat.pointer.dx - cat.px) || cat.dir);
+            return 4.5;
+        },
+        run(cat, at, T) {
+            Object.assign(T.face, {flat: 0.7, open: 0.55, tilt: -0.12, rate: 7, swish: 1.3});
+            T.look = [0, -0.4];
+        },
+    },
+    // Stroked with the wheel: up on its feet, its back into the hand and its tail straight up.
+    lean: {time: 1.8, run(cat, at, T) {
+        T.pose = pose('stand');
+        T.pose.sag = -1.6;
+        T.pose.tail = [[-1.5, -4], [-2, -8], [-1, -10.5]];
+        Object.assign(T.face, {open: 0, arc: -1, headY: -0.5, shake: 0.1});
+        T.look = [0, 0];
+        if (at > 0.3)
+            cat.props.push({kind: 'purr', age: at - 0.3});
+    }},
+    // Something came (an alert): ears up, a look.
+    perk: {time: 1.4, run(cat, at, T) {
+        const hold = during(at, 0, 1.4, 0.2);
+        Object.assign(T.face, {flat: -0.3 * hold, pupil: 1.35, headY: -0.7 * hold, swish: 0.2});
+        T.look = [0, -hold];
+    }},
+    // Something was copied: a sniff at it.
+    sniff: {time: 1.9, run(cat, at, T) {
+        const hold = during(at, 0, 1.9, 0.3);
+        Object.assign(T.face, {headX: 1.4 * hold, headY: (1.5 + Math.sin(at * 19) * 0.2) * hold, tilt: 0.3 * hold, pupil: 1.2});
+        T.look = [0, 0];
+    }},
+    // You are typing: it types along.
+    type: {time: 5, run(cat, at, T) {
+        const hold = during(at, 0.1, 4.8, 0.3), key = Math.sin(at * 17);
+        T.pose.fl = [5.6, GROUND - Math.max(0, key) * 1.5 * hold];
+        T.pose.fr = [4.2, GROUND - Math.max(0, -key) * 1.5 * hold];
+        Object.assign(T.face, {tilt: 0.16 * hold, headY: 0.6 * hold});
+        T.look = [0, 0.9 * hold];
+    }},
     // Lies down for a while: with its paws out, or as a loaf.
     lie: {time: 1, run(cat) {
         cat.rest = cat.lies++ % 2 ? 'loaf' : 'sphinx';
@@ -325,7 +421,18 @@ const TURNS = ['twitch', 'look', 'groom', 'flick', 'walk', 'yarn', 'blink', 'til
     'butterfly', 'knead', 'lie', 'zoom', 'look', 'walk', 'stretch'];
 /** Lying down it does only what needs no getting up. */
 const SMALL = ['blink', 'flick', 'twitch', 'yawn', 'look', 'tilt'];
+/** Late at night it is slow: it yawns, lies down, washes. */
+const NIGHT = ['yawn', 'lie', 'blink', 'groom', 'yawn', 'look', 'wash', 'lie'];
+/** What a poke gets, in turn; and, poked three times in a row, a huff. */
+const POKED = ['hop', 'swat', 'bunt'];
+/** What it does through without minding the pointer: a pointer that calls for something else gets it. */
+const LIGHT = ['twitch', 'blink', 'flick', 'look', 'tilt'];
+/** The pointer counts as shooting past faster than this, in units a second; and as moving, faster than this. */
+const FAST = 1100;
+const MOVING = 25;
 export const ACT_NAMES = Object.keys(ACTS);
+/** Those it does unasked, awake by day. */
+export const IDLE_ACTS = [...new Set(TURNS)];
 
 // A step of a walk: the paws go in pairs, corner to corner, each lifted as it comes forward.
 function walking(stride, reach) {
@@ -386,9 +493,26 @@ export class Cat {
         this._turn = 0;
         this._small = 0;
         this._cooldown = 0;
-        this._hovered = false;
-        this._pounce = 0;
         this._stroked = 0;
+        /** The pointer, as last sensed: from the box's middle and its top in units, its speed in units a
+         * second, whether it is on the cat, whether keys are going, whether it is late at night. */
+        this.pointer = {dx: 0, dy: 15, speed: 0, over: false, typing: false, night: false};
+        this._sensed = false;
+        /** How long the pointer has kept still, and that it has for too long to be of interest. */
+        this._still = 0;
+        this._bored = false;
+        this._angle = 0;
+        this._spin = 0;
+        this._calm = 0;
+        this._away = 0;
+        this._far = 0;
+        this._watched = 0;
+        this._batting = 0;
+        this._typed = 0;
+        this._typeRest = 0;
+        this._pokes = 0;
+        this._poked = 0;
+        this._pending = null;
         this._pose = pose('sit');
         this._face = {...FACE};
         this._side = 1;
@@ -419,19 +543,152 @@ export class Cat {
         this.lastIdle = idle;
     }
 
-    /** Starts doing `name` (see ACT_NAMES). */
-    start(name) {
+    /** Starts doing `name` (see ACT_NAMES); `arg` is what that act takes (a walk: where to). */
+    start(name, arg) {
         const act = ACTS[name];
-        this.act = {name, time: 0, length: typeof act.time === 'function' ? act.time(this) : act.time};
+        this.act = {name, time: 0, length: typeof act.time === 'function' ? act.time(this, arg) : act.time};
     }
 
-    // Awake it does something of its own every few seconds, in turn.
+    /** Where the pointer is and what the hands do, for the step to come: `dx` and `dy` from the box's middle and
+     * top in units, `speed` in units a second, `over` it on the cat, `typing` keys going, `night` the small hours. */
+    sense(pointer) {
+        Object.assign(this.pointer, pointer);
+        this._sensed = true;
+    }
+
+    /** Something went on that it may look at once it is free: 'alert' or 'copy'. */
+    notice(name) {
+        this._pending = {name, left: 8};
+    }
+
+    /** A click on it. */
+    poke() {
+        if (!['awake', 'curious'].includes(this.state))
+            return;
+        this._pokes = this._poked > 0 ? this._pokes + 1 : 1;
+        this._poked = 2.5;
+        this._bored = false;
+        this.start(this._pokes >= 3 ? 'huff' : POKED[this._cheers++ % POKED.length]);
+        if (this._pokes >= 3)
+            this._pokes = 0;
+    }
+
+    /** The wheel turned on it. */
+    stroke() {
+        if (['awake', 'curious'].includes(this.state) && this.act?.name !== 'lean' && this.act?.name !== 'huff')
+            this.start('lean');
+    }
+
+    // Whether what it does may give way to the pointer.
+    get _free() {
+        return !this.act || LIGHT.includes(this.act.name);
+    }
+
+    // What the pointer and the hands have been doing, and what that starts.
+    _watch(state, dt, animate) {
+        const p = this.pointer;
+        this._calm = Math.max(0, this._calm - dt);
+        this._poked = Math.max(0, this._poked - dt);
+        this._typeRest = Math.max(0, this._typeRest - dt);
+        this._batting = Math.max(0, this._batting - dt);
+        if (this._pending && (this._pending.left -= dt) <= 0)
+            this._pending = null;
+        if (!['awake', 'curious'].includes(state) || !animate) {
+            this._still = this._spin = this._away = this._far = this._watched = this._typed = 0;
+            this._bored = false;
+            return;
+        }
+        // A pointer that keeps still is soon of no interest; one that moves is again.
+        if (p.speed < 6) {
+            this._still += dt;
+        } else if (p.speed > 40) {
+            this._still = 0;
+            this._bored = false;
+        }
+        if (state === 'curious' && this._still > 6)
+            this._bored = true;
+        const from = [p.dx - this.px, p.dy - 14];
+        const near = Math.hypot(...from) < 50;
+        // Round and round it: the turns add up, and fade.
+        const angle = Math.atan2(from[1], from[0]);
+        if (near && p.speed > 60 && !p.over) {
+            let turned = angle - this._angle;
+            turned -= Math.round(turned / TAU) * TAU;
+            this._spin += turned;
+        }
+        this._angle = angle;
+        this._spin *= Math.exp(-dt / 2.5);
+        const free = this._free;
+        if (free && Math.abs(this._spin) > TAU * 1.3) {
+            this._spin = 0;
+            this.start('dizzy');
+            return;
+        }
+        if (free && state === 'curious' && near && !p.over && p.speed > FAST && this._calm <= 0) {
+            this._calm = 7;
+            this.start('startle');
+            return;
+        }
+        if (!free)
+            return;
+        // It faces the pointer: at once when it is near, after a moment when it is far.
+        const side = Math.sign(from[0]);
+        if (Math.abs(from[0]) > 12 && side !== this.dir && this.rest === 'sit') {
+            this._away += dt;
+            if (this._away > (state === 'curious' ? 0.25 : 1.6)) {
+                this.dir = side;
+                this._away = 0;
+            }
+        } else {
+            this._away = 0;
+        }
+        if (state === 'awake') {
+            // The pointer far off to one side for a while: it goes to that end of its box to look.
+            const end = Math.sign(p.dx) * RANGE;
+            this._far = Math.abs(p.dx) > 90 && Math.abs(end - this.px) > 1 && this.rest === 'sit' && !this.act ? this._far + dt : 0;
+            if (this._far > 5) {
+                this._far = 0;
+                this.start('walk', end);
+                return;
+            }
+            // Keys going for a while: it types along, now and then.
+            this._typed = p.typing ? this._typed + dt : Math.max(0, this._typed - dt * 2);
+            if (this._typed > 3 && this._typeRest <= 0 && this.rest === 'sit' && !this.act) {
+                this._typed = 0;
+                this._typeRest = 45;
+                this.start('type');
+                return;
+            }
+        }
+        if (this._pending && !this.act) {
+            this.start(this._pending.name === 'copy' ? 'sniff' : 'perk');
+            this._pending = null;
+            return;
+        }
+        if (state !== 'curious' || this._bored || p.over) {
+            this._watched = 0;
+            return;
+        }
+        // Near and moving, it is batted at; watched a while, it is pounced on.
+        const reach = Math.abs(from[0]) < 46 && p.dy < 46;
+        if (reach && p.speed > MOVING)
+            this._batting = 1.1;
+        this._watched = near && Math.abs(this._spin) < Math.PI ? this._watched + dt : 0;
+        if (this._watched > 2.6 && this._cooldown <= 0 && Math.abs(clamp(p.dx, -RANGE, RANGE) - this.px) > 1.5 && !this.act) {
+            this._watched = 0;
+            this._cooldown = 14;
+            this.start('pounce');
+        }
+    }
+
+    // Awake it does something of its own every few seconds, in turn; with the pointer by, only what the pointer
+    // started, until the pointer bores it.
     _stepActs(state, dt, animate) {
         this._cooldown = Math.max(0, this._cooldown - dt);
-        if (state !== 'awake' || !animate) {
+        if (!['awake', 'curious'].includes(state) || !animate) {
             this.act = null;
             this._wait = 4;
-            if (state !== 'awake')
+            if (state !== 'awake' && state !== 'curious')
                 this.rest = 'sit';
             return;
         }
@@ -444,15 +701,17 @@ export class Cat {
             }
             return;
         }
+        if (state === 'curious' && !this._bored)
+            return;
         this._wait -= dt;
         if (this._wait > 0)
             return;
-        if (this.rest === 'sit')
-            this.start(TURNS[this._turn++ % TURNS.length]);
-        else if (this.lying <= 0)
-            this.start('stretch');
+        if (this.rest !== 'sit')
+            this.start(this.lying <= 0 ? 'stretch' : SMALL[this._small++ % SMALL.length]);
+        else if (this.pointer.night)
+            this.start(NIGHT[this._turn++ % NIGHT.length]);
         else
-            this.start(SMALL[this._small++ % SMALL.length]);
+            this.start(TURNS[this._turn++ % TURNS.length]);
     }
 
     /** Moves it on by `dt` (s) in `state` at clock `t` (s); `gaze` is where the pointer is, as for the eyes. */
@@ -468,10 +727,16 @@ export class Cat {
         this.age += dt;
         if (state === 'music')
             this.musicAge += dt;
+        // Told nothing of the pointer (see `sense`), it has what the eyes are given.
+        if (!this._sensed)
+            Object.assign(this.pointer, {dx: gaze[0] * 28, dy: gaze[1] * 40 + 15, speed: 0, over: false});
+        this._sensed = false;
         this._stepActs(state, dt, animate);
+        this._watch(state, dt, animate);
         const {age} = this;
         const pointer = [clamp(gaze[0] / 3, -1, 1), clamp(gaze[1] / 1.5, -1, 1)];
-        const T = {pose: pose(state === 'awake' ? this.rest : 'sit'), face: {...FACE}, look: null};
+        const resting = ['awake', 'curious'].includes(state) ? this.rest : 'sit';
+        const T = {pose: pose(resting), face: {...FACE}, look: null};
         const face = T.face;
         this.props = [];
         this.twitch = 0;
@@ -480,42 +745,40 @@ export class Cat {
         T.pose.head[1] += Math.sin(t * 1.7) * 0.2;
         switch (state) {
         case 'awake':
-            if (this.act)
-                ACTS[this.act.name].run(this, this.act.time, T, dt);
-            else if (this.rest === 'loaf')
-                Object.assign(face, {open: 0.7, swish: 0.4});
-            break;
         case 'curious': {
-            // It turns to the pointer. Right over it, it is being stroked; beside it, it gets ready to pounce,
-            // and sits up now and then to bat at it.
-            if (Math.abs(pointer[0]) > 0.25)
-                this.dir = Math.sign(pointer[0]);
-            const near = Math.abs(pointer[0]) < 0.2;
-            if (!this._hovered && this._cooldown <= 0 && !near) {
-                this._pounce = 1.3;
-                this._cooldown = 18;
+            if (this.act) {
+                ACTS[this.act.name].run(this, this.act.time, T, dt);
+                break;
             }
-            this._pounce = Math.max(0, this._pounce - dt);
-            Object.assign(face, {open: 1.1, pupil: 1.35, rate: 3.2, swish: 0.6, tilt: pointer[0] * this.dir * 0.1});
-            if (near) {
+            if (this.rest === 'loaf')
+                Object.assign(face, {open: 0.7, swish: 0.4});
+            if (state === 'awake' || this._bored)
+                break;
+            // The pointer is by: all eyes. On it, it is being stroked; moving in reach, it is batted at.
+            const p = this.pointer;
+            Object.assign(face, {open: 1.1, pupil: 1.35, rate: 3.2, swish: 0.6, flat: -0.15});
+            if (p.over) {
                 this._stroked += dt;
                 const purr = smoothstep(0.3, 0.9, this._stroked);
+                // Stroked for long, it lies down under the hand.
+                if (this._stroked > 7)
+                    T.pose = pose('loaf');
                 Object.assign(face, {open: 1 - purr, arc: -1, pupil: 1, headY: -0.9 * purr, shake: 0.12 * purr, rate: 1, swish: 1,
-                    tilt: Math.sin(t * 1.6) * 0.1 * purr});
-                T.pose.tail = [[-4.5, -1], [-6, -7], [-3, -11]];
+                    tilt: Math.sin(t * 1.6) * 0.1 * purr, flat: 0});
+                if (this._stroked <= 7)
+                    T.pose.tail = [[-1.5, -4], [-2, -8], [-1, -10.5]];
                 if (purr > 0.9)
                     this.props.push({kind: 'purr', age: this._stroked % 2.4});
+                T.look = [0, 0];
             } else {
                 this._stroked = 0;
-                if (this._pounce > 0) {
-                    T.pose = pose('crouch');
-                    this.wiggle = Math.sin(age * 24) * during(this._pounce, 0, 1.3, 0.2);
-                    face.pupil = 1.5;
-                } else if (age % 7 > 4.6 && age % 7 < 6.6) {
-                    const bat = Math.sin(age * 8);
+                if (this._batting > 0 && this.rest === 'sit') {
+                    // Up on its haunches, a paw out to where the pointer is.
+                    const bat = Math.sin(age * 9);
+                    const to = [clamp((p.dx - this.px) * this.dir * 0.3, 5.5, 9.5), clamp(p.dy * 0.4 + 6, 10, 16)];
                     T.pose = pose('beg');
-                    T.pose.fl = [7 + Math.max(0, bat) * 1.6, 12.8 - Math.max(0, bat) * 2.2];
-                    T.pose.fr = [6.2 + Math.max(0, -bat) * 1.6, 14.6 - Math.max(0, -bat) * 2.4];
+                    T.pose.fl = [to[0] + Math.max(0, bat) * 1.4, to[1] - Math.max(0, bat) * 1.8];
+                    T.pose.fr = [to[0] - 1 + Math.max(0, -bat) * 1.4, to[1] + 1.8 - Math.max(0, -bat) * 1.8];
                 }
             }
             break;
@@ -632,7 +895,6 @@ export class Cat {
                 this.props.push({kind: 'dream', k: during(age % 24, 14, 21, 0.6)});
             break;
         }
-        this._hovered = state === 'curious';
         // A blink in each 5.6 s.
         if (face.open > 0.5 && ['awake', 'curious', 'focused', 'worried'].includes(state) && this.act?.name !== 'blink') {
             const blink = (t % 5.6 - 3.1) / 0.2;
@@ -833,7 +1095,8 @@ export class Cat {
                 } else {
                     eye(open < 0.22 ? st.line : st.eye);
                     if (st.pupil && open >= 0.22)
-                        on.poly(ellipse(...eyeAt, clamp(0.2 * f.pupil ** 2.4, 0.14, 0.7), 0.28 + 0.34 * open, 0, TAU, 10, -0.22).map(at), DARK);
+                        on.poly(ellipse(eyeAt[0] + clamp(this._gaze[0] * (this._side < 0 ? -1 : 1), -1, 1) * 0.38, eyeAt[1], clamp(0.2 * f.pupil ** 2.4, 0.14, 0.7),
+                            0.28 + 0.34 * open, 0, TAU, 10, -0.22).map(at), DARK);
                     mouth(MOUTH);
                 }
             });
@@ -1074,6 +1337,13 @@ export class Cat {
             }
         };
         for (const prop of this.props) {
+            if (prop.kind === 'dizzy') {
+                // Stars going round over its head.
+                pen.faded(prop.k, () => {
+                    for (const turn of [0, TAU / 3, TAU * 2 / 3])
+                        pen.circle(head[0] + Math.cos(clock * 7 + turn) * 4.6, Math.max(1.2, head[1] - 9 + Math.sin(clock * 7 + turn) * 1.1), 0.62, YELLOW);
+                });
+            }
             if (prop.kind === 'purr')
                 hearts(prop.age, [[8, -2, 1.9, 0]]);
             if (prop.kind === 'dream') {

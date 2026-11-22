@@ -1953,7 +1953,13 @@ export class Controller {
             const [nowX, nowY] = global.get_pointer();
             // The assistant still at work: its progress, rather than the pages (as a click does).
             const rested = Math.hypot(nowX - x, nowY - y) <= px(REST_DISTANCE_PX);
-            if (rested && this._voiceWorking)
+            // On the cat, the pointer strokes it and opens nothing: the rest of the island opens.
+            const onPet = rested && this._presentation === 'compact' && this._compact.onPet(nowX, nowY);
+            if (onPet && this._island.hovered)
+                this._expandOnRest();
+            else if (onPet)
+                return;
+            else if (rested && this._voiceWorking)
                 this._reopenVoice({byHover: true});
             else if (rested)
                 this.expand(this._pointedPage(nowX));
@@ -2071,6 +2077,9 @@ export class Controller {
 
     /** Over an alert, a swipe up puts it away and a swipe down opens it, as on a phone. */
     _onAlertScroll(event) {
+        // The wheel on the cat strokes it.
+        if (this._presentation === 'compact' && !this._expandWanted && this._compact.strokePet(...event.get_coords()))
+            return Clutter.EVENT_STOP;
         if (this._presentation !== 'peek' || !this._alert || this._expandWanted)
             return Clutter.EVENT_PROPAGATE;
         let step;
@@ -2165,6 +2174,9 @@ export class Controller {
         }
         switch (button) {
         case Clutter.BUTTON_PRIMARY:
+            // A click on the cat is a poke.
+            if (this._presentation === 'compact' && !this._expandWanted && this._compact.pokePet(...event.get_coords()))
+                return Clutter.EVENT_STOP;
             return this._openFromClosed();
         case Clutter.BUTTON_MIDDLE:
             this._daemon.call('media', 'PlayPause');
@@ -2451,6 +2463,7 @@ export class Controller {
             this._peek = this._peeks[1 - this._peeks.indexOf(this._peek)];
         this._shownAlertKey = alert.key;
         this._alert = alert;
+        this._compact.petNotice('alert');
         try {
             if (!alert.shown) {
                 alert.shown = true;

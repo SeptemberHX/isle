@@ -71,7 +71,14 @@ than the clock alone (144, 164 hanging; plus the moon and its 6 px gap in Do
 Not Disturb), rounded up to even: about 154 in the bar with a sign on each
 side, wider for the timer's time left or several dots. It grows and shrinks
 with what it shows (a time going from 9:59 to 10:00 too) at its sides, the
-clock staying where it is, and a sign that comes in fades in.
+clock staying where it is. What it shows changes with it, not ahead of it: a
+sign that leaves fades out first (140 ms), then the sides are set anew and a
+sign that comes fades in; the signs keep to the island's ends as it widens or
+narrows, as far in as ever; the time glides (320 ms) to its place as the day
+or the weather beside it comes or goes, which fade in. It widens at once and
+narrows after 160 ms, and the line sung keeps its room 1.5 s once nothing is
+sung with the song still there, so a song paused and played, or the next
+one's lyrics coming, changes its shape once or not at all.
 
 The top bar is slimmed to a thin bezel (status icons and the tray stay in
 it) and see-through like glass, with no colour of its own. Settings → Appearance
@@ -323,9 +330,24 @@ with the wheel or touchpad and never show a scrollbar.
     an ear with a hind paw, yawns, washes its face, meows, sits up and bats at a butterfly that gets away, treads
     with its front paws, lies down (paws out, or a loaf, in turn) for 22 s doing only small things and gets up
     with a stretch, dashes to both ends of the box and back.
-  - Curious: it turns to the pointer's side, eyes wide; gets down and wiggles to pounce (at most every 18 s);
-    sits up and bats at it for 2 s in each 7; with the pointer within 17 units of the box's middle it is being
-    stroked: eyes shut, head up, tail up, a heart every 2.4 s.
+  - The pointer anywhere: sitting, with nothing larger under way, it faces the pointer's side (after 1.6 s; at
+    once when curious) and its pupil follows; with the pointer more than 90 units to one side for 5 s it walks
+    to that end of the box. From 23 to 6 its own doings are fewer and slower (yawns, lying down, washing).
+  - Curious (the pointer near): eyes wide, ears forward. While the pointer moves (over 25 units/s) within 46
+    units it sits up with a paw out to where the pointer is; watched for 2.6 s it gets down, wiggles and leaps
+    to the pointer's place in the box (at most every 14 s); a pointer passing within 50 units at over 1100
+    units/s startles it (a jump, its back up, at most every 7 s); one that goes 1.3 turns round it makes it
+    dizzy for 3 s (stars round its head); one still for 6 s bores it, and it does its own things until the
+    pointer moves again (over 40 units/s).
+  - Touch (a cat only; the eyes are as before): the pointer on the companion strokes it (eyes shut, head and
+    tail up, a heart every 2.4 s; after 7 s it lies down as a loaf), and resting there does not open the
+    island; elsewhere on the island it opens as always. A click on it is a poke, answered in turn by a hop and
+    a meow, a swat, its head pushed forward with a heart; the third poke within 2.5 s of the last and it turns
+    away for 4.5 s, ears back, tail lashing. The wheel on it: it stands, back up and tail straight, for 1.8 s.
+    Asleep, dozing, singing or at work it takes neither.
+  - What goes on: keys going for 3 s (input while the pointer has been still 0.8 s; no key is read) and it
+    types along with its front paws for 5 s, at most every 45 s; an alert shown, or something copied, and
+    within 8 s of being free it pricks its ears or stretches its head out to sniff.
   - Happy (2.6 s, hearts), another way each time: a dance where it sits with a paw up, jumps on all fours with
     its tail up, up on its haunches waving both paws.
   - Music: headphones and notes, 12 s each of nodding where it sits, dancing on all fours, both paws in the air,
