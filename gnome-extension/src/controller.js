@@ -424,7 +424,9 @@ export class Controller {
         this._syncScanout();
         this._panelAdded = Main.layoutManager.uiGroup.connect('child-added', (_group, actor) => {
             // Once GNOME has placed it, which it does right after this.
-            if (actor === Main.layoutManager.panelBox)
+            // Another extension's bar for another display (named as GNOME's, see TopBar `_otherBars`) comes over
+            // the island too.
+            if (actor === Main.layoutManager.panelBox || actor.name === 'panelBox')
                 this._later('panel', 0, () => this._keepAbovePanel());
         });
         this._keepAbovePanel();
@@ -3509,6 +3511,17 @@ export class Controller {
             .reduce((low, island) => children.indexOf(island) < children.indexOf(low) ? island : low);
         if (children.indexOf(Main.layoutManager.panelBox) > children.indexOf(lowest))
             group.set_child_below_sibling(Main.layoutManager.panelBox, lowest);
+        // Another extension's bar on another display, added after the island (its displays changed, it was turned
+        // on again): the island there was under it, and never got the pointer. The island goes over it, rather
+        // than the bar under: what that extension keeps below its bar stays there.
+        const bars = group.get_children().filter(box => box.name === 'panelBox' && box !== Main.layoutManager.panelBox);
+        // Each right over the bar: the island last, under its bubbles as before.
+        for (const actor of [this._bubbles, ...this._mirrors.map(mirror => mirror.island), this._island]) {
+            const order = group.get_children();
+            const highest = bars.reduce((high, bar) => !high || order.indexOf(bar) > order.indexOf(high) ? bar : high, null);
+            if (actor && highest && order.indexOf(actor) < order.indexOf(highest))
+                group.set_child_above_sibling(actor, highest);
+        }
     }
 
     _releaseScanout() {

@@ -137,6 +137,9 @@ All notable changes to Isle are listed here. The format follows
 
 ### Fixed
 
+- **The island under another display's top bar.** An extension's top bar for another display, added after the
+  island (the displays changed, the extension was turned on again), lay over the island there: it looked the same
+  and took no pointer. The island now goes back over such a bar, as it does over GNOME's own.
 - **The top bar's colour on every display.** With an extension that puts a top bar on each display, Isle coloured
   GNOME's own alone: the others kept the theme's colour and text. They now take the colour, the white text and its
   shadow, and the height Isle gives the bar, and give them back when Isle is turned off.
