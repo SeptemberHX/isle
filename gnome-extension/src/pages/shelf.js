@@ -13,7 +13,7 @@ import {isShelfCopy} from '../downloads.js';
 import {DropLight} from '../dropLight.js';
 import {_, N_, ngettext} from '../i18n.js';
 import {Thumbnails} from '../thumbnails.js';
-import {icon, iconButton, label, pillButton, setEnabled} from '../widgets.js';
+import {icon, iconButton, label, pillButton, setEnabled, underGear} from '../widgets.js';
 import {ClipsView} from './clips.js';
 import {FilesView, SHELF_CAPACITY} from './files.js';
 import {Page} from './page.js';
@@ -211,6 +211,7 @@ export const ShelfPage = GObject.registerClass({
             {size: 14, accessibleName: _('Clear the clipboard history')});
         this._confirm = pillButton(_('Clear all'), 'isle-pill-small isle-shelf-confirm', () => this._clearHistory());
         this._confirm.hide();
+        underGear(this._clear);
         this._clipboardControls.add_child(this._clear);
         this._clipboardControls.add_child(this._confirm);
         bar.add_child(this._clipboardControls);
@@ -237,7 +238,7 @@ export const ShelfPage = GObject.registerClass({
 
         // Phone: Stop, at the end.
         this._phoneControls = new St.BoxLayout({style_class: 'isle-shelf-controls', x_expand: true, x_align: Clutter.ActorAlign.END});
-        this._phoneControls.add_child(pillButton('Stop', 'isle-pill-small', () => this.daemon.call('share', 'Stop')));
+        this._phoneControls.add_child(pillButton(_('Stop'), 'isle-pill-small', () => this.daemon.call('share', 'Stop')));
         bar.add_child(this._phoneControls);
         // Each at its own height, centred on the row: none stretches to the tallest (the search field opened with
         // Super+V made the tabs and filters taller with it, and the cards shorter).

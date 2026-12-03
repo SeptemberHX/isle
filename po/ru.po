@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Isle\n"
 "Report-Msgid-Bugs-To: https://github.com/zickrian/isle/issues\n"
-"POT-Creation-Date: 2026-11-21 07:46-0800\n"
+"POT-Creation-Date: 2026-12-03 14:21-0800\n"
 "PO-Revision-Date: 2026-10-31 21:30+0000\n"
 "Last-Translator: Isle contributors\n"
 "Language-Team: Russian\n"
@@ -15,50 +15,37 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: gnome-extension/prefs.js:76
+#: gnome-extension/prefs.js:74
 #, no-javascript-format
 msgid "About"
 msgstr "О программе"
 
-#: gnome-extension/prefs.js:77
-#, no-javascript-format
-msgid "Isle {version}"
-msgstr "Isle {version}"
-
-#: gnome-extension/prefs.js:78
-#, no-javascript-format
-msgid ""
-"A notch-style island for GNOME. © 2026 zickrian, free software under the GPL."
-msgstr ""
-"«Остров» в верхней панели GNOME. © 2026 zickrian, свободная программа под "
-"лицензией GPL."
-
-#: gnome-extension/prefs.js:88
+#: gnome-extension/prefs.js:97
 #, no-javascript-format
 msgid "Features, installing and updating"
 msgstr "Возможности, установка и обновление"
 
-#: gnome-extension/prefs.js:88
+#: gnome-extension/prefs.js:97
 #, no-javascript-format
 msgid "Website"
 msgstr "Сайт"
 
-#: gnome-extension/prefs.js:89
+#: gnome-extension/prefs.js:98
 #, no-javascript-format
 msgid "On GitHub; paste the report below in it"
 msgstr "На GitHub; вставьте туда отчёт, скопированный ниже"
 
-#: gnome-extension/prefs.js:89
+#: gnome-extension/prefs.js:98
 #, no-javascript-format
 msgid "Report a problem"
 msgstr "Сообщить о проблеме"
 
-#: gnome-extension/prefs.js:90
+#: gnome-extension/prefs.js:99
 #, no-javascript-format
 msgid "Copy a bug report"
 msgstr "Скопировать отчёт об ошибке"
 
-#: gnome-extension/prefs.js:90
+#: gnome-extension/prefs.js:99
 #, no-javascript-format
 msgid ""
 "What’s installed, what works, and recent activity, ready to paste into a "
@@ -66,28 +53,28 @@ msgid ""
 msgstr ""
 "Что установлено, что работает и недавние события — готово для вставки в отчёт"
 
-#: gnome-extension/prefs.js:97 gnome-extension/src/alerts.js:696
-#: gnome-extension/src/expanded.js:216
+#: gnome-extension/prefs.js:106 gnome-extension/src/alerts.js:707
+#: gnome-extension/src/expanded.js:226
 #, no-javascript-format
 msgid "Settings"
 msgstr "Настройки"
 
-#: gnome-extension/prefs.js:98
+#: gnome-extension/prefs.js:107
 #, no-javascript-format
 msgid "Back to how Isle came; your data stays"
 msgstr "Как было после установки; ваши данные сохранятся"
 
-#: gnome-extension/prefs.js:98
+#: gnome-extension/prefs.js:107
 #, no-javascript-format
 msgid "Reset all settings"
 msgstr "Сбросить все настройки"
 
-#: gnome-extension/prefs.js:101
+#: gnome-extension/prefs.js:110
 #, no-javascript-format
 msgid "Reset all of Isle’s settings?"
 msgstr "Сбросить все настройки Isle?"
 
-#: gnome-extension/prefs.js:102
+#: gnome-extension/prefs.js:111
 #, no-javascript-format
 msgid ""
 "Every option goes back to its default. Your tasks, events, clipboard history "
@@ -96,19 +83,27 @@ msgstr ""
 "Все параметры вернутся к значениям по умолчанию. Задачи, события, история "
 "буфера обмена и файлы сохранятся."
 
-#: gnome-extension/prefs.js:103
+#: gnome-extension/prefs.js:112
 #, no-javascript-format
 msgid "Reset"
 msgstr "Сбросить"
 
-#: gnome-extension/prefs.js:120 gnome-extension/prefs.js:122
-#: gnome-extension/prefs.js:1071 gnome-extension/prefs.js:1184
-#: gnome-extension/prefs.js:1274 gnome-extension/src/expanded.js:46
+#: gnome-extension/prefs.js:127
+#, no-javascript-format
+msgid ""
+"A notch-style island for GNOME. © 2026 zickrian, free software under the GPL."
+msgstr ""
+"«Остров» в верхней панели GNOME. © 2026 zickrian, свободная программа под "
+"лицензией GPL."
+
+#: gnome-extension/prefs.js:135 gnome-extension/prefs.js:137
+#: gnome-extension/prefs.js:1056 gnome-extension/prefs.js:1169
+#: gnome-extension/prefs.js:1259 gnome-extension/src/expanded.js:51
 #, no-javascript-format
 msgid "Weather"
 msgstr "Погода"
 
-#: gnome-extension/prefs.js:123
+#: gnome-extension/prefs.js:138
 #, no-javascript-format
 msgid ""
 "The weather now and the week ahead, on a Weather page in the open island. "
@@ -119,34 +114,39 @@ msgstr ""
 "Данные берутся у Open-Meteo каждые четверть часа; без учётной записи, а пока "
 "выключено, ничего не запрашивается."
 
-#: gnome-extension/prefs.js:126
+#: gnome-extension/prefs.js:141
 #, no-javascript-format
 msgid "Show the weather"
 msgstr "Показывать погоду"
 
-#: gnome-extension/prefs.js:126
+#: gnome-extension/prefs.js:141
 #, no-javascript-format
 msgid "The Weather page and its tab"
 msgstr "Страница «Погода» и её вкладка"
 
-#: gnome-extension/prefs.js:127
+#: gnome-extension/prefs.js:142
 #, no-javascript-format
 msgid "Temperature beside the clock"
 msgstr "Температура рядом с часами"
 
-#: gnome-extension/prefs.js:128
+#: gnome-extension/prefs.js:143
 #, no-javascript-format
 msgid "The weather’s icon and the temperature on the closed island"
 msgstr "Значок погоды и температура на закрытом острове"
 
-#: gnome-extension/prefs.js:138 gnome-extension/prefs.js:141
-#: gnome-extension/prefs.js:1071 gnome-extension/prefs.js:1186
-#: gnome-extension/prefs.js:1275
+#: gnome-extension/prefs.js:153 gnome-extension/prefs.js:1056
+#: gnome-extension/prefs.js:1171 gnome-extension/prefs.js:1260
 #, no-javascript-format
 msgid "AI Usage"
 msgstr "Лимиты ИИ"
 
-#: gnome-extension/prefs.js:143
+#: gnome-extension/prefs.js:156 gnome-extension/prefs.js:176
+#: gnome-extension/src/alerts.js:509 gnome-extension/src/alerts.js:541
+#, no-javascript-format
+msgid "Show"
+msgstr "Показать"
+
+#: gnome-extension/prefs.js:158
 #, no-javascript-format
 msgid ""
 "How much of your plans' limits is used, on a Usage page in the open island, "
@@ -158,62 +158,77 @@ msgstr ""
 "берутся из приложений, в которые вы вошли; больше ничего настраивать не "
 "нужно."
 
-#: gnome-extension/prefs.js:145
+#: gnome-extension/prefs.js:160
 #, no-javascript-format
 msgid "Sign in to Claude Code, Codex or Grok and your plan shows up here."
 msgstr "Войдите в Claude Code, Codex или Grok, и ваш тариф появится здесь."
 
-#: gnome-extension/prefs.js:147
+#: gnome-extension/prefs.js:162
 #, no-javascript-format
 msgid "Show AI usage"
 msgstr "Показывать лимиты ИИ"
 
-#: gnome-extension/prefs.js:147
+#: gnome-extension/prefs.js:162
 #, no-javascript-format
 msgid "The Usage page and its warnings"
 msgstr "Страница «Лимиты» и её предупреждения"
 
-#: gnome-extension/prefs.js:150 gnome-extension/prefs.js:151
+#: gnome-extension/prefs.js:175
+#, no-javascript-format
+msgid "Layout"
+msgstr "Расположение"
+
+#: gnome-extension/prefs.js:176
+#, no-javascript-format
+msgid "With more than one plan"
+msgstr "Когда тарифов несколько"
+
+#: gnome-extension/prefs.js:177
+#, no-javascript-format
+msgid "One at a time"
+msgstr "По одному"
+
+#: gnome-extension/prefs.js:178
+#, no-javascript-format
+msgid "All, in rows"
+msgstr "Все, строками"
+
+#: gnome-extension/prefs.js:179
+#, no-javascript-format
+msgid "All, side by side"
+msgstr "Все, рядом"
+
+#: gnome-extension/prefs.js:186
+#, no-javascript-format
+msgid "Warnings"
+msgstr "Предупреждения"
+
+#: gnome-extension/prefs.js:187 gnome-extension/prefs.js:188
 #, no-javascript-format
 msgid "Share of a limit, in %"
 msgstr "Доля лимита, в %"
 
-#: gnome-extension/prefs.js:150
+#: gnome-extension/prefs.js:187
 #, no-javascript-format
 msgid "Warn at"
 msgstr "Предупреждать при"
 
-#: gnome-extension/prefs.js:151
+#: gnome-extension/prefs.js:188
 #, no-javascript-format
 msgid "Warn again at"
 msgstr "Повторно предупреждать при"
 
-#: gnome-extension/prefs.js:178
-#, no-javascript-format
-msgid "AI Agents"
-msgstr "ИИ-агенты"
-
-#: gnome-extension/prefs.js:179
-#, no-javascript-format
-msgid ""
-"Answer your coding agents from the island when they ask, and know when they "
-"are done. On by default; off, Isle stops getting that agent's alerts."
-msgstr ""
-"Отвечайте ИИ-агентам для программирования прямо из острова, когда они "
-"спрашивают, и узнавайте, когда они закончили. Включено по умолчанию; если "
-"выключить, Isle перестанет получать оповещения этого агента."
-
-#: gnome-extension/prefs.js:192 gnome-extension/prefs.js:1947
+#: gnome-extension/prefs.js:212 gnome-extension/prefs.js:2017
 #, no-javascript-format
 msgid "Assistant"
 msgstr "Ассистент"
 
-#: gnome-extension/prefs.js:195
+#: gnome-extension/prefs.js:215
 #, no-javascript-format
 msgid "Voice Assistant"
 msgstr "Голосовой ассистент"
 
-#: gnome-extension/prefs.js:196
+#: gnome-extension/prefs.js:216
 #, no-javascript-format
 msgid ""
 "Press the shortcut (or the ✦ in the open island) and speak. Speech is "
@@ -224,39 +239,39 @@ msgstr ""
 "распознаётся на этом компьютере (кнопка «Настроить» один раз скачивает "
 "модель); запрос уходит выбранному вами ИИ — с вашим входом и вашим тарифом."
 
-#: gnome-extension/prefs.js:200 gnome-extension/prefs.js:1194
+#: gnome-extension/prefs.js:220 gnome-extension/prefs.js:1179
 #, no-javascript-format
 msgid "AI Assistant"
 msgstr "ИИ-ассистент"
 
-#: gnome-extension/prefs.js:201
+#: gnome-extension/prefs.js:221
 #, no-javascript-format
 msgid "The shortcut and the ✦ in the open island. Off: Isle never asks an AI"
 msgstr ""
 "Сочетание клавиш и ✦ в открытом острове. Если выключено, Isle никогда не "
 "обращается к ИИ"
 
-#: gnome-extension/prefs.js:202
+#: gnome-extension/prefs.js:222
 #, no-javascript-format
 msgid "Opens the assistant and listens"
 msgstr "Открывает ассистента и начинает слушать"
 
-#: gnome-extension/prefs.js:202 gnome-extension/prefs.js:1960
+#: gnome-extension/prefs.js:222 gnome-extension/prefs.js:2030
 #, no-javascript-format
 msgid "Shortcut"
 msgstr "Сочетание клавиш"
 
-#: gnome-extension/prefs.js:209
+#: gnome-extension/prefs.js:229
 #, no-javascript-format
 msgid "AI"
 msgstr "ИИ"
 
-#: gnome-extension/prefs.js:210
+#: gnome-extension/prefs.js:230
 #, no-javascript-format
 msgid "Answers with your own sign-in; Isle runs its actions"
 msgstr "Отвечает с вашим входом; действия выполняет Isle"
 
-#: gnome-extension/prefs.js:211
+#: gnome-extension/prefs.js:231
 #, no-javascript-format
 msgid ""
 "Install Claude Code, Codex, Grok, opencode, Pi or Antigravity (agy), and "
@@ -265,162 +280,162 @@ msgstr ""
 "Установите Claude Code, Codex, Grok, opencode, Pi или Antigravity (agy) и "
 "войдите"
 
-#: gnome-extension/prefs.js:212
+#: gnome-extension/prefs.js:232
 #, no-javascript-format
 msgid "Automatic ({name})"
 msgstr "Автоматически ({name})"
 
-#: gnome-extension/prefs.js:212
+#: gnome-extension/prefs.js:232
 #, no-javascript-format
 msgid "None installed"
 msgstr "Ничего не установлено"
 
-#: gnome-extension/prefs.js:216
+#: gnome-extension/prefs.js:236
 #, no-javascript-format
 msgid "Model"
 msgstr "Модель"
 
-#: gnome-extension/prefs.js:242
+#: gnome-extension/prefs.js:262
 #, no-javascript-format
 msgid "Default ({model})"
 msgstr "По умолчанию ({model})"
 
-#: gnome-extension/prefs.js:243
+#: gnome-extension/prefs.js:263
 #, no-javascript-format
 msgid "{name}’s default"
 msgstr "По умолчанию в {name}"
 
-#: gnome-extension/prefs.js:258
+#: gnome-extension/prefs.js:276
 #, no-javascript-format
 msgid "{model} · not available now"
 msgstr "{model} · сейчас недоступна"
 
-#: gnome-extension/prefs.js:259
+#: gnome-extension/prefs.js:277
 #, no-javascript-format
 msgid "{model} · not on your plan"
 msgstr "{model} · нет в вашем тарифе"
 
-#: gnome-extension/prefs.js:267
+#: gnome-extension/prefs.js:285
 #, no-javascript-format
 msgid "Checking which models your plan includes…"
 msgstr "Проверяю, какие модели входят в ваш тариф…"
 
-#: gnome-extension/prefs.js:267
+#: gnome-extension/prefs.js:285
 #, no-javascript-format
 msgid "Finding your providers’ models…"
 msgstr "Поиск моделей ваших провайдеров…"
 
-#: gnome-extension/prefs.js:297
+#: gnome-extension/prefs.js:315
 #, no-javascript-format
 msgid "Bigger is more accurate, and slower; downloaded once"
 msgstr "Чем больше, тем точнее и медленнее; скачивается один раз"
 
-#: gnome-extension/prefs.js:297
+#: gnome-extension/prefs.js:315
 #, no-javascript-format
 msgid "Speech recognition"
 msgstr "Распознавание речи"
 
-#: gnome-extension/prefs.js:298
+#: gnome-extension/prefs.js:316
 #, no-javascript-format
 msgid "Tiny (44 MB)"
 msgstr "Крошечная (44 МБ)"
 
-#: gnome-extension/prefs.js:299
+#: gnome-extension/prefs.js:317
 #, no-javascript-format
 msgid "Base (82 MB)"
 msgstr "Базовая (82 МБ)"
 
-#: gnome-extension/prefs.js:300
+#: gnome-extension/prefs.js:318
 #, no-javascript-format
 msgid "Small (265 MB)"
 msgstr "Малая (265 МБ)"
 
-#: gnome-extension/prefs.js:301
+#: gnome-extension/prefs.js:319
 #, no-javascript-format
 msgid "Medium (823 MB)"
 msgstr "Средняя (823 МБ)"
 
-#: gnome-extension/prefs.js:303
+#: gnome-extension/prefs.js:321
 #, no-javascript-format
 msgid "Language"
 msgstr "Язык"
 
-#: gnome-extension/prefs.js:303
+#: gnome-extension/prefs.js:321
 #, no-javascript-format
 msgid "The language you speak"
 msgstr "Язык, на котором вы говорите"
 
-#: gnome-extension/prefs.js:304
+#: gnome-extension/prefs.js:322
 #, no-javascript-format
 msgid "Any (detected)"
 msgstr "Любой (определяется сам)"
 
-#: gnome-extension/prefs.js:305
+#: gnome-extension/prefs.js:323
 #, no-javascript-format
 msgid "Indonesian or English"
 msgstr "Индонезийский или английский"
 
-#: gnome-extension/prefs.js:306
+#: gnome-extension/prefs.js:324
 #, no-javascript-format
 msgid "Indonesian"
 msgstr "Индонезийский"
 
-#: gnome-extension/prefs.js:307
+#: gnome-extension/prefs.js:325
 #, no-javascript-format
 msgid "Russian or English"
 msgstr "Русский или английский"
 
-#: gnome-extension/prefs.js:308
+#: gnome-extension/prefs.js:326
 #, no-javascript-format
 msgid "Russian"
 msgstr "Русский"
 
-#: gnome-extension/prefs.js:309
+#: gnome-extension/prefs.js:327
 #, no-javascript-format
 msgid "English"
 msgstr "Английский"
 
-#: gnome-extension/prefs.js:311
+#: gnome-extension/prefs.js:329
 #, no-javascript-format
 msgid "Keep the conversation"
 msgstr "Хранить разговор"
 
-#: gnome-extension/prefs.js:311
+#: gnome-extension/prefs.js:329
 #, no-javascript-format
 msgid "Never more than a day; then it is deleted, with the AI's copy"
 msgstr "Не дольше суток; потом он удаляется вместе с копией у ИИ"
 
-#: gnome-extension/prefs.js:312
+#: gnome-extension/prefs.js:330
 #, no-javascript-format
 msgid "Until midnight"
 msgstr "До полуночи"
 
-#: gnome-extension/prefs.js:313
+#: gnome-extension/prefs.js:331
 #, no-javascript-format
 msgid "2 hours without a word"
 msgstr "2 часа тишины"
 
-#: gnome-extension/prefs.js:314
+#: gnome-extension/prefs.js:332
 #, no-javascript-format
 msgid "30 minutes without a word"
 msgstr "30 минут тишины"
 
-#: gnome-extension/prefs.js:316
+#: gnome-extension/prefs.js:334
 #, no-javascript-format
 msgid "Clear the conversation now"
 msgstr "Очистить разговор сейчас"
 
-#: gnome-extension/prefs.js:316
+#: gnome-extension/prefs.js:334
 #, no-javascript-format
 msgid "Deletes it here and the AI's copy of it"
 msgstr "Удаляет его здесь и копию у ИИ"
 
-#: gnome-extension/prefs.js:320
+#: gnome-extension/prefs.js:338
 #, no-javascript-format
 msgid "Clear the conversation?"
 msgstr "Очистить разговор?"
 
-#: gnome-extension/prefs.js:321
+#: gnome-extension/prefs.js:339
 #, no-javascript-format
 msgid ""
 "The assistant starts afresh; what was said is deleted here and from the AI's "
@@ -429,18 +444,18 @@ msgstr ""
 "Ассистент начнёт с чистого листа; всё сказанное удалится здесь и из "
 "собственной истории ИИ на этом компьютере."
 
-#: gnome-extension/prefs.js:322 gnome-extension/prefs.js:1441
-#: gnome-extension/prefs.js:2015 gnome-extension/src/pages/notifications.js:89
+#: gnome-extension/prefs.js:340 gnome-extension/prefs.js:1476
+#: gnome-extension/prefs.js:2085 gnome-extension/src/pages/notifications.js:92
 #, no-javascript-format
 msgid "Clear"
 msgstr "Очистить"
 
-#: gnome-extension/prefs.js:326
+#: gnome-extension/prefs.js:344
 #, no-javascript-format
 msgid "Use selected text"
 msgstr "Использовать выделенный текст"
 
-#: gnome-extension/prefs.js:327
+#: gnome-extension/prefs.js:345
 #, no-javascript-format
 msgid ""
 "Send the text you have selected, so the AI can work on it; never from "
@@ -449,22 +464,22 @@ msgstr ""
 "Отправлять выделенный текст, чтобы ИИ мог с ним работать; никогда — из "
 "терминалов и менеджеров паролей"
 
-#: gnome-extension/prefs.js:328
+#: gnome-extension/prefs.js:346
 #, no-javascript-format
 msgid "Read notifications"
 msgstr "Читать уведомления"
 
-#: gnome-extension/prefs.js:329
+#: gnome-extension/prefs.js:347
 #, no-javascript-format
 msgid "Let the AI read your recent notifications when you ask about them"
 msgstr "Разрешить ИИ читать недавние уведомления, когда вы о них спрашиваете"
 
-#: gnome-extension/prefs.js:340
+#: gnome-extension/prefs.js:358
 #, no-javascript-format
 msgid "About the AIs"
 msgstr "Об ИИ"
 
-#: gnome-extension/prefs.js:341
+#: gnome-extension/prefs.js:359
 #, no-javascript-format
 msgid ""
 "Claude Code and Codex answer within your Claude or ChatGPT plan's limits; "
@@ -480,600 +495,37 @@ msgstr ""
 "но вы используете его на свой риск. Каждый из них только отвечает: команды и "
 "изменения файлов проходят через Isle, который сначала спрашивает вас."
 
-#: gnome-extension/prefs.js:352 gnome-extension/src/pages/shelf.js:25
+#: gnome-extension/prefs.js:371
 #, no-javascript-format
-msgid "Clipboard"
-msgstr "Буфер обмена"
+msgid "Pages"
+msgstr "Страницы"
 
-#: gnome-extension/prefs.js:355
-#, no-javascript-format
-msgid "Clipboard History"
-msgstr "История буфера обмена"
-
-#: gnome-extension/prefs.js:356
-#, no-javascript-format
-msgid "Everything stays on this computer."
-msgstr "Всё остаётся на этом компьютере."
-
-#: gnome-extension/prefs.js:358
-#, no-javascript-format
-msgid "Keep clipboard history"
-msgstr "Вести историю буфера обмена"
-
-#: gnome-extension/prefs.js:359
-#, no-javascript-format
-msgid ""
-"Text, links, images and files you copy. Passwords from password managers are "
-"never kept."
-msgstr ""
-"Текст, ссылки, изображения и файлы, которые вы копируете. Пароли из "
-"менеджеров паролей никогда не сохраняются."
-
-#: gnome-extension/prefs.js:368
-#, no-javascript-format
-msgid "Off while the Shelf page is off (Island → Pages)."
-msgstr "Выключено, пока выключена страница «Полка» (Остров → Страницы)."
-
-#: gnome-extension/prefs.js:369
-#, no-javascript-format
-msgid ""
-"{shortcut} opens it (Island → Shortcuts). Everything stays on this computer."
-msgstr ""
-"Открывается по {shortcut} (Остров → Сочетания клавиш). Всё остаётся на этом "
-"компьютере."
-
-#: gnome-extension/prefs.js:370
-#, no-javascript-format
-msgid ""
-"No shortcut opens it (Island → Shortcuts). Everything stays on this computer."
-msgstr ""
-"Сочетание клавиш не задано (Остров → Сочетания клавиш). Всё остаётся на этом "
-"компьютере."
-
-#: gnome-extension/prefs.js:378
-#, no-javascript-format
-msgid "Clear history"
-msgstr "Очистить историю"
-
-#: gnome-extension/prefs.js:378
-#, no-javascript-format
-msgid "Pinned items are kept"
-msgstr "Закреплённое сохранится"
-
-#: gnome-extension/prefs.js:379 gnome-extension/prefs.js:1437
-#, no-javascript-format
-msgid "Clear…"
-msgstr "Очистить…"
-
-#: gnome-extension/prefs.js:386
-#, no-javascript-format
-msgid "Never Keep Copies From"
-msgstr "Не сохранять скопированное из"
-
-#: gnome-extension/prefs.js:387
-#, no-javascript-format
-msgid "Known password managers are on the list from the start."
-msgstr "Известные менеджеры паролей уже в списке."
-
-#: gnome-extension/prefs.js:396 gnome-extension/prefs.js:399
-#, no-javascript-format
-msgid "Island"
-msgstr "Остров"
-
-#: gnome-extension/prefs.js:398
-#, no-javascript-format
-msgid "Appearance"
-msgstr "Внешний вид"
-
-#: gnome-extension/prefs.js:399
-#, no-javascript-format
-msgid "Black, glass that shows what is behind it, or a skin"
-msgstr "Чёрный, стекло, сквозь которое видно то, что позади, или тема"
-
-#: gnome-extension/prefs.js:400 gnome-extension/prefs.js:971
-#, no-javascript-format
-msgid "Black"
-msgstr "Чёрный"
-
-#: gnome-extension/prefs.js:401 gnome-extension/prefs.js:916
-#: gnome-extension/prefs.js:969
-#, no-javascript-format
-msgid "Glass"
-msgstr "Стекло"
-
-#: gnome-extension/prefs.js:402
-#, no-javascript-format
-msgid "Cream"
-msgstr "Кремовая"
-
-#: gnome-extension/prefs.js:403
-#, no-javascript-format
-msgid "Light glass"
-msgstr "Светлое стекло"
-
-#: gnome-extension/prefs.js:404
-#, no-javascript-format
-msgid "Floating cloud"
-msgstr "Парящее облако"
-
-#: gnome-extension/prefs.js:407
-#, no-javascript-format
-msgid "Joined to the top of the screen, or floating free"
-msgstr "Примыкает к верху экрана или парит отдельно"
-
-#: gnome-extension/prefs.js:407 gnome-extension/prefs.js:810
-#, no-javascript-format
-msgid "Shape"
-msgstr "Форма"
-
-#: gnome-extension/prefs.js:408
-#, no-javascript-format
-msgid "Notch"
-msgstr "Вырез"
-
-#: gnome-extension/prefs.js:409
-#, no-javascript-format
-msgid "Pill"
-msgstr "Пилюля"
-
-#: gnome-extension/prefs.js:411
-#, no-javascript-format
-msgid "Colour the top bar"
-msgstr "Окрашивать верхнюю панель"
-
-#: gnome-extension/prefs.js:412
-#, no-javascript-format
-msgid "Turn off to let your theme or another extension style the bar"
-msgstr "Выключите, чтобы панель оформляла ваша тема или другое расширение"
-
-#: gnome-extension/prefs.js:415
-#, no-javascript-format
-msgid "Compact top bar"
-msgstr "Компактная верхняя панель"
-
-#: gnome-extension/prefs.js:415
-#, no-javascript-format
-msgid ""
-"Smaller text and spacing in the top bar; slimmer too with the island below it"
-msgstr ""
-"Мельче текст и отступы на верхней панели; с островом под ней она ещё и тоньше"
-
-#: gnome-extension/prefs.js:416
-#, no-javascript-format
-msgid "Island inside the top bar"
-msgstr "Остров внутри верхней панели"
-
-#: gnome-extension/prefs.js:417
-#, no-javascript-format
-msgid "Like a notch: the closed island never covers windows"
-msgstr "Как вырез в экране: закрытый остров никогда не перекрывает окна"
-
-#: gnome-extension/prefs.js:419
-#, no-javascript-format
-msgid "How far the closed island hangs below the top bar, in pixels"
-msgstr "Насколько закрытый остров свисает ниже верхней панели, в пикселях"
-
-#: gnome-extension/prefs.js:419
-#, no-javascript-format
-msgid "Island height"
-msgstr "Высота острова"
-
-#: gnome-extension/prefs.js:421
-#, no-javascript-format
-msgid "Space below the island"
-msgstr "Отступ под островом"
-
-#: gnome-extension/prefs.js:422
-#, no-javascript-format
-msgid "A little room between the closed island and the windows below"
-msgstr "Небольшой зазор между закрытым островом и окнами под ним"
-
-#: gnome-extension/prefs.js:437
-#, no-javascript-format
-msgid "12- or 24-hour, wherever Isle shows the time"
-msgstr "12 или 24 часа — везде, где Isle показывает время"
-
-#: gnome-extension/prefs.js:437
-#, no-javascript-format
-msgid "Time format"
-msgstr "Формат времени"
-
-#: gnome-extension/prefs.js:438
-#, no-javascript-format
-msgid "As GNOME"
-msgstr "Как в GNOME"
-
-#: gnome-extension/prefs.js:439
-#, no-javascript-format
-msgid "24-hour (20:40)"
-msgstr "24-часовой (20:40)"
-
-#: gnome-extension/prefs.js:440
-#, no-javascript-format
-msgid "12-hour (8:40 PM)"
-msgstr "12-часовой (8:40 PM)"
-
-#: gnome-extension/prefs.js:442
-#, no-javascript-format
-msgid "Clock in the island"
-msgstr "Часы в острове"
-
-#: gnome-extension/prefs.js:443
-#, no-javascript-format
-msgid "Turn off for an empty island; the open island still shows the time"
-msgstr ""
-"Выключите, чтобы остров был пустым; открытый остров по-прежнему показывает "
-"время"
-
-#: gnome-extension/prefs.js:444
-#, no-javascript-format
-msgid "Show the date"
-msgstr "Показывать дату"
-
-#: gnome-extension/prefs.js:444
-#, no-javascript-format
-msgid "The day beside the time on the closed island, as “Fri 6”"
-msgstr "День рядом со временем на закрытом острове, например «Пт 6»"
-
-#: gnome-extension/prefs.js:447
-#, no-javascript-format
-msgid "Clock in the top bar"
-msgstr "Часы в верхней панели"
-
-#: gnome-extension/prefs.js:448
-#, no-javascript-format
-msgid ""
-"An extra clock at the left or right end of the bar. Click it to open the "
-"calendar"
-msgstr ""
-"Дополнительные часы у левого или правого края панели. Нажмите на них, чтобы "
-"открыть календарь"
-
-#: gnome-extension/prefs.js:449 gnome-extension/prefs.js:507
-#: gnome-extension/prefs.js:1132 gnome-extension/prefs.js:1879
-#: gnome-extension/src/alerts.js:49 gnome-extension/src/alerts.js:51
-#: gnome-extension/src/alerts.js:53 gnome-extension/src/alerts.js:55
-#: gnome-extension/src/alerts.js:57 gnome-extension/src/alerts.js:104
-#: gnome-extension/src/cameraRules.js:13
-#, no-javascript-format
-msgid "Off"
-msgstr "Выкл."
-
-#: gnome-extension/prefs.js:450
-#, no-javascript-format
-msgid "Left"
-msgstr "Слева"
-
-#: gnome-extension/prefs.js:451
-#, no-javascript-format
-msgid "Right"
-msgstr "Справа"
-
-#: gnome-extension/prefs.js:454
-#, no-javascript-format
-msgid "Size"
-msgstr "Размер"
-
-#: gnome-extension/prefs.js:454
-#, no-javascript-format
-msgid "The open island, every page"
-msgstr "Открытый остров, все страницы"
-
-#: gnome-extension/prefs.js:455
-#, no-javascript-format
-msgid "Standard"
-msgstr "Обычный"
-
-#: gnome-extension/prefs.js:456
-#, no-javascript-format
-msgid "Large"
-msgstr "Крупный"
-
-#: gnome-extension/prefs.js:458
-#, no-javascript-format
-msgid "Lyrics on the closed island"
-msgstr "Текст песни на закрытом острове"
-
-#: gnome-extension/prefs.js:459
-#, no-javascript-format
-msgid ""
-"The line being sung in place of the clock, while a song with synced lyrics "
-"plays"
-msgstr ""
-"Строка, которая звучит сейчас, вместо часов — пока играет песня с "
-"синхронизированным текстом"
-
-#: gnome-extension/prefs.js:460
-#, no-javascript-format
-msgid "A companion on the closed island"
-msgstr "Спутник на закрытом острове"
-
-#: gnome-extension/prefs.js:461
-#, no-javascript-format
-msgid ""
-"A little face that lives there: it blinks, follows the pointer, sings along "
-"with your music, dozes while you are away and cheers when something is done"
-msgstr ""
-"Маленькое лицо, живущее на острове: моргает, следит за указателем, подпевает "
-"музыке, дремлет, пока вас нет, и радуется, когда дело сделано"
-
-#: gnome-extension/prefs.js:462
-#, no-javascript-format
-msgid "Companion"
-msgstr "Питомец"
-
-#: gnome-extension/prefs.js:463
-#, no-javascript-format
-msgid ""
-"Who lives there: the two eyes, or a cat that walks about, plays, dances to "
-"your music and sleeps curled up, drawn in one of nineteen ways"
-msgstr ""
-"Кто там живёт: два глаза или кошка, которая гуляет, играет, танцует под "
-"музыку и спит, свернувшись клубком, — в одном из девятнадцати стилей"
-
-#: gnome-extension/prefs.js:464
-#, no-javascript-format
-msgid "Two eyes"
-msgstr "Два глаза"
-
-#: gnome-extension/prefs.js:465
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Moonlight"
-msgstr "Лунный силуэт"
-
-#: gnome-extension/prefs.js:466
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Night cat"
-msgstr "Ночная кошка"
-
-#: gnome-extension/prefs.js:467
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Line drawing"
-msgstr "Контур"
-
-#: gnome-extension/prefs.js:468
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Ink"
-msgstr "Тушь"
-
-#: gnome-extension/prefs.js:469
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Grey tabby"
-msgstr "Серая полосатая"
-
-#: gnome-extension/prefs.js:470
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Tuxedo"
-msgstr "Чёрно-белая"
-
-#: gnome-extension/prefs.js:471
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Siamese"
-msgstr "Сиамская"
-
-#: gnome-extension/prefs.js:472
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Calico"
-msgstr "Трёхцветная"
-
-#: gnome-extension/prefs.js:473
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Two tones"
-msgstr "Два тона"
-
-#: gnome-extension/prefs.js:474
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Origami"
-msgstr "Оригами"
-
-#: gnome-extension/prefs.js:475
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Aurora"
-msgstr "Северное сияние"
-
-#: gnome-extension/prefs.js:476
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Neon"
-msgstr "Неон"
-
-#: gnome-extension/prefs.js:477
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Egyptian"
-msgstr "Египетская"
-
-#: gnome-extension/prefs.js:478
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Starry"
-msgstr "Звёздная"
-
-#: gnome-extension/prefs.js:479
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Blue and white"
-msgstr "Гжель"
-
-#: gnome-extension/prefs.js:480
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Kintsugi"
-msgstr "Кинцуги"
-
-#: gnome-extension/prefs.js:481
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Glass"
-msgstr "Стекло"
-
-#: gnome-extension/prefs.js:482
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Dot matrix"
-msgstr "Точечная матрица"
-
-#: gnome-extension/prefs.js:483
-#, no-javascript-format
-msgctxt "a cat"
-msgid "Pixels"
-msgstr "Пиксели"
-
-#: gnome-extension/prefs.js:487
-#, no-javascript-format
-msgid "Dots when the camera, microphone or screen sharing is in use"
-msgstr "Точки, когда используются камера, микрофон или демонстрация экрана"
-
-#: gnome-extension/prefs.js:487
-#, no-javascript-format
-msgid "Privacy indicators"
-msgstr "Индикаторы приватности"
-
-#: gnome-extension/prefs.js:488 gnome-extension/src/alerts.js:58
-#, no-javascript-format
-msgid "Display"
-msgstr "Экран"
-
-#: gnome-extension/prefs.js:488
-#, no-javascript-format
-msgid "With more than one display, where the island is"
-msgstr "Где находится остров, если экранов несколько"
-
-#: gnome-extension/prefs.js:489
-#, no-javascript-format
-msgid "Main display"
-msgstr "Основной экран"
-
-#: gnome-extension/prefs.js:490
-#, no-javascript-format
-msgid "Display in use"
-msgstr "Активный экран"
-
-#: gnome-extension/prefs.js:491
-#, no-javascript-format
-msgid "All displays"
-msgstr "Все экраны"
-
-#: gnome-extension/prefs.js:493
-#, no-javascript-format
-msgid "How the closed island opens"
-msgstr "Как открывается закрытый остров"
-
-#: gnome-extension/prefs.js:493
-#, no-javascript-format
-msgctxt "how the island opens"
-msgid "Open"
-msgstr "Открывать"
-
-#: gnome-extension/prefs.js:494
-#, no-javascript-format
-msgid "On hover"
-msgstr "При наведении"
-
-#: gnome-extension/prefs.js:495
-#, no-javascript-format
-msgid "On click"
-msgstr "По щелчку"
-
-#: gnome-extension/prefs.js:498
-#, no-javascript-format
-msgid "Rest before opening"
-msgstr "Задержка перед открытием"
-
-#: gnome-extension/prefs.js:499
-#, no-javascript-format
-msgid "In milliseconds"
-msgstr "В миллисекундах"
-
-#: gnome-extension/prefs.js:506
-#, no-javascript-format
-msgid "Auto-hide"
-msgstr "Автоскрытие"
-
-#: gnome-extension/prefs.js:506
-#, no-javascript-format
-msgid ""
-"Hide the closed island; alerts still show, and pointing at its place brings "
-"it back"
-msgstr ""
-"Скрывать закрытый остров; оповещения всё равно видны, а наведение на его "
-"место возвращает его"
-
-#: gnome-extension/prefs.js:508 gnome-extension/src/alerts.js:605
-#, no-javascript-format
-msgid "Always"
-msgstr "Всегда"
-
-#: gnome-extension/prefs.js:509
-#, no-javascript-format
-msgid "With the top bar"
-msgstr "Вместе с верхней панелью"
-
-#: gnome-extension/prefs.js:510
-#, no-javascript-format
-msgid "Beside windows"
-msgstr "Рядом с окнами"
-
-#: gnome-extension/prefs.js:513
-#, no-javascript-format
-msgid "Hide after"
-msgstr "Скрывать через"
-
-#: gnome-extension/prefs.js:513
-#, no-javascript-format
-msgid "Seconds without the pointer on the island"
-msgstr "Секунд без указателя на острове"
-
-#: gnome-extension/prefs.js:519
-#, no-javascript-format
-msgid "Pixel shift for OLED displays"
-msgstr "Сдвиг пикселей для OLED-экранов"
-
-#: gnome-extension/prefs.js:520
-#, no-javascript-format
-msgid ""
-"The closed island moves a pixel sideways now and then, so its time does not "
-"mark the display"
-msgstr ""
-"Закрытый остров время от времени сдвигается на пиксель вбок, чтобы время не "
-"оставляло следа на экране"
-
-#: gnome-extension/prefs.js:531
+#: gnome-extension/prefs.js:384
 #, no-javascript-format
 msgid "Alerts"
 msgstr "Оповещения"
 
-#: gnome-extension/prefs.js:533 gnome-extension/prefs.js:1061
-#: gnome-extension/prefs.js:1267 gnome-extension/src/expanded.js:39
-#: gnome-extension/src/pages/notifications.js:84
+#: gnome-extension/prefs.js:386 gnome-extension/prefs.js:388
+#: gnome-extension/prefs.js:1046 gnome-extension/prefs.js:1252
+#: gnome-extension/src/expanded.js:44
+#: gnome-extension/src/pages/notifications.js:87
 #, no-javascript-format
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: gnome-extension/prefs.js:534
+#: gnome-extension/prefs.js:389
 #, no-javascript-format
 msgid ""
 "Apps’ notifications in the island, with their buttons, as GNOME shows them"
 msgstr ""
 "Уведомления приложений в острове, с их кнопками, как их показывает GNOME"
 
-#: gnome-extension/prefs.js:537
+#: gnome-extension/prefs.js:392
 #, no-javascript-format
 msgid "Apps with notifications beside the open island"
 msgstr "Приложения с уведомлениями рядом с открытым островом"
 
-#: gnome-extension/prefs.js:538
+#: gnome-extension/prefs.js:393
 #, no-javascript-format
 msgid ""
 "An icon for each app with notifications, and how many, beside the "
@@ -1084,22 +536,12 @@ msgstr ""
 "уведомлений; щелчок показывает только его уведомления, правый щелчок очищает "
 "их"
 
-#: gnome-extension/prefs.js:539
-#, no-javascript-format
-msgid "Show them in the island instead of the centre of the screen"
-msgstr "Показывать в острове, а не в центре экрана"
-
-#: gnome-extension/prefs.js:539
-#, no-javascript-format
-msgid "Volume and brightness"
-msgstr "Громкость и яркость"
-
-#: gnome-extension/prefs.js:540
+#: gnome-extension/prefs.js:394
 #, no-javascript-format
 msgid "Over full-screen apps"
 msgstr "Поверх полноэкранных приложений"
 
-#: gnome-extension/prefs.js:541
+#: gnome-extension/prefs.js:395
 #, no-javascript-format
 msgid ""
 "Alerts show over a video or game, then hide again; off, they wait until it "
@@ -1108,286 +550,900 @@ msgstr ""
 "Оповещения появляются поверх видео или игры и снова скрываются; если "
 "выключено, они ждут выхода из полноэкранного режима"
 
-#: gnome-extension/prefs.js:542
+#: gnome-extension/prefs.js:398
+#, no-javascript-format
+msgid "System"
+msgstr "Система"
+
+#: gnome-extension/prefs.js:399
+#, no-javascript-format
+msgid "Show them in the island instead of the centre of the screen"
+msgstr "Показывать в острове, а не в центре экрана"
+
+#: gnome-extension/prefs.js:399
+#, no-javascript-format
+msgid "Volume and brightness"
+msgstr "Громкость и яркость"
+
+#: gnome-extension/prefs.js:400
 #, no-javascript-format
 msgid "Charging and battery"
 msgstr "Зарядка и батарея"
 
-#: gnome-extension/prefs.js:542
+#: gnome-extension/prefs.js:400
 #, no-javascript-format
 msgid "Plugged in, unplugged, full and low"
 msgstr "Подключение и отключение зарядки, полный и низкий заряд"
 
-#: gnome-extension/prefs.js:543
+#: gnome-extension/prefs.js:401
 #, no-javascript-format
 msgid "Network"
 msgstr "Сеть"
 
-#: gnome-extension/prefs.js:543
+#: gnome-extension/prefs.js:401
 #, no-javascript-format
 msgid "When the connection drops"
 msgstr "Когда пропадает соединение"
 
-#: gnome-extension/prefs.js:544
+#: gnome-extension/prefs.js:402
 #, no-javascript-format
 msgid "Devices connecting, with their battery"
 msgstr "Подключение устройств, с зарядом их батареи"
 
-#: gnome-extension/prefs.js:545
+#: gnome-extension/prefs.js:403
 #, no-javascript-format
 msgid "Bluetooth battery"
 msgstr "Батарея Bluetooth"
 
-#: gnome-extension/prefs.js:546
+#: gnome-extension/prefs.js:404
 #, no-javascript-format
 msgid "A device’s battery low, at 20, 10 and 5%"
 msgstr "Низкий заряд устройства: 20, 10 и 5%"
 
-#: gnome-extension/prefs.js:547
+#: gnome-extension/prefs.js:405
 #, no-javascript-format
 msgid "When it turns on or off"
 msgstr "Когда включается или выключается"
 
-#: gnome-extension/prefs.js:548
+#: gnome-extension/prefs.js:408 gnome-extension/prefs.js:1045
+#: gnome-extension/prefs.js:1251 gnome-extension/src/expanded.js:43
+#, no-javascript-format
+msgid "Music"
+msgstr "Музыка"
+
+#: gnome-extension/prefs.js:409
+#, no-javascript-format
+msgid "Briefly show the song when the track changes"
+msgstr "Ненадолго показывать песню при смене трека"
+
+#: gnome-extension/prefs.js:409
+#, no-javascript-format
+msgid "New song"
+msgstr "Новая песня"
+
+#: gnome-extension/prefs.js:410
+#, no-javascript-format
+msgid "Look up the playing song’s lyrics on LRCLIB"
+msgstr "Искать текст играющей песни на LRCLIB"
+
+#: gnome-extension/prefs.js:410
+#, no-javascript-format
+msgid "Lyrics"
+msgstr "Тексты песен"
+
+#: gnome-extension/prefs.js:411
+#, no-javascript-format
+msgid "Lyrics from NetEase too"
+msgstr "Тексты песен также из NetEase"
+
+#: gnome-extension/prefs.js:412
+#, no-javascript-format
+msgid ""
+"When LRCLIB has none; sends the song’s title and artist to music.163.com"
+msgstr ""
+"Когда в LRCLIB их нет; отправляет название и исполнителя песни на "
+"music.163.com"
+
+#: gnome-extension/prefs.js:418
+#, no-javascript-format
+msgid "Calendar and Timer"
+msgstr "Календарь и таймер"
+
+#: gnome-extension/prefs.js:419
 #, no-javascript-format
 msgid "Calendar events"
 msgstr "События календаря"
 
-#: gnome-extension/prefs.js:549
+#: gnome-extension/prefs.js:420
 #, no-javascript-format
 msgid "Before each event with a time, with Join for a Meet, Zoom or Teams link"
 msgstr ""
 "Перед каждым событием со временем; с кнопкой «Подключиться» для ссылок Meet, "
 "Zoom и Teams"
 
-#: gnome-extension/prefs.js:550
+#: gnome-extension/prefs.js:421
 #, no-javascript-format
 msgid "Minutes before an event"
 msgstr "За сколько минут до события"
 
-#: gnome-extension/prefs.js:553
-#, no-javascript-format
-msgid "Briefly show the song when the track changes"
-msgstr "Ненадолго показывать песню при смене трека"
-
-#: gnome-extension/prefs.js:553
-#, no-javascript-format
-msgid "New song"
-msgstr "Новая песня"
-
-#: gnome-extension/prefs.js:554
-#, no-javascript-format
-msgid "Look up the playing song’s lyrics on LRCLIB"
-msgstr "Искать текст играющей песни на LRCLIB"
-
-#: gnome-extension/prefs.js:554
-#, no-javascript-format
-msgid "Lyrics"
-msgstr "Тексты песен"
-
-#: gnome-extension/prefs.js:555
+#: gnome-extension/prefs.js:424
 #, no-javascript-format
 msgid "Chime when a focus session or break ends, and for reminders"
 msgstr "Звуковой сигнал в конце сессии фокуса или перерыва и для напоминаний"
 
-#: gnome-extension/prefs.js:555
+#: gnome-extension/prefs.js:424
 #, no-javascript-format
 msgid "Sounds"
 msgstr "Звуки"
 
-#: gnome-extension/prefs.js:559
+#: gnome-extension/prefs.js:428
 #, no-javascript-format
 msgid "Calls"
 msgstr "Звонки"
 
-#: gnome-extension/prefs.js:560
+#: gnome-extension/prefs.js:429
 #, no-javascript-format
 msgid "WhatsApp, Telegram, Meet and other calls, in any app or browser."
 msgstr ""
 "WhatsApp, Telegram, Meet и другие звонки — в любом приложении или браузере."
 
-#: gnome-extension/prefs.js:562
+#: gnome-extension/prefs.js:431
 #, no-javascript-format
 msgid "Calls in the island"
 msgstr "Звонки в острове"
 
-#: gnome-extension/prefs.js:562
+#: gnome-extension/prefs.js:431
 #, no-javascript-format
 msgid "The call’s length, mute and a way back to it"
 msgstr "Длительность звонка, выключение микрофона и быстрый возврат к нему"
 
-#: gnome-extension/prefs.js:563
+#: gnome-extension/prefs.js:432
 #, no-javascript-format
 msgid "Live preview"
 msgstr "Живое превью"
 
-#: gnome-extension/prefs.js:564
+#: gnome-extension/prefs.js:433
 #, no-javascript-format
 msgid "See yourself and whoever you call, live in the open island"
 msgstr "Видеть себя и собеседника вживую в открытом острове"
 
-#: gnome-extension/prefs.js:573 gnome-extension/prefs.js:1062
-#: gnome-extension/prefs.js:1268 gnome-extension/src/expanded.js:40
+#: gnome-extension/prefs.js:442
+#, no-javascript-format
+msgid "AI Agents"
+msgstr "ИИ-агенты"
+
+#: gnome-extension/prefs.js:443
+#, no-javascript-format
+msgid ""
+"Answer your coding agents from the island when they ask, and know when they "
+"are done. On by default; off, Isle stops getting that agent's alerts."
+msgstr ""
+"Отвечайте ИИ-агентам для программирования прямо из острова, когда они "
+"спрашивают, и узнавайте, когда они закончили. Включено по умолчанию; если "
+"выключить, Isle перестанет получать оповещения этого агента."
+
+#: gnome-extension/prefs.js:452
+#, no-javascript-format
+msgid ""
+"Not connected: Isle could not add itself to {app}’s settings. It connects "
+"once they are fixed"
+msgstr ""
+"Не подключено: Isle не смог добавить себя в настройки {app}. Подключится, "
+"когда они будут исправлены"
+
+#: gnome-extension/prefs.js:466 gnome-extension/src/pages/shelf.js:25
+#, no-javascript-format
+msgid "Clipboard"
+msgstr "Буфер обмена"
+
+#: gnome-extension/prefs.js:467
+#, no-javascript-format
+msgid "Everything stays on this computer."
+msgstr "Всё остаётся на этом компьютере."
+
+#: gnome-extension/prefs.js:469
+#, no-javascript-format
+msgid "Keep clipboard history"
+msgstr "Вести историю буфера обмена"
+
+#: gnome-extension/prefs.js:470
+#, no-javascript-format
+msgid ""
+"Text, links, images and files you copy. Passwords from password managers are "
+"never kept."
+msgstr ""
+"Текст, ссылки, изображения и файлы, которые вы копируете. Пароли из "
+"менеджеров паролей никогда не сохраняются."
+
+#: gnome-extension/prefs.js:479
+#, no-javascript-format
+msgid "Off while the Shelf page is off (Tabs, above)."
+msgstr "Выключено, пока страница «Полка» выключена (Вкладки, выше)."
+
+#: gnome-extension/prefs.js:480
+#, no-javascript-format
+msgid ""
+"{shortcut} opens it (Shortcuts, above). Everything stays on this computer."
+msgstr ""
+"{shortcut} открывает её (Сочетания клавиш, выше). Всё остаётся на этом "
+"компьютере."
+
+#: gnome-extension/prefs.js:481
+#, no-javascript-format
+msgid ""
+"No shortcut opens it (Shortcuts, above). Everything stays on this computer."
+msgstr ""
+"Ни одно сочетание её не открывает (Сочетания клавиш, выше). Всё остаётся на "
+"этом компьютере."
+
+#: gnome-extension/prefs.js:489
+#, no-javascript-format
+msgid "Clear history"
+msgstr "Очистить историю"
+
+#: gnome-extension/prefs.js:489
+#, no-javascript-format
+msgid "Pinned items are kept"
+msgstr "Закреплённое сохранится"
+
+#: gnome-extension/prefs.js:490 gnome-extension/prefs.js:1472
+#, no-javascript-format
+msgid "Clear…"
+msgstr "Очистить…"
+
+#: gnome-extension/prefs.js:497
+#, no-javascript-format
+msgid "Never Keep Copies From"
+msgstr "Не сохранять скопированное из"
+
+#: gnome-extension/prefs.js:498
+#, no-javascript-format
+msgid "Known password managers are on the list from the start."
+msgstr "Известные менеджеры паролей уже в списке."
+
+#: gnome-extension/prefs.js:506 gnome-extension/prefs.js:512
+#, no-javascript-format
+msgid "Island"
+msgstr "Остров"
+
+#: gnome-extension/prefs.js:508 gnome-extension/prefs.js:727
+#, no-javascript-format
+msgid "Look"
+msgstr "Облик"
+
+#: gnome-extension/prefs.js:509
+#, no-javascript-format
+msgid "Clock"
+msgstr "Часы"
+
+#: gnome-extension/prefs.js:510
+#, no-javascript-format
+msgid "Top Bar"
+msgstr "Верхняя панель"
+
+#: gnome-extension/prefs.js:511
+#, no-javascript-format
+msgid "Behaviour"
+msgstr "Поведение"
+
+#: gnome-extension/prefs.js:512
+#, no-javascript-format
+msgid "Black, glass or clear glass that shows what is behind it, or a skin"
+msgstr ""
+"Чёрный, стекло, прозрачное стекло, сквозь которое видно то, что позади, или "
+"оформление"
+
+#: gnome-extension/prefs.js:513 gnome-extension/prefs.js:955
+#, no-javascript-format
+msgid "Black"
+msgstr "Чёрный"
+
+#: gnome-extension/prefs.js:514 gnome-extension/prefs.js:900
+#: gnome-extension/prefs.js:953
+#, no-javascript-format
+msgid "Glass"
+msgstr "Стекло"
+
+#: gnome-extension/prefs.js:515
+#, no-javascript-format
+msgid "Clear Glass"
+msgstr "Прозрачное стекло"
+
+#: gnome-extension/prefs.js:516
+#, no-javascript-format
+msgid "Cream"
+msgstr "Кремовая"
+
+#: gnome-extension/prefs.js:517
+#, no-javascript-format
+msgid "Light glass"
+msgstr "Светлое стекло"
+
+#: gnome-extension/prefs.js:518
+#, no-javascript-format
+msgid "Floating cloud"
+msgstr "Парящее облако"
+
+#: gnome-extension/prefs.js:521
+#, no-javascript-format
+msgid "Joined to the top of the screen, or floating free"
+msgstr "Примыкает к верху экрана или парит отдельно"
+
+#: gnome-extension/prefs.js:521 gnome-extension/prefs.js:785
+#, no-javascript-format
+msgid "Shape"
+msgstr "Форма"
+
+#: gnome-extension/prefs.js:522
+#, no-javascript-format
+msgid "Notch"
+msgstr "Вырез"
+
+#: gnome-extension/prefs.js:523
+#, no-javascript-format
+msgid "Pill"
+msgstr "Пилюля"
+
+#: gnome-extension/prefs.js:525
+#, no-javascript-format
+msgid "Colour the top bar"
+msgstr "Окрашивать верхнюю панель"
+
+#: gnome-extension/prefs.js:526
+#, no-javascript-format
+msgid "Turn off to let your theme or another extension style the bar"
+msgstr "Выключите, чтобы панель оформляла ваша тема или другое расширение"
+
+#: gnome-extension/prefs.js:529
+#, no-javascript-format
+msgid "Size"
+msgstr "Размер"
+
+#: gnome-extension/prefs.js:529
+#, no-javascript-format
+msgid ""
+"The island, closed and open: larger type and signs, a taller bar round it"
+msgstr ""
+"Остров, закрытый и открытый: крупнее шрифт и значки, выше панель вокруг него"
+
+#: gnome-extension/prefs.js:530
+#, no-javascript-format
+msgid "Standard"
+msgstr "Обычный"
+
+#: gnome-extension/prefs.js:531
+#, no-javascript-format
+msgid "Large"
+msgstr "Крупный"
+
+#: gnome-extension/prefs.js:533
+#, no-javascript-format
+msgid "Island inside the top bar"
+msgstr "Остров внутри верхней панели"
+
+#: gnome-extension/prefs.js:534
+#, no-javascript-format
+msgid "Like a notch: the closed island never covers windows"
+msgstr "Как вырез в экране: закрытый остров никогда не перекрывает окна"
+
+#: gnome-extension/prefs.js:535
+#, no-javascript-format
+msgid "A companion on the closed island"
+msgstr "Спутник на закрытом острове"
+
+#: gnome-extension/prefs.js:536
+#, no-javascript-format
+msgid ""
+"A little face that lives there: it blinks, follows the pointer, sings along "
+"with your music, dozes while you are away and cheers when something is done"
+msgstr ""
+"Маленькое лицо, живущее на острове: моргает, следит за указателем, подпевает "
+"музыке, дремлет, пока вас нет, и радуется, когда дело сделано"
+
+#: gnome-extension/prefs.js:537
+#, no-javascript-format
+msgid "Companion"
+msgstr "Питомец"
+
+#: gnome-extension/prefs.js:538
+#, no-javascript-format
+msgid ""
+"Who lives there: the two eyes, or a cat that walks about, plays, dances to "
+"your music and sleeps curled up, drawn in one of nineteen ways"
+msgstr ""
+"Кто там живёт: два глаза или кошка, которая гуляет, играет, танцует под "
+"музыку и спит, свернувшись клубком, — в одном из девятнадцати стилей"
+
+#: gnome-extension/prefs.js:539
+#, no-javascript-format
+msgid "Two eyes"
+msgstr "Два глаза"
+
+#: gnome-extension/prefs.js:540
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Moonlight"
+msgstr "Лунный силуэт"
+
+#: gnome-extension/prefs.js:541
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Night cat"
+msgstr "Ночная кошка"
+
+#: gnome-extension/prefs.js:542
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Line drawing"
+msgstr "Контур"
+
+#: gnome-extension/prefs.js:543
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Ink"
+msgstr "Тушь"
+
+#: gnome-extension/prefs.js:544
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Grey tabby"
+msgstr "Серая полосатая"
+
+#: gnome-extension/prefs.js:545
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Tuxedo"
+msgstr "Чёрно-белая"
+
+#: gnome-extension/prefs.js:546
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Siamese"
+msgstr "Сиамская"
+
+#: gnome-extension/prefs.js:547
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Calico"
+msgstr "Трёхцветная"
+
+#: gnome-extension/prefs.js:548
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Two tones"
+msgstr "Два тона"
+
+#: gnome-extension/prefs.js:549
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Origami"
+msgstr "Оригами"
+
+#: gnome-extension/prefs.js:550
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Aurora"
+msgstr "Северное сияние"
+
+#: gnome-extension/prefs.js:551
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Neon"
+msgstr "Неон"
+
+#: gnome-extension/prefs.js:552
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Egyptian"
+msgstr "Египетская"
+
+#: gnome-extension/prefs.js:553
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Starry"
+msgstr "Звёздная"
+
+#: gnome-extension/prefs.js:554
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Blue and white"
+msgstr "Гжель"
+
+#: gnome-extension/prefs.js:555
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Kintsugi"
+msgstr "Кинцуги"
+
+#: gnome-extension/prefs.js:556
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Glass"
+msgstr "Стекло"
+
+#: gnome-extension/prefs.js:557
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Dot matrix"
+msgstr "Точечная матрица"
+
+#: gnome-extension/prefs.js:558
+#, no-javascript-format
+msgctxt "a cat"
+msgid "Pixels"
+msgstr "Пиксели"
+
+#: gnome-extension/prefs.js:563
+#, no-javascript-format
+msgid "How far the closed island hangs below the top bar, in pixels"
+msgstr "Насколько закрытый остров свисает ниже верхней панели, в пикселях"
+
+#: gnome-extension/prefs.js:563
+#, no-javascript-format
+msgid "Island height"
+msgstr "Высота острова"
+
+#: gnome-extension/prefs.js:565
+#, no-javascript-format
+msgid "Space below the island"
+msgstr "Отступ под островом"
+
+#: gnome-extension/prefs.js:566
+#, no-javascript-format
+msgid "A little room between the closed island and the windows below"
+msgstr "Небольшой зазор между закрытым островом и окнами под ним"
+
+#: gnome-extension/prefs.js:581
+#, no-javascript-format
+msgid "12- or 24-hour, wherever Isle shows the time"
+msgstr "12 или 24 часа — везде, где Isle показывает время"
+
+#: gnome-extension/prefs.js:581
+#, no-javascript-format
+msgid "Time format"
+msgstr "Формат времени"
+
+#: gnome-extension/prefs.js:582
+#, no-javascript-format
+msgid "As GNOME"
+msgstr "Как в GNOME"
+
+#: gnome-extension/prefs.js:583
+#, no-javascript-format
+msgid "24-hour (20:40)"
+msgstr "24-часовой (20:40)"
+
+#: gnome-extension/prefs.js:584
+#, no-javascript-format
+msgid "12-hour (8:40 PM)"
+msgstr "12-часовой (8:40 PM)"
+
+#: gnome-extension/prefs.js:586
+#, no-javascript-format
+msgid "Clock in the island"
+msgstr "Часы в острове"
+
+#: gnome-extension/prefs.js:587
+#, no-javascript-format
+msgid "Turn off for an empty island; the open island still shows the time"
+msgstr ""
+"Выключите, чтобы остров был пустым; открытый остров по-прежнему показывает "
+"время"
+
+#: gnome-extension/prefs.js:588
+#, no-javascript-format
+msgid "Show the date"
+msgstr "Показывать дату"
+
+#: gnome-extension/prefs.js:588
+#, no-javascript-format
+msgid "The day beside the time on the closed island, as “Fri 6”"
+msgstr "День рядом со временем на закрытом острове, например «Пт 6»"
+
+#: gnome-extension/prefs.js:591
+#, no-javascript-format
+msgid "Song title in the island"
+msgstr "Название песни на острове"
+
+#: gnome-extension/prefs.js:592
+#, no-javascript-format
+msgid "The title and artist take the clock’s place while music plays"
+msgstr "Пока играет музыка, название и исполнитель занимают место часов"
+
+#: gnome-extension/prefs.js:593
+#, no-javascript-format
+msgid "Lyrics on the closed island"
+msgstr "Текст песни на закрытом острове"
+
+#: gnome-extension/prefs.js:594
+#, no-javascript-format
+msgid ""
+"The line being sung in place of the clock, while a song with synced lyrics "
+"plays"
+msgstr ""
+"Строка, которая звучит сейчас, вместо часов — пока играет песня с "
+"синхронизированным текстом"
+
+#: gnome-extension/prefs.js:595
+#, no-javascript-format
+msgid "Clock in the top bar"
+msgstr "Часы в верхней панели"
+
+#: gnome-extension/prefs.js:596
+#, no-javascript-format
+msgid ""
+"An extra clock at the left or right end of the bar. Click it to open the "
+"calendar"
+msgstr ""
+"Дополнительные часы у левого или правого края панели. Нажмите на них, чтобы "
+"открыть календарь"
+
+#: gnome-extension/prefs.js:597 gnome-extension/prefs.js:618
+#: gnome-extension/prefs.js:1117 gnome-extension/prefs.js:1949
+#: gnome-extension/src/alerts.js:50 gnome-extension/src/alerts.js:52
+#: gnome-extension/src/alerts.js:54 gnome-extension/src/alerts.js:56
+#: gnome-extension/src/alerts.js:58 gnome-extension/src/alerts.js:105
+#: gnome-extension/src/cameraRules.js:13
+#, no-javascript-format
+msgid "Off"
+msgstr "Выкл."
+
+#: gnome-extension/prefs.js:598
+#, no-javascript-format
+msgid "Left"
+msgstr "Слева"
+
+#: gnome-extension/prefs.js:599
+#, no-javascript-format
+msgid "Right"
+msgstr "Справа"
+
+#: gnome-extension/prefs.js:602
+#, no-javascript-format
+msgid "How the closed island opens"
+msgstr "Как открывается закрытый остров"
+
+#: gnome-extension/prefs.js:602
+#, no-javascript-format
+msgctxt "how the island opens"
+msgid "Open"
+msgstr "Открывать"
+
+#: gnome-extension/prefs.js:603
+#, no-javascript-format
+msgid "On hover"
+msgstr "При наведении"
+
+#: gnome-extension/prefs.js:604
+#, no-javascript-format
+msgid "On click"
+msgstr "По щелчку"
+
+#: gnome-extension/prefs.js:607
+#, no-javascript-format
+msgid "Rest before opening"
+msgstr "Задержка перед открытием"
+
+#: gnome-extension/prefs.js:608
+#, no-javascript-format
+msgid "In milliseconds"
+msgstr "В миллисекундах"
+
+#: gnome-extension/prefs.js:615
+#, no-javascript-format
+msgid "Switch tabs on hover"
+msgstr "Переключать вкладки наведением"
+
+#: gnome-extension/prefs.js:616
+#, no-javascript-format
+msgid "Rest the pointer on a tab to turn to its page"
+msgstr "Задержите указатель на вкладке, чтобы перейти на её страницу"
+
+#: gnome-extension/prefs.js:617
+#, no-javascript-format
+msgid "Auto-hide"
+msgstr "Автоскрытие"
+
+#: gnome-extension/prefs.js:617
+#, no-javascript-format
+msgid ""
+"Hide the closed island; alerts still show, and pointing at its place brings "
+"it back"
+msgstr ""
+"Скрывать закрытый остров; оповещения всё равно видны, а наведение на его "
+"место возвращает его"
+
+#: gnome-extension/prefs.js:619 gnome-extension/src/alerts.js:616
+#, no-javascript-format
+msgid "Always"
+msgstr "Всегда"
+
+#: gnome-extension/prefs.js:620
+#, no-javascript-format
+msgid "With the top bar"
+msgstr "Вместе с верхней панелью"
+
+#: gnome-extension/prefs.js:621
+#, no-javascript-format
+msgid "Beside windows"
+msgstr "Рядом с окнами"
+
+#: gnome-extension/prefs.js:624
+#, no-javascript-format
+msgid "Hide after"
+msgstr "Скрывать через"
+
+#: gnome-extension/prefs.js:624
+#, no-javascript-format
+msgid "Seconds without the pointer on the island"
+msgstr "Секунд без указателя на острове"
+
+#: gnome-extension/prefs.js:630
+#, no-javascript-format
+msgid "Pixel shift for OLED displays"
+msgstr "Сдвиг пикселей для OLED-экранов"
+
+#: gnome-extension/prefs.js:631
+#, no-javascript-format
+msgid ""
+"The closed island moves a pixel sideways now and then, so its time does not "
+"mark the display"
+msgstr ""
+"Закрытый остров время от времени сдвигается на пиксель вбок, чтобы время не "
+"оставляло следа на экране"
+
+#: gnome-extension/prefs.js:632
+#, no-javascript-format
+msgid "Reveal in full screen"
+msgstr "Показывать в полноэкранном режиме"
+
+#: gnome-extension/prefs.js:633
+#, no-javascript-format
+msgid ""
+"Show the island when the pointer reaches the top edge of a full-screen app"
+msgstr ""
+"Показывать остров, когда указатель достигает верхнего края полноэкранного "
+"приложения"
+
+#: gnome-extension/prefs.js:634
+#, no-javascript-format
+msgid "Dots when the camera, microphone or screen sharing is in use"
+msgstr "Точки, когда используются камера, микрофон или демонстрация экрана"
+
+#: gnome-extension/prefs.js:634
+#, no-javascript-format
+msgid "Privacy indicators"
+msgstr "Индикаторы приватности"
+
+#: gnome-extension/prefs.js:635 gnome-extension/src/alerts.js:59
+#, no-javascript-format
+msgid "Display"
+msgstr "Экран"
+
+#: gnome-extension/prefs.js:635
+#, no-javascript-format
+msgid "With more than one display, where the island is"
+msgstr "Где находится остров, если экранов несколько"
+
+#: gnome-extension/prefs.js:636
+#, no-javascript-format
+msgid "Main display"
+msgstr "Основной экран"
+
+#: gnome-extension/prefs.js:637
+#, no-javascript-format
+msgid "Display in use"
+msgstr "Активный экран"
+
+#: gnome-extension/prefs.js:638
+#, no-javascript-format
+msgid "All displays"
+msgstr "Все экраны"
+
+#: gnome-extension/prefs.js:651 gnome-extension/prefs.js:1047
+#: gnome-extension/prefs.js:1253 gnome-extension/src/expanded.js:45
 #, no-javascript-format
 msgid "Timer"
 msgstr "Таймер"
 
-#: gnome-extension/prefs.js:574
+#: gnome-extension/prefs.js:652
 #, no-javascript-format
-msgid "While Focusing"
-msgstr "Во время фокуса"
+msgid ""
+"Its lengths, sessions and what starts on its own are set on the Timer page, "
+"under More."
+msgstr ""
+"Длительности, число сессий и автозапуск задаются на странице таймера, в "
+"разделе «Ещё»."
 
-#: gnome-extension/prefs.js:575 gnome-extension/src/pages/notifications.js:87
+#: gnome-extension/prefs.js:654
 #, no-javascript-format
-msgid "Do Not Disturb"
-msgstr "Не беспокоить"
+msgid "Do Not Disturb while focusing"
+msgstr "«Не беспокоить» во время фокуса"
 
-#: gnome-extension/prefs.js:575
+#: gnome-extension/prefs.js:655
 #, no-javascript-format
 msgid ""
 "Silence notifications during focus sessions, and restore them afterwards"
 msgstr ""
 "Отключать уведомления на время сессий фокуса и включать их обратно после"
 
-#: gnome-extension/prefs.js:579
-#, no-javascript-format
-msgid "Pomodoro"
-msgstr "Помодоро"
-
-#: gnome-extension/prefs.js:580
-#, no-javascript-format
-msgid ""
-"Focus sessions with short breaks, and a long break after a few sessions."
-msgstr ""
-"Сессии фокуса с короткими перерывами и длинным перерывом после нескольких "
-"сессий."
-
-#: gnome-extension/prefs.js:595
-#, no-javascript-format
-msgid "The timer settings aren’t available right now"
-msgstr "Настройки таймера сейчас недоступны"
-
-#: gnome-extension/prefs.js:596
-#, no-javascript-format
-msgid ""
-"Isle isn’t running in the background. Log out and back in, or install Isle "
-"again."
-msgstr ""
-"Фоновая служба Isle не запущена. Выйдите из системы и войдите снова или "
-"переустановите Isle."
-
-#: gnome-extension/prefs.js:674
-#, no-javascript-format
-msgid "Focus (minutes)"
-msgstr "Фокус (минуты)"
-
-#: gnome-extension/prefs.js:675
-#, no-javascript-format
-msgid "Short break (minutes)"
-msgstr "Короткий перерыв (минуты)"
-
-#: gnome-extension/prefs.js:676
-#, no-javascript-format
-msgid "Long break (minutes)"
-msgstr "Длинный перерыв (минуты)"
-
-#: gnome-extension/prefs.js:677
-#, no-javascript-format
-msgid "Sessions before a long break"
-msgstr "Сессий до длинного перерыва"
-
-#: gnome-extension/prefs.js:678
-#, no-javascript-format
-msgid "Start breaks automatically"
-msgstr "Начинать перерывы автоматически"
-
-#: gnome-extension/prefs.js:679
-#, no-javascript-format
-msgid "After a break ends"
-msgstr "После окончания перерыва"
-
-#: gnome-extension/prefs.js:679
-#, no-javascript-format
-msgid "Start focus automatically"
-msgstr "Начинать фокус автоматически"
-
-#: gnome-extension/prefs.js:752
+#: gnome-extension/prefs.js:727
 #, no-javascript-format
 msgid "How the assistant looks, and the light it brings to the island."
 msgstr "Как выглядит ассистент и каким светом он подсвечивает остров."
 
-#: gnome-extension/prefs.js:752
-#, no-javascript-format
-msgid "Look"
-msgstr "Облик"
-
-#: gnome-extension/prefs.js:787
+#: gnome-extension/prefs.js:762
 #, no-javascript-format
 msgid "LibreOffice is installed."
 msgstr "LibreOffice установлен."
 
-#: gnome-extension/prefs.js:787 gnome-extension/src/voice.js:718
+#: gnome-extension/prefs.js:762 gnome-extension/src/voice.js:751
 #, no-javascript-format
 msgid "Listening…"
 msgstr "Слушаю…"
 
-#: gnome-extension/prefs.js:787 gnome-extension/src/daemonWords.js:16
+#: gnome-extension/prefs.js:762 gnome-extension/src/daemonWords.js:16
 #, no-javascript-format
 msgid "Searching the web…"
 msgstr "Ищу в интернете…"
 
-#: gnome-extension/prefs.js:820
+#: gnome-extension/prefs.js:795
 #, no-javascript-format
 msgid "A colour of your own"
 msgstr "Свой цвет"
 
-#: gnome-extension/prefs.js:833
+#: gnome-extension/prefs.js:808
 #, no-javascript-format
 msgid "Assistant colour"
 msgstr "Цвет ассистента"
 
-#: gnome-extension/prefs.js:842
+#: gnome-extension/prefs.js:823
 #, no-javascript-format
 msgid "Colour"
 msgstr "Цвет"
 
-#: gnome-extension/prefs.js:847
+#: gnome-extension/prefs.js:824
+#, no-javascript-format
+msgid "Natural: each object’s own colours"
+msgstr "Естественный: собственные цвета каждого предмета"
+
+#: gnome-extension/prefs.js:830
 #, no-javascript-format
 msgid "Glow"
 msgstr "Свечение"
 
-#: gnome-extension/prefs.js:847
+#: gnome-extension/prefs.js:830
 #, no-javascript-format
 msgid "The light along the island's edge"
 msgstr "Свет по краю острова"
 
-#: gnome-extension/prefs.js:848
+#: gnome-extension/prefs.js:831
 #, no-javascript-format
 msgid "Classic"
 msgstr "Классическое"
 
-#: gnome-extension/prefs.js:848
+#: gnome-extension/prefs.js:831
 #, no-javascript-format
 msgid "Custom"
 msgstr "Своё"
 
-#: gnome-extension/prefs.js:848
+#: gnome-extension/prefs.js:831
 #, no-javascript-format
 msgid "Match"
 msgstr "В тон"
 
-#: gnome-extension/prefs.js:849
+#: gnome-extension/prefs.js:832
 #, no-javascript-format
 msgid "Glow colour"
 msgstr "Цвет свечения"
 
-#: gnome-extension/prefs.js:902
+#: gnome-extension/prefs.js:886
 #, no-javascript-format
 msgid "Allow, deny or always allow, and when it is done"
 msgstr ""
 "Разрешить, запретить или разрешать всегда, а также когда работа закончена"
 
-#: gnome-extension/prefs.js:903
+#: gnome-extension/prefs.js:887
 #, no-javascript-format
 msgid ""
 "Allow or deny, and when it is done · in Codex, type /hooks once and allow "
@@ -1396,85 +1452,89 @@ msgstr ""
 "Разрешить или запретить, а также когда работа закончена · в Codex один раз "
 "введите /hooks и разрешите Isle"
 
-#: gnome-extension/prefs.js:922
+#: gnome-extension/prefs.js:906
 #, no-javascript-format
 msgctxt "glass"
 msgid "Clear"
 msgstr "Прозрачно"
 
-#: gnome-extension/prefs.js:924
+#: gnome-extension/prefs.js:908
 #, no-javascript-format
 msgctxt "glass"
 msgid "Dark"
 msgstr "Темно"
 
-#: gnome-extension/prefs.js:928
+#: gnome-extension/prefs.js:912
 #, no-javascript-format
 msgid "Clear glass: what is behind shows through"
 msgstr "Прозрачное стекло: видно то, что под ним"
 
-#: gnome-extension/prefs.js:929
+#: gnome-extension/prefs.js:913
 #, no-javascript-format
 msgid "Dark frosted glass"
 msgstr "Тёмное матовое стекло"
 
-#: gnome-extension/prefs.js:929
+#: gnome-extension/prefs.js:913
 #, no-javascript-format
 msgid "{percent}% darker"
 msgstr "Темнее на {percent}%"
 
-#: gnome-extension/prefs.js:962
+#: gnome-extension/prefs.js:946
 #, no-javascript-format
 msgid "Top bar"
 msgstr "Верхняя панель"
 
-#: gnome-extension/prefs.js:978
+#: gnome-extension/prefs.js:962
 #, no-javascript-format
 msgid "See-through glass"
 msgstr "Прозрачное стекло"
 
-#: gnome-extension/prefs.js:978
+#: gnome-extension/prefs.js:962
 #, no-javascript-format
 msgid "The island blends into the bar"
 msgstr "Остров сливается с панелью"
 
-#: gnome-extension/prefs.js:979
+#: gnome-extension/prefs.js:963
 #, no-javascript-format
 msgid "{percent}% black"
 msgstr "Чёрный на {percent}%"
 
-#: gnome-extension/prefs.js:1020
+#: gnome-extension/prefs.js:1004
 #, no-javascript-format
-msgctxt "what the top bar clock shows"
-msgid "Day"
-msgstr "День недели"
+msgid "Day and time"
+msgstr "День и время"
 
-#: gnome-extension/prefs.js:1020
+#: gnome-extension/prefs.js:1004
 #, no-javascript-format
 msgid "Time"
 msgstr "Время"
 
-#: gnome-extension/prefs.js:1021
+#: gnome-extension/prefs.js:1005
 #, no-javascript-format
-msgid "Date"
-msgstr "Дата"
+msgid "Date and time"
+msgstr "Дата и время"
 
-#: gnome-extension/prefs.js:1023
+#: gnome-extension/prefs.js:1006
+#, no-javascript-format
+msgid "Date only"
+msgstr "Только дата"
+
+#: gnome-extension/prefs.js:1008
 #, no-javascript-format
 msgid "Top bar clock shows"
 msgstr "Часы в панели показывают"
 
-#: gnome-extension/prefs.js:1024
+#: gnome-extension/prefs.js:1009
 #, no-javascript-format
 msgid "It hides by itself while the bar is too full"
 msgstr "Скрываются сами, пока на панели слишком тесно"
 
-#: gnome-extension/prefs.js:1041
+#: gnome-extension/prefs.js:1026
 #, no-javascript-format
 msgid "Black top bar beside windows"
 msgstr "Чёрная верхняя панель рядом с окнами"
 
-#: gnome-extension/prefs.js:1042
+#: gnome-extension/prefs.js:1027
 #, no-javascript-format
 msgid ""
 "While a window reaches the top bar, maximized or tiled, the bar turns black"
@@ -1482,80 +1542,75 @@ msgstr ""
 "Пока окно касается верхней панели, развёрнутое или прикреплённое, панель "
 "становится чёрной"
 
-#: gnome-extension/prefs.js:1060 gnome-extension/prefs.js:1266
-#: gnome-extension/src/expanded.js:38
-#, no-javascript-format
-msgid "Music"
-msgstr "Музыка"
-
-#: gnome-extension/prefs.js:1060
+#: gnome-extension/prefs.js:1045
 #, no-javascript-format
 msgid "The player and lyrics, and the song in the closed island"
 msgstr "Плеер и тексты песен, а также песня в закрытом острове"
 
-#: gnome-extension/prefs.js:1061
+#: gnome-extension/prefs.js:1046
 #, no-javascript-format
 msgid "The list to look back at, and its unread dot; alerts show either way"
 msgstr ""
 "Список для просмотра и точка непрочитанного; оповещения показываются в любом "
 "случае"
 
-#: gnome-extension/prefs.js:1062
+#: gnome-extension/prefs.js:1047
 #, no-javascript-format
 msgid "Pomodoro focus sessions and breaks"
 msgstr "Сессии фокуса по методу помодоро и перерывы"
 
-#: gnome-extension/prefs.js:1063 gnome-extension/prefs.js:1269
-#: gnome-extension/src/expanded.js:41 gnome-extension/src/pages/tasks.js:132
+#: gnome-extension/prefs.js:1048 gnome-extension/prefs.js:1254
+#: gnome-extension/src/expanded.js:46 gnome-extension/src/pages/tasks.js:134
 #, no-javascript-format
 msgid "Reminders"
 msgstr "Напоминания"
 
-#: gnome-extension/prefs.js:1063
+#: gnome-extension/prefs.js:1048
 #, no-javascript-format
 msgid "Your to-do list"
 msgstr "Ваш список дел"
 
-#: gnome-extension/prefs.js:1064
+#: gnome-extension/prefs.js:1049
 #, no-javascript-format
 msgid "Clipboard history (Super+V), the files tray and sharing with a phone"
 msgstr "История буфера обмена (Super+V), лоток файлов и обмен с телефоном"
 
-#: gnome-extension/prefs.js:1064 gnome-extension/prefs.js:1270
-#: gnome-extension/src/expanded.js:42
+#: gnome-extension/prefs.js:1049 gnome-extension/prefs.js:1255
+#: gnome-extension/src/expanded.js:47
 #, no-javascript-format
 msgid "Shelf"
 msgstr "Полка"
 
-#: gnome-extension/prefs.js:1065 gnome-extension/prefs.js:1271
-#: gnome-extension/src/expanded.js:43 gnome-extension/src/shell.js:450
+#: gnome-extension/prefs.js:1050 gnome-extension/prefs.js:1256
+#: gnome-extension/src/expanded.js:48 gnome-extension/src/shell.js:458
 #, no-javascript-format
 msgid "Calendar"
 msgstr "Календарь"
 
-#: gnome-extension/prefs.js:1065
+#: gnome-extension/prefs.js:1050
 #, no-javascript-format
 msgid "The month, its events and world clocks"
 msgstr "Месяц, его события и мировое время"
 
-#: gnome-extension/prefs.js:1070 gnome-extension/prefs.js:1179
-#: gnome-extension/prefs.js:1272 gnome-extension/src/expanded.js:44
+#: gnome-extension/prefs.js:1055 gnome-extension/prefs.js:1164
+#: gnome-extension/prefs.js:1257 gnome-extension/prefs.js:1468
+#: gnome-extension/src/expanded.js:49
 #, no-javascript-format
 msgid "Apps"
 msgstr "Приложения"
 
-#: gnome-extension/prefs.js:1070 gnome-extension/prefs.js:1181
-#: gnome-extension/prefs.js:1273 gnome-extension/src/expanded.js:45
+#: gnome-extension/prefs.js:1055 gnome-extension/prefs.js:1166
+#: gnome-extension/prefs.js:1258 gnome-extension/src/expanded.js:50
 #, no-javascript-format
 msgid "Devices"
 msgstr "Устройства"
 
-#: gnome-extension/prefs.js:1076
+#: gnome-extension/prefs.js:1061
 #, no-javascript-format
 msgid "Shortcuts"
 msgstr "Сочетания клавиш"
 
-#: gnome-extension/prefs.js:1077
+#: gnome-extension/prefs.js:1062
 #, no-javascript-format
 msgid ""
 "Open a page from anywhere; the same shortcut closes it. Super+V opens the "
@@ -1566,22 +1621,22 @@ msgstr ""
 "открывает буфер обмена на Полке или Календарь: нажмите его на одной из них. "
 "В открытом острове страницы переключаются по Ctrl+Tab и Ctrl+1–9."
 
-#: gnome-extension/prefs.js:1117 gnome-extension/prefs.js:1894
+#: gnome-extension/prefs.js:1102 gnome-extension/prefs.js:1964
 #, no-javascript-format
 msgid "{shortcut} is already used by {what}"
 msgstr "{shortcut} уже занято: {what}"
 
-#: gnome-extension/prefs.js:1146
+#: gnome-extension/prefs.js:1131
 #, no-javascript-format
 msgid "Super+V opens it too"
 msgstr "Super+V тоже открывает её"
 
-#: gnome-extension/prefs.js:1164
+#: gnome-extension/prefs.js:1149
 #, no-javascript-format
-msgid "Pages"
-msgstr "Страницы"
+msgid "Tabs"
+msgstr "Вкладки"
 
-#: gnome-extension/prefs.js:1165
+#: gnome-extension/prefs.js:1150
 #, no-javascript-format
 msgid ""
 "The open island’s tabs, top here is left there. Use the arrows to reorder "
@@ -1590,12 +1645,12 @@ msgstr ""
 "Вкладки открытого острова: верх здесь — это лево там. Стрелками меняйте их "
 "порядок, а переключателями скрывайте те, которыми не пользуетесь."
 
-#: gnome-extension/prefs.js:1179
+#: gnome-extension/prefs.js:1164
 #, no-javascript-format
 msgid "Time spent in each app, kept on this computer for 30 days"
 msgstr "Время в каждом приложении; хранится на этом компьютере 30 дней"
 
-#: gnome-extension/prefs.js:1182
+#: gnome-extension/prefs.js:1167
 #, no-javascript-format
 msgid ""
 "Connected Bluetooth devices and their battery; its tab shows while one is "
@@ -1604,73 +1659,73 @@ msgstr ""
 "Подключённые устройства Bluetooth и их заряд; вкладка видна, пока подключено "
 "хотя бы одно"
 
-#: gnome-extension/prefs.js:1184
+#: gnome-extension/prefs.js:1169
 #, no-javascript-format
 msgid "The weather now and the week ahead, from Open-Meteo"
 msgstr "Погода сейчас и на неделю вперёд, от Open-Meteo"
 
-#: gnome-extension/prefs.js:1186
+#: gnome-extension/prefs.js:1171
 #, no-javascript-format
 msgid "Your AI plans’ limits, and warnings as one nears its end"
 msgstr "Лимиты ваших тарифов ИИ и предупреждения, когда лимит подходит к концу"
 
-#: gnome-extension/prefs.js:1191
+#: gnome-extension/prefs.js:1176
 #, no-javascript-format
 msgid "Sign in to Claude Code, Codex or Grok to see your plan"
 msgstr "Войдите в Claude Code, Codex или Grok, чтобы видеть свой тариф"
 
-#: gnome-extension/prefs.js:1194
+#: gnome-extension/prefs.js:1179
 #, no-javascript-format
 msgid "The ✦ in the open island and its shortcut"
 msgstr "✦ в открытом острове и его сочетание клавиш"
 
-#: gnome-extension/prefs.js:1209
+#: gnome-extension/prefs.js:1194
 #, no-javascript-format
 msgid "Move up: the tab goes left"
 msgstr "Выше: вкладка сдвинется влево"
 
-#: gnome-extension/prefs.js:1210
+#: gnome-extension/prefs.js:1195
 #, no-javascript-format
 msgid "Move down: the tab goes right"
 msgstr "Ниже: вкладка сдвинется вправо"
 
-#: gnome-extension/prefs.js:1218
+#: gnome-extension/prefs.js:1203 gnome-extension/prefs.js:1431
 #, no-javascript-format
 msgid "Reset Order"
 msgstr "Сбросить порядок"
 
-#: gnome-extension/prefs.js:1219
+#: gnome-extension/prefs.js:1204
 #, no-javascript-format
 msgid "Put the tabs back in Isle’s own order"
 msgstr "Вернуть вкладкам порядок Isle"
 
-#: gnome-extension/prefs.js:1250
+#: gnome-extension/prefs.js:1235
 #, no-javascript-format
 msgid "The island keeps at least one page"
 msgstr "У острова остаётся хотя бы одна страница"
 
-#: gnome-extension/prefs.js:1265 gnome-extension/src/call.js:144
-#: gnome-extension/src/expanded.js:37
+#: gnome-extension/prefs.js:1250 gnome-extension/src/call.js:144
+#: gnome-extension/src/expanded.js:42
 #, no-javascript-format
 msgid "Call"
 msgstr "Звонок"
 
-#: gnome-extension/prefs.js:1265
+#: gnome-extension/prefs.js:1250
 #, no-javascript-format
 msgid "Only during a call"
 msgstr "Только во время звонка"
 
-#: gnome-extension/prefs.js:1273
+#: gnome-extension/prefs.js:1258
 #, no-javascript-format
 msgid "Only while a device is connected"
 msgstr "Только пока подключено устройство"
 
-#: gnome-extension/prefs.js:1281
+#: gnome-extension/prefs.js:1266
 #, no-javascript-format
 msgid "Place"
 msgstr "Место"
 
-#: gnome-extension/prefs.js:1282
+#: gnome-extension/prefs.js:1267
 #, no-javascript-format
 msgid ""
 "With none picked, Isle asks ipwho.is where your network’s address is, and "
@@ -1679,47 +1734,47 @@ msgstr ""
 "Если место не выбрано, Isle спрашивает у ipwho.is, где находится адрес вашей "
 "сети, и больше ничего."
 
-#: gnome-extension/prefs.js:1285
+#: gnome-extension/prefs.js:1270
 #, no-javascript-format
 msgid "Automatic"
 msgstr "Автоматически"
 
-#: gnome-extension/prefs.js:1298
+#: gnome-extension/prefs.js:1283
 #, no-javascript-format
 msgid "Where your network is"
 msgstr "Там, где ваша сеть"
 
-#: gnome-extension/prefs.js:1299
+#: gnome-extension/prefs.js:1284
 #, no-javascript-format
 msgid "Found by itself"
 msgstr "Определяется автоматически"
 
-#: gnome-extension/prefs.js:1306
+#: gnome-extension/prefs.js:1291
 #, no-javascript-format
 msgid "Search for a town or city"
 msgstr "Найти город"
 
-#: gnome-extension/prefs.js:1324
+#: gnome-extension/prefs.js:1309
 #, no-javascript-format
 msgid "Searching…"
 msgstr "Поиск…"
 
-#: gnome-extension/prefs.js:1340
+#: gnome-extension/prefs.js:1325
 #, no-javascript-format
 msgid "Couldn’t search just now. Try again in a moment."
 msgstr "Сейчас не удалось выполнить поиск. Попробуйте чуть позже."
 
-#: gnome-extension/prefs.js:1342
+#: gnome-extension/prefs.js:1327
 #, no-javascript-format
 msgid "No place called “{name}”"
 msgstr "Места с названием «{name}» не найдено"
 
-#: gnome-extension/prefs.js:1387
+#: gnome-extension/prefs.js:1372
 #, no-javascript-format
 msgid "Page Height"
 msgstr "Высота страниц"
 
-#: gnome-extension/prefs.js:1388
+#: gnome-extension/prefs.js:1373
 #, no-javascript-format
 msgid ""
 "How tall each page of the open island is, in pixels ({least} to {most}); one "
@@ -1730,12 +1785,32 @@ msgstr ""
 "страница с высотой по умолчанию следует настройке «Размер». При переходе "
 "между ними остров растёт и сжимается."
 
-#: gnome-extension/prefs.js:1433 gnome-extension/src/pages/apps.js:82
+#: gnome-extension/prefs.js:1411
 #, no-javascript-format
-msgid "App Usage"
-msgstr "Время в приложениях"
+msgid "Order"
+msgstr "Порядок"
 
-#: gnome-extension/prefs.js:1434
+#: gnome-extension/prefs.js:1412
+#, no-javascript-format
+msgid "Which plan comes first on the Usage page."
+msgstr "Какой тариф идёт первым на странице использования."
+
+#: gnome-extension/prefs.js:1429
+#, no-javascript-format
+msgid "Move down"
+msgstr "Переместить вниз"
+
+#: gnome-extension/prefs.js:1429
+#, no-javascript-format
+msgid "Move up"
+msgstr "Переместить вверх"
+
+#: gnome-extension/prefs.js:1432
+#, no-javascript-format
+msgid "Put the plans back in Isle’s own order"
+msgstr "Вернуть тарифы в порядок Isle"
+
+#: gnome-extension/prefs.js:1469
 #, no-javascript-format
 msgid ""
 "With the Apps page on, the app in front is timed. Five minutes without input "
@@ -1745,32 +1820,32 @@ msgstr ""
 "Пять минут без действий ставят подсчёт на паузу, если только видео не держит "
 "экран включённым."
 
-#: gnome-extension/prefs.js:1436
+#: gnome-extension/prefs.js:1471
 #, no-javascript-format
 msgid "Clear app usage"
 msgstr "Очистить время в приложениях"
 
-#: gnome-extension/prefs.js:1436
+#: gnome-extension/prefs.js:1471
 #, no-javascript-format
 msgid "Forget every day recorded so far"
 msgstr "Забыть все записанные дни"
 
-#: gnome-extension/prefs.js:1439
+#: gnome-extension/prefs.js:1474
 #, no-javascript-format
 msgid "Clear app usage?"
 msgstr "Очистить время в приложениях?"
 
-#: gnome-extension/prefs.js:1440
+#: gnome-extension/prefs.js:1475
 #, no-javascript-format
 msgid "Every app’s time recorded so far is removed. This cannot be undone."
 msgstr "Всё записанное время приложений будет удалено. Это нельзя отменить."
 
-#: gnome-extension/prefs.js:1452 gnome-extension/src/pages/calendar.js:809
+#: gnome-extension/prefs.js:1487 gnome-extension/src/pages/calendar.js:811
 #, no-javascript-format
 msgid "World Clocks"
 msgstr "Мировое время"
 
-#: gnome-extension/prefs.js:1453
+#: gnome-extension/prefs.js:1488
 #, no-javascript-format
 msgid ""
 "The time in other cities on the Calendar page. The same list as GNOME’s "
@@ -1779,82 +1854,82 @@ msgstr ""
 "Время в других городах на странице «Календарь». Тот же список, что в меню "
 "календаря GNOME и в приложении «Часы»."
 
-#: gnome-extension/prefs.js:1455
+#: gnome-extension/prefs.js:1490
 #, no-javascript-format
 msgid "Show world clocks"
 msgstr "Показывать мировое время"
 
-#: gnome-extension/prefs.js:1455
+#: gnome-extension/prefs.js:1490
 #, no-javascript-format
 msgid "Under the day’s events; click them for more"
 msgstr "Под событиями дня; нажмите, чтобы увидеть больше"
 
-#: gnome-extension/prefs.js:1459
+#: gnome-extension/prefs.js:1494
 #, no-javascript-format
 msgid "GNOME’s world clocks are not available here"
 msgstr "Мировое время GNOME здесь недоступно"
 
-#: gnome-extension/prefs.js:1463 gnome-extension/prefs.js:1464
+#: gnome-extension/prefs.js:1498 gnome-extension/prefs.js:1499
 #, no-javascript-format
 msgid "Add a City…"
 msgstr "Добавить город…"
 
-#: gnome-extension/prefs.js:1486
+#: gnome-extension/prefs.js:1521
 #, no-javascript-format
 msgid "Same time as here"
 msgstr "То же время, что здесь"
 
-#: gnome-extension/prefs.js:1494
+#: gnome-extension/prefs.js:1529
 #, no-javascript-format
 msgid "Remove this city"
 msgstr "Удалить этот город"
 
-#: gnome-extension/prefs.js:1541
+#: gnome-extension/prefs.js:1576
 #, no-javascript-format
 msgid "Add a City"
 msgstr "Добавить город"
 
-#: gnome-extension/prefs.js:1545
+#: gnome-extension/prefs.js:1580
 #, no-javascript-format
 msgid "Search for a city"
 msgstr "Поиск города"
 
-#: gnome-extension/prefs.js:1550 gnome-extension/prefs.js:1572
+#: gnome-extension/prefs.js:1585 gnome-extension/prefs.js:1607
 #, no-javascript-format
 msgid "Search for a City"
 msgstr "Поиск города"
 
-#: gnome-extension/prefs.js:1551 gnome-extension/prefs.js:1573
+#: gnome-extension/prefs.js:1586 gnome-extension/prefs.js:1608
 #, no-javascript-format
 msgid "Type a city’s name, like Tokyo or New York"
 msgstr "Введите название города, например Токио или Нью-Йорк"
 
-#: gnome-extension/prefs.js:1572
+#: gnome-extension/prefs.js:1607
 #, no-javascript-format
 msgid "No City Found"
 msgstr "Город не найден"
 
-#: gnome-extension/prefs.js:1573
+#: gnome-extension/prefs.js:1608
 #, no-javascript-format
 msgid "Try another spelling, or a bigger city nearby"
 msgstr "Попробуйте другое написание или более крупный город рядом"
 
-#: gnome-extension/prefs.js:1584
+#: gnome-extension/prefs.js:1619
 #, no-javascript-format
 msgid "what Claude answers with"
 msgstr "чем отвечает Claude"
 
-#: gnome-extension/prefs.js:1586
+#: gnome-extension/prefs.js:1621
 #, no-javascript-format
 msgid "what ChatGPT answers with, quickly"
 msgstr "чем быстро отвечает ChatGPT"
 
-#: gnome-extension/prefs.js:1588
+#: gnome-extension/prefs.js:1623
 #, no-javascript-format
 msgid "what Grok answers with, quickly"
 msgstr "чем быстро отвечает Grok"
 
-#: gnome-extension/prefs.js:1591
+#: gnome-extension/prefs.js:1626
 #, no-javascript-format
 msgid ""
 "your recent opencode models, your providers’, the free ones and your plan’s"
@@ -1862,281 +1937,318 @@ msgstr ""
 "ваши недавние модели opencode, модели ваших провайдеров, бесплатные и из "
 "вашего тарифа"
 
-#: gnome-extension/prefs.js:1594
+#: gnome-extension/prefs.js:1629
 #, no-javascript-format
 msgid "the models of the providers you signed in to in Pi"
 msgstr "модели провайдеров, в которые вы вошли в Pi"
 
-#: gnome-extension/prefs.js:1596
+#: gnome-extension/prefs.js:1631
 #, no-javascript-format
 msgid "what Antigravity answers with"
 msgstr "чем отвечает Antigravity"
 
-#: gnome-extension/prefs.js:1801
+#: gnome-extension/prefs.js:1838
+#, no-javascript-format
+msgid "Not signed in now: sign in with {app} and its limits show again"
+msgstr "Сейчас вход не выполнен: войдите через {app}, и лимиты появятся снова"
+
+#: gnome-extension/prefs.js:1842
 #, no-javascript-format
 msgid "Signed in with Claude Code"
 msgstr "Вход через Claude Code"
 
-#: gnome-extension/prefs.js:1805
+#: gnome-extension/prefs.js:1848
 #, no-javascript-format
 msgid "Signed in with Codex"
 msgstr "Вход через Codex"
 
-#: gnome-extension/prefs.js:1807
+#: gnome-extension/prefs.js:1852
 #, no-javascript-format
 msgid "Signed in with Grok"
 msgstr "Вход через Grok"
 
-#: gnome-extension/prefs.js:1870 gnome-extension/prefs.js:1871
+#: gnome-extension/prefs.js:1858
+#, no-javascript-format
+msgid ""
+"Its Gemini, Claude and GPT, and Argon limits, read with agy when the Usage "
+"page opens, at most every 30 minutes"
+msgstr ""
+"Его лимиты Gemini, Claude и GPT, а также Argon; читаются через agy при "
+"открытии страницы использования, не чаще раза в 30 минут"
+
+#: gnome-extension/prefs.js:1868
+#, no-javascript-format
+msgid "Seekbar moves with the music"
+msgstr "Полоса перемотки движется в такт музыке"
+
+#: gnome-extension/prefs.js:1869
+#, no-javascript-format
+msgid ""
+"The played part swells as loud as the song, from cava, only while the player "
+"is open"
+msgstr ""
+"Проигранная часть колышется по громкости песни, по данным cava, только пока "
+"плеер открыт"
+
+#: gnome-extension/prefs.js:1872
+#, no-javascript-format
+msgid ""
+"Needs cava: install it from your distribution’s packages (for example, sudo "
+"apt install cava)"
+msgstr ""
+"Нужен cava: установите его из пакетов дистрибутива (например, sudo apt "
+"install cava)"
+
+#: gnome-extension/prefs.js:1940 gnome-extension/prefs.js:1941
 #, no-javascript-format
 msgid "Remove the shortcut"
 msgstr "Удалить сочетание"
 
-#: gnome-extension/prefs.js:1910 gnome-extension/prefs.js:1912
+#: gnome-extension/prefs.js:1980 gnome-extension/prefs.js:1982
 #, no-javascript-format
 msgid "a GNOME window shortcut"
 msgstr "сочетание окон GNOME"
 
-#: gnome-extension/prefs.js:1911
+#: gnome-extension/prefs.js:1981
 #, no-javascript-format
 msgid "a GNOME Shell shortcut"
 msgstr "сочетание GNOME Shell"
 
-#: gnome-extension/prefs.js:1913
+#: gnome-extension/prefs.js:1983
 #, no-javascript-format
 msgid "a GNOME shortcut"
 msgstr "сочетание GNOME"
 
-#: gnome-extension/prefs.js:1914
+#: gnome-extension/prefs.js:1984
 #, no-javascript-format
 msgid "a GNOME system shortcut"
 msgstr "системное сочетание GNOME"
 
-#: gnome-extension/prefs.js:1944
+#: gnome-extension/prefs.js:2014
 #, no-javascript-format
 msgid "your shortcut “{name}”"
 msgstr "ваше сочетание «{name}»"
 
-#: gnome-extension/prefs.js:1950
+#: gnome-extension/prefs.js:2020
 #, no-javascript-format
 msgid "Isle’s {page} shortcut"
 msgstr "сочетание Isle для «{page}»"
 
-#: gnome-extension/prefs.js:1966
+#: gnome-extension/prefs.js:2036
 #, no-javascript-format
 msgid "Press the new shortcut"
 msgstr "Нажмите новое сочетание клавиш"
 
-#: gnome-extension/prefs.js:1967
+#: gnome-extension/prefs.js:2037
 #, no-javascript-format
 msgid "With Super, Ctrl or Alt"
 msgstr "С Super, Ctrl или Alt"
 
-#: gnome-extension/prefs.js:1969 gnome-extension/prefs.js:2025
+#: gnome-extension/prefs.js:2039 gnome-extension/prefs.js:2095
 #, no-javascript-format
 msgid "Cancel"
 msgstr "Отмена"
 
-#: gnome-extension/prefs.js:1969 gnome-extension/src/pages/clips.js:606
+#: gnome-extension/prefs.js:2039 gnome-extension/src/pages/clips.js:617
 #, no-javascript-format
 msgid "Remove"
 msgstr "Удалить"
 
-#: gnome-extension/prefs.js:2013
+#: gnome-extension/prefs.js:2083
 #, no-javascript-format
 msgid "Clear clipboard history?"
 msgstr "Очистить историю буфера обмена?"
 
-#: gnome-extension/prefs.js:2014
+#: gnome-extension/prefs.js:2084
 #, no-javascript-format
 msgid "Everything you copied is removed. Pinned items stay."
 msgstr "Всё скопированное будет удалено. Закреплённое останется."
 
-#: gnome-extension/prefs.js:2072
+#: gnome-extension/prefs.js:2162
 #, no-javascript-format
 msgid "today"
 msgstr "сегодня"
 
-#: gnome-extension/prefs.js:2072
+#: gnome-extension/prefs.js:2162
 #, no-javascript-format
 msgid "yesterday"
 msgstr "вчера"
 
-#: gnome-extension/prefs.js:2098
+#: gnome-extension/prefs.js:2188
 #, no-javascript-format
 msgid "Isle couldn’t reach GitHub; check the internet connection"
 msgstr "Isle не смог связаться с GitHub; проверьте подключение к интернету"
 
-#: gnome-extension/prefs.js:2099
+#: gnome-extension/prefs.js:2189
 #, no-javascript-format
 msgid "GitHub limits how often it is asked; try again in an hour"
 msgstr "GitHub ограничивает частоту запросов; попробуйте через час"
 
-#: gnome-extension/prefs.js:2100
+#: gnome-extension/prefs.js:2190
 #, no-javascript-format
 msgid "GitHub had a problem just now; try again in a while"
 msgstr "У GitHub сейчас проблемы; попробуйте немного позже"
 
-#: gnome-extension/prefs.js:2101
+#: gnome-extension/prefs.js:2191
 #, no-javascript-format
 msgid "That version isn’t on GitHub yet; try again later"
 msgstr "Этой версии ещё нет на GitHub; попробуйте позже"
 
-#: gnome-extension/prefs.js:2102
+#: gnome-extension/prefs.js:2192
 #, no-javascript-format
 msgid "The download didn’t come through whole; try again"
 msgstr "Файл скачался не полностью; попробуйте ещё раз"
 
-#: gnome-extension/prefs.js:2103
+#: gnome-extension/prefs.js:2193
 #, no-javascript-format
 msgid ""
 "This version of Isle doesn’t support this GNOME yet; nothing was changed"
 msgstr ""
 "Эта версия Isle пока не поддерживает эту версию GNOME; ничего не изменено"
 
-#: gnome-extension/prefs.js:2104
+#: gnome-extension/prefs.js:2194
 #, no-javascript-format
 msgid "The disk is full; free some space and try again"
 msgstr "Диск заполнен; освободите место и попробуйте ещё раз"
 
-#: gnome-extension/prefs.js:2105
+#: gnome-extension/prefs.js:2195
 #, no-javascript-format
 msgid "Isle couldn’t write its files; try again"
 msgstr "Isle не смог записать свои файлы; попробуйте ещё раз"
 
-#: gnome-extension/prefs.js:2108
+#: gnome-extension/prefs.js:2198
 #, no-javascript-format
 msgid ""
 "There’s no ready-made Isle for this computer; build it from source instead"
 msgstr ""
 "Для этого компьютера нет готовой сборки Isle; соберите его из исходников"
 
-#: gnome-extension/prefs.js:2109
+#: gnome-extension/prefs.js:2199
 #, no-javascript-format
 msgid "Another install of Isle is running; wait for it, then try again"
 msgstr ""
 "Уже идёт другая установка Isle; дождитесь её окончания и попробуйте снова"
 
-#: gnome-extension/prefs.js:2111
+#: gnome-extension/prefs.js:2201
 #, no-javascript-format
 msgid "The update didn’t start; try again"
 msgstr "Обновление не запустилось; попробуйте ещё раз"
 
-#: gnome-extension/prefs.js:2116
+#: gnome-extension/prefs.js:2206
 #, no-javascript-format
 msgid "Install {program}, then try again"
 msgstr "Установите {program} и попробуйте снова"
 
-#: gnome-extension/prefs.js:2118
+#: gnome-extension/prefs.js:2208
 #, no-javascript-format
 msgid "The update didn’t finish; try again"
 msgstr "Обновление не завершилось; попробуйте ещё раз"
 
-#: gnome-extension/prefs.js:2118
+#: gnome-extension/prefs.js:2208
 #, no-javascript-format
 msgid "the installer stopped"
 msgstr "установщик остановился"
 
-#: gnome-extension/prefs.js:2197
+#: gnome-extension/prefs.js:2287
 #, no-javascript-format
 msgid "How"
 msgstr "Как"
 
-#: gnome-extension/prefs.js:2199 gnome-extension/prefs.js:2205
+#: gnome-extension/prefs.js:2289 gnome-extension/prefs.js:2295
 #, no-javascript-format
 msgid "Copy command"
 msgstr "Скопировать команду"
 
-#: gnome-extension/prefs.js:2203 gnome-extension/src/chat.js:440
-#: gnome-extension/src/chat.js:616 gnome-extension/src/pages/phone.js:384
-#: gnome-extension/src/pages/shelf.js:663
+#: gnome-extension/prefs.js:2293 gnome-extension/src/chat.js:457
+#: gnome-extension/src/chat.js:722 gnome-extension/src/pages/phone.js:384
+#: gnome-extension/src/pages/shelf.js:664
 #, no-javascript-format
 msgid "Copied"
 msgstr "Скопировано"
 
-#: gnome-extension/prefs.js:2209
+#: gnome-extension/prefs.js:2299
 #, no-javascript-format
 msgid "Download"
 msgstr "Скачать"
 
-#: gnome-extension/prefs.js:2211 gnome-extension/prefs.js:2284
-#: gnome-extension/src/alerts.js:743
+#: gnome-extension/prefs.js:2305 gnome-extension/prefs.js:2378
+#: gnome-extension/src/alerts.js:755
 #, no-javascript-format
 msgid "Update"
 msgstr "Обновить"
 
-#: gnome-extension/prefs.js:2212
+#: gnome-extension/prefs.js:2306
 #, no-javascript-format
 msgid "Log Out"
 msgstr "Выйти"
 
-#: gnome-extension/prefs.js:2216
+#: gnome-extension/prefs.js:2310
 #, no-javascript-format
 msgid "Asks GitHub once a day; nothing else is sent"
 msgstr "Раз в день спрашивает GitHub; больше ничего не отправляется"
 
-#: gnome-extension/prefs.js:2216
+#: gnome-extension/prefs.js:2310
 #, no-javascript-format
 msgid "Check for new versions"
 msgstr "Проверять новые версии"
 
-#: gnome-extension/prefs.js:2262
+#: gnome-extension/prefs.js:2356
 #, no-javascript-format
 msgid "Downloading and installing; Settings can be closed"
 msgstr "Скачиваю и устанавливаю; настройки можно закрыть"
 
-#: gnome-extension/prefs.js:2262
+#: gnome-extension/prefs.js:2356
 #, no-javascript-format
 msgid "Updating to Isle {version}…"
 msgstr "Обновление до Isle {version}…"
 
-#: gnome-extension/prefs.js:2265
+#: gnome-extension/prefs.js:2359
 #, no-javascript-format
 msgid "Try Again"
 msgstr "Повторить"
 
-#: gnome-extension/prefs.js:2266
+#: gnome-extension/prefs.js:2360
 #, no-javascript-format
 msgid "it was cut off before it finished"
 msgstr "оно прервалось, не завершившись"
 
-#: gnome-extension/prefs.js:2267
+#: gnome-extension/prefs.js:2361
 #, no-javascript-format
 msgid "Couldn’t update"
 msgstr "Не удалось обновить"
 
-#: gnome-extension/prefs.js:2268
+#: gnome-extension/prefs.js:2362
 #, no-javascript-format
 msgid "{reason}. Or paste the command in a terminal"
 msgstr "{reason}. Или вставьте команду в терминал"
 
-#: gnome-extension/prefs.js:2271
+#: gnome-extension/prefs.js:2365
 #, no-javascript-format
 msgid "Isle {version} is installed"
 msgstr "Isle {version} установлен"
 
-#: gnome-extension/prefs.js:2272
+#: gnome-extension/prefs.js:2366
 #, no-javascript-format
 msgid "Log out and back in to finish"
 msgstr "Выйдите из системы и войдите снова, чтобы завершить"
 
-#: gnome-extension/prefs.js:2274
+#: gnome-extension/prefs.js:2368
 #, no-javascript-format
 msgid "Not checking for new versions"
 msgstr "Новые версии не проверяются"
 
-#: gnome-extension/prefs.js:2275
+#: gnome-extension/prefs.js:2369
 #, no-javascript-format
 msgid "Turn it on below to hear when one is out"
 msgstr "Включите ниже, чтобы узнавать о выходе новой версии"
 
-#: gnome-extension/prefs.js:2278 gnome-extension/prefs.js:2285
-#: gnome-extension/src/alerts.js:740
+#: gnome-extension/prefs.js:2372 gnome-extension/prefs.js:2379
+#: gnome-extension/src/alerts.js:752
 #, no-javascript-format
 msgid "Isle {version} is out"
 msgstr "Вышел Isle {version}"
 
-#: gnome-extension/prefs.js:2279
+#: gnome-extension/prefs.js:2373
 #, no-javascript-format
 msgid ""
 "Update it the way you installed it from the AUR, then log out and back in"
@@ -2144,54 +2256,54 @@ msgstr ""
 "Обновите его тем же способом, каким ставили из AUR, затем выйдите и войдите "
 "снова"
 
-#: gnome-extension/prefs.js:2280
+#: gnome-extension/prefs.js:2374
 #, no-javascript-format
 msgid "Download its .{format} and open it to install, then log out and back in"
 msgstr ""
 "Скачайте .{format} и откройте его для установки, затем выйдите и войдите "
 "снова"
 
-#: gnome-extension/prefs.js:2286
+#: gnome-extension/prefs.js:2380
 #, no-javascript-format
 msgid "Your tasks, events and settings stay"
 msgstr "Ваши задачи, события и настройки сохранятся"
 
-#: gnome-extension/prefs.js:2289
+#: gnome-extension/prefs.js:2383
 #, no-javascript-format
 msgid "Checked {when}"
 msgstr "Проверено {when}"
 
-#: gnome-extension/prefs.js:2289
+#: gnome-extension/prefs.js:2383
 #, no-javascript-format
 msgid "You’re up to date"
 msgstr "У вас последняя версия"
 
-#: gnome-extension/prefs.js:2291
+#: gnome-extension/prefs.js:2385
 #, no-javascript-format
 msgid "Isle asks GitHub once a day"
 msgstr "Isle проверяет GitHub раз в день"
 
-#: gnome-extension/prefs.js:2291
+#: gnome-extension/prefs.js:2385
 #, no-javascript-format
 msgid "Not checked yet"
 msgstr "Ещё не проверялось"
 
-#: gnome-extension/prefs.js:2331
+#: gnome-extension/prefs.js:2425
 #, no-javascript-format
 msgid "Isle isn’t fully installed; install it again, then try this"
 msgstr "Isle установлен не полностью; переустановите его и попробуйте снова"
 
-#: gnome-extension/prefs.js:2339
+#: gnome-extension/prefs.js:2433
 #, no-javascript-format
 msgid "Copied: paste it into the report on GitHub"
 msgstr "Скопировано: вставьте это в отчёт на GitHub"
 
-#: gnome-extension/prefs.js:2342
+#: gnome-extension/prefs.js:2436
 #, no-javascript-format
 msgid "Couldn’t make the report; try again"
 msgstr "Не удалось составить отчёт; попробуйте ещё раз"
 
-#: gnome-extension/prefs.js:2356
+#: gnome-extension/prefs.js:2450
 #, no-javascript-format
 msgid "Add an app"
 msgstr "Добавить приложение"
@@ -2386,7 +2498,7 @@ msgstr "Запускаю таймер…"
 msgid "Opening a terminal…"
 msgstr "Открываю терминал…"
 
-#: gnome-extension/src/actionRules.js:48 gnome-extension/src/voice.js:33
+#: gnome-extension/src/actionRules.js:48 gnome-extension/src/voice.js:34
 #, no-javascript-format
 msgid "Asking to run it…"
 msgstr "Прошу разрешения запустить…"
@@ -2425,136 +2537,136 @@ msgstr[0] "{what} и ещё {count}…"
 msgstr[1] "{what} и ещё {count}…"
 msgstr[2] "{what} и ещё {count}…"
 
-#: gnome-extension/src/alerts.js:44
+#: gnome-extension/src/alerts.js:45
 #, no-javascript-format
 msgid "Volume"
 msgstr "Громкость"
 
-#: gnome-extension/src/alerts.js:45 gnome-extension/src/alerts.js:46
+#: gnome-extension/src/alerts.js:46 gnome-extension/src/alerts.js:47
 #, no-javascript-format
 msgid "Microphone"
 msgstr "Микрофон"
 
-#: gnome-extension/src/alerts.js:45 gnome-extension/src/pages/call.js:380
-#: gnome-extension/src/pages/media.js:554
+#: gnome-extension/src/alerts.js:46 gnome-extension/src/pages/call.js:380
+#: gnome-extension/src/pages/media.js:570
 #, no-javascript-format
 msgid "Muted"
 msgstr "Без звука"
 
-#: gnome-extension/src/alerts.js:47
+#: gnome-extension/src/alerts.js:48
 #, no-javascript-format
 msgid "Keyboard light"
 msgstr "Подсветка клавиатуры"
 
-#: gnome-extension/src/alerts.js:48
+#: gnome-extension/src/alerts.js:49
 #, no-javascript-format
 msgid "Brightness"
 msgstr "Яркость"
 
-#: gnome-extension/src/alerts.js:49 gnome-extension/src/alerts.js:50
+#: gnome-extension/src/alerts.js:50 gnome-extension/src/alerts.js:51
 #, no-javascript-format
 msgid "Touchpad"
 msgstr "Сенсорная панель"
 
-#: gnome-extension/src/alerts.js:50 gnome-extension/src/alerts.js:52
-#: gnome-extension/src/alerts.js:54 gnome-extension/src/alerts.js:56
-#: gnome-extension/src/alerts.js:104
+#: gnome-extension/src/alerts.js:51 gnome-extension/src/alerts.js:53
+#: gnome-extension/src/alerts.js:55 gnome-extension/src/alerts.js:57
+#: gnome-extension/src/alerts.js:105
 #, no-javascript-format
 msgid "On"
 msgstr "Вкл."
 
-#: gnome-extension/src/alerts.js:51 gnome-extension/src/alerts.js:52
+#: gnome-extension/src/alerts.js:52 gnome-extension/src/alerts.js:53
 #, no-javascript-format
 msgid "Airplane mode"
 msgstr "Режим полёта"
 
-#: gnome-extension/src/alerts.js:53 gnome-extension/src/alerts.js:54
+#: gnome-extension/src/alerts.js:54 gnome-extension/src/alerts.js:55
 #, no-javascript-format
 msgid "Camera"
 msgstr "Камера"
 
-#: gnome-extension/src/alerts.js:62
+#: gnome-extension/src/alerts.js:63
 #, no-javascript-format
 msgid "Built-in Display"
 msgstr "Встроенный экран"
 
-#: gnome-extension/src/alerts.js:62
+#: gnome-extension/src/alerts.js:63
 #, no-javascript-format
 msgid "Keyboard"
 msgstr "Клавиатура"
 
-#: gnome-extension/src/alerts.js:122
+#: gnome-extension/src/alerts.js:123
 #, no-javascript-format
 msgid "Charging"
 msgstr "Заряжается"
 
-#: gnome-extension/src/alerts.js:122
+#: gnome-extension/src/alerts.js:123
 #, no-javascript-format
 msgid "On battery"
 msgstr "От батареи"
 
-#: gnome-extension/src/alerts.js:123
+#: gnome-extension/src/alerts.js:124
 #, no-javascript-format
 msgid "Charger connected"
 msgstr "Зарядка подключена"
 
-#: gnome-extension/src/alerts.js:123
+#: gnome-extension/src/alerts.js:124
 #, no-javascript-format
 msgid "Charger disconnected"
 msgstr "Зарядка отключена"
 
-#: gnome-extension/src/alerts.js:134 gnome-extension/src/alerts.js:187
+#: gnome-extension/src/alerts.js:135 gnome-extension/src/alerts.js:188
 #: gnome-extension/src/pages/devices.js:180
 #, no-javascript-format
 msgid "Low battery"
 msgstr "Низкий заряд"
 
-#: gnome-extension/src/alerts.js:135
+#: gnome-extension/src/alerts.js:136
 #, no-javascript-format
 msgid "Plug in your charger soon"
 msgstr "Скоро подключите зарядку"
 
-#: gnome-extension/src/alerts.js:146
+#: gnome-extension/src/alerts.js:147
 #, no-javascript-format
 msgid "Fully charged"
 msgstr "Полностью заряжено"
 
-#: gnome-extension/src/alerts.js:147
+#: gnome-extension/src/alerts.js:148
 #, no-javascript-format
 msgid "You can unplug your charger"
 msgstr "Зарядку можно отключить"
 
-#: gnome-extension/src/alerts.js:160
+#: gnome-extension/src/alerts.js:161
 #, no-javascript-format
 msgid "Offline"
 msgstr "Нет сети"
 
-#: gnome-extension/src/alerts.js:161
+#: gnome-extension/src/alerts.js:162
 #, no-javascript-format
 msgid "The network connection was lost"
 msgstr "Соединение с сетью потеряно"
 
-#: gnome-extension/src/alerts.js:173 gnome-extension/src/pages/devices.js:180
+#: gnome-extension/src/alerts.js:174 gnome-extension/src/pages/devices.js:180
 #, no-javascript-format
 msgid "Connected"
 msgstr "Подключено"
 
-#: gnome-extension/src/alerts.js:173
+#: gnome-extension/src/alerts.js:174
 #, no-javascript-format
 msgid "Disconnected"
 msgstr "Отключено"
 
-#: gnome-extension/src/alerts.js:207
+#: gnome-extension/src/alerts.js:208
 #, no-javascript-format
 msgid "Focus session done"
 msgstr "Сессия фокуса завершена"
 
-#: gnome-extension/src/alerts.js:208
+#: gnome-extension/src/alerts.js:209
 #, no-javascript-format
 msgid "Take a break when you’re ready"
 msgstr "Сделайте перерыв, когда будете готовы"
 
-#: gnome-extension/src/alerts.js:209
+#: gnome-extension/src/alerts.js:210
 #, no-javascript-format
 msgid "Enjoy a {count}-minute break"
 msgid_plural "Enjoy a {count}-minute break"
@@ -2562,22 +2674,22 @@ msgstr[0] "Отдохните {count} минуту"
 msgstr[1] "Отдохните {count} минуты"
 msgstr[2] "Отдохните {count} минут"
 
-#: gnome-extension/src/alerts.js:211
+#: gnome-extension/src/alerts.js:212
 #, no-javascript-format
 msgid "Start break"
 msgstr "Начать перерыв"
 
-#: gnome-extension/src/alerts.js:220
+#: gnome-extension/src/alerts.js:221
 #, no-javascript-format
 msgid "Break is over"
 msgstr "Перерыв окончен"
 
-#: gnome-extension/src/alerts.js:221
+#: gnome-extension/src/alerts.js:222
 #, no-javascript-format
 msgid "Ready for another focus session?"
 msgstr "Готовы к следующей сессии фокуса?"
 
-#: gnome-extension/src/alerts.js:222
+#: gnome-extension/src/alerts.js:223
 #, no-javascript-format
 msgid "{count} minute of focus"
 msgid_plural "{count} minutes of focus"
@@ -2585,53 +2697,53 @@ msgstr[0] "{count} минута фокуса"
 msgstr[1] "{count} минуты фокуса"
 msgstr[2] "{count} минут фокуса"
 
-#: gnome-extension/src/alerts.js:224
+#: gnome-extension/src/alerts.js:225
 #, no-javascript-format
 msgid "Start focus"
 msgstr "Начать фокус"
 
-#: gnome-extension/src/alerts.js:298
+#: gnome-extension/src/alerts.js:299
 #, no-javascript-format
 msgid "New notification"
 msgstr "Новое уведомление"
 
-#: gnome-extension/src/alerts.js:371
+#: gnome-extension/src/alerts.js:372
 #, no-javascript-format
 msgid "5-hour limit"
 msgstr "Лимит на 5 часов"
 
-#: gnome-extension/src/alerts.js:374
+#: gnome-extension/src/alerts.js:375
 #, no-javascript-format
 msgid "Weekly limit"
 msgstr "Недельный лимит"
 
-#: gnome-extension/src/alerts.js:374
+#: gnome-extension/src/alerts.js:375
 #, no-javascript-format
 msgid "Weekly {model} limit"
 msgstr "Недельный лимит {model}"
 
-#: gnome-extension/src/alerts.js:376
+#: gnome-extension/src/alerts.js:377
 #, no-javascript-format
 msgid "{span} limit"
 msgstr "Лимит: {span}"
 
 #. TRANSLATORS: an AI plan's limit over a span isled names ("Day"), perhaps for one model ("Day Opus limit").
-#: gnome-extension/src/alerts.js:376
+#: gnome-extension/src/alerts.js:377
 #, no-javascript-format
 msgid "{span} {model} limit"
 msgstr "Лимит {model}: {span}"
 
-#: gnome-extension/src/alerts.js:392
+#: gnome-extension/src/alerts.js:401
 #, no-javascript-format
 msgid "{limit} · resets {time}"
 msgstr "{limit} · сброс в {time}"
 
-#: gnome-extension/src/alerts.js:414
+#: gnome-extension/src/alerts.js:424
 #, no-javascript-format
 msgid "Reminder"
 msgstr "Напоминание"
 
-#: gnome-extension/src/alerts.js:449
+#: gnome-extension/src/alerts.js:459
 #, no-javascript-format
 msgid "{title} in {count} min"
 msgid_plural "{title} in {count} min"
@@ -2639,91 +2751,86 @@ msgstr[0] "{title} через {count} мин"
 msgstr[1] "{title} через {count} мин"
 msgstr[2] "{title} через {count} мин"
 
-#: gnome-extension/src/alerts.js:450
+#: gnome-extension/src/alerts.js:460
 #, no-javascript-format
 msgid "{title} now"
 msgstr "{title} — сейчас"
 
-#: gnome-extension/src/alerts.js:456
+#: gnome-extension/src/alerts.js:466
 #, no-javascript-format
 msgid "Join"
 msgstr "Подключиться"
 
-#: gnome-extension/src/alerts.js:480 gnome-extension/src/alerts.js:706
-#: gnome-extension/src/alerts.js:722
+#: gnome-extension/src/alerts.js:490 gnome-extension/src/alerts.js:717
+#: gnome-extension/src/alerts.js:733
 #, no-javascript-format
 msgid "Your AI"
 msgstr "Ваш ИИ"
 
-#: gnome-extension/src/alerts.js:482
+#: gnome-extension/src/alerts.js:492
 #, no-javascript-format
 msgid "{name} is waiting for you"
 msgstr "{name} ждёт вас"
 
-#: gnome-extension/src/alerts.js:482
+#: gnome-extension/src/alerts.js:492
 #, no-javascript-format
 msgid "{name} needs your OK"
 msgstr "{name} ждёт вашего разрешения"
 
-#: gnome-extension/src/alerts.js:483
+#: gnome-extension/src/alerts.js:493
 #, no-javascript-format
 msgid "{name} is done"
 msgstr "{name} закончил"
 
-#: gnome-extension/src/alerts.js:486
+#: gnome-extension/src/alerts.js:496
 #, no-javascript-format
 msgid "Allow {tool}?"
 msgstr "Разрешить {tool}?"
 
-#: gnome-extension/src/alerts.js:498 gnome-extension/src/alerts.js:530
-#, no-javascript-format
-msgid "Show"
-msgstr "Показать"
-
-#: gnome-extension/src/alerts.js:527
+#: gnome-extension/src/alerts.js:538
 #, no-javascript-format
 msgid "Saved to Downloads"
 msgstr "Сохранено в «Загрузки»"
 
-#: gnome-extension/src/alerts.js:540
+#: gnome-extension/src/alerts.js:551
 #, no-javascript-format
 msgid "Couldn’t save to Downloads"
 msgstr "Не удалось сохранить в «Загрузки»"
 
-#: gnome-extension/src/alerts.js:552
+#: gnome-extension/src/alerts.js:563
 #, no-javascript-format
 msgid "Phone sharing stopped"
 msgstr "Обмен с телефоном остановлен"
 
-#: gnome-extension/src/alerts.js:553
+#: gnome-extension/src/alerts.js:564
 #, no-javascript-format
 msgid "This computer’s network changed"
 msgstr "Сеть этого компьютера изменилась"
 
-#: gnome-extension/src/alerts.js:567
+#: gnome-extension/src/alerts.js:578
 #, no-javascript-format
 msgid "Allow {device} — code {code}?"
 msgstr "Разрешить {device} — код {code}?"
 
-#: gnome-extension/src/alerts.js:570
+#: gnome-extension/src/alerts.js:581
 #, no-javascript-format
 msgid "{address} · the same code on the phone?"
 msgstr "{address} · на телефоне тот же код?"
 
-#: gnome-extension/src/alerts.js:573 gnome-extension/src/alerts.js:604
-#: gnome-extension/src/alerts.js:678 gnome-extension/src/chat.js:315
+#: gnome-extension/src/alerts.js:584 gnome-extension/src/alerts.js:615
+#: gnome-extension/src/alerts.js:689 gnome-extension/src/chat.js:332
 #: gnome-extension/src/pages/phone.js:288
 #, no-javascript-format
 msgid "Deny"
 msgstr "Запретить"
 
-#: gnome-extension/src/alerts.js:574 gnome-extension/src/alerts.js:606
+#: gnome-extension/src/alerts.js:585 gnome-extension/src/alerts.js:617
 #: gnome-extension/src/pages/phone.js:289
 #, no-javascript-format
 msgid "Allow"
 msgstr "Разрешить"
 
-#: gnome-extension/src/alerts.js:590
+#: gnome-extension/src/alerts.js:601
 #, no-javascript-format
 msgid "{count} file from your phone"
 msgid_plural "{count} files from your phone"
@@ -2731,127 +2838,127 @@ msgstr[0] "{count} файл с телефона"
 msgstr[1] "{count} файла с телефона"
 msgstr[2] "{count} файлов с телефона"
 
-#: gnome-extension/src/alerts.js:591
+#: gnome-extension/src/alerts.js:602
 #, no-javascript-format
 msgid "From your phone · on the Shelf"
 msgstr "С телефона · на Полке"
 
-#: gnome-extension/src/alerts.js:591
+#: gnome-extension/src/alerts.js:602
 #, no-javascript-format
 msgid "On the Shelf"
 msgstr "На Полке"
 
-#: gnome-extension/src/alerts.js:605
+#: gnome-extension/src/alerts.js:616
 #, no-javascript-format
 msgid "Always allowed here"
 msgstr "Здесь разрешено всегда"
 
-#: gnome-extension/src/alerts.js:611
+#: gnome-extension/src/alerts.js:622
 #, no-javascript-format
 msgid "{name} needs permission"
 msgstr "{name} просит разрешения"
 
-#: gnome-extension/src/alerts.js:629
+#: gnome-extension/src/alerts.js:640
 #, no-javascript-format
 msgid "Finished"
 msgstr "Готово"
 
-#: gnome-extension/src/alerts.js:635
+#: gnome-extension/src/alerts.js:646
 #, no-javascript-format
 msgid "{name} finished"
 msgstr "{name}: готово"
 
-#: gnome-extension/src/alerts.js:641
+#: gnome-extension/src/alerts.js:652
 #, no-javascript-format
 msgid "Open terminal"
 msgstr "Открыть терминал"
 
-#: gnome-extension/src/alerts.js:642 gnome-extension/src/alerts.js:697
+#: gnome-extension/src/alerts.js:653 gnome-extension/src/alerts.js:708
 #, no-javascript-format
 msgid "OK"
 msgstr "ОК"
 
-#: gnome-extension/src/alerts.js:673
+#: gnome-extension/src/alerts.js:684
 #, no-javascript-format
 msgid "Isle wants to run this"
 msgstr "Isle хочет выполнить это"
 
-#: gnome-extension/src/alerts.js:673
+#: gnome-extension/src/alerts.js:684
 #, no-javascript-format
 msgid "Isle wants to run this · asks for your password"
 msgstr "Isle хочет выполнить это · потребуется ваш пароль"
 
-#: gnome-extension/src/alerts.js:679 gnome-extension/src/chat.js:316
+#: gnome-extension/src/alerts.js:690 gnome-extension/src/chat.js:333
 #, no-javascript-format
 msgid "Run"
 msgstr "Выполнить"
 
-#: gnome-extension/src/alerts.js:679
+#: gnome-extension/src/alerts.js:690
 #, no-javascript-format
 msgid "Running"
 msgstr "Выполняется"
 
-#: gnome-extension/src/alerts.js:692
+#: gnome-extension/src/alerts.js:703
 #, no-javascript-format
 msgid "{name} is connected"
 msgstr "{name} подключён"
 
-#: gnome-extension/src/alerts.js:693
+#: gnome-extension/src/alerts.js:704
 #, no-javascript-format
 msgid "Answer it from here when it asks"
 msgstr "Отвечайте ему отсюда, когда он спросит"
 
-#: gnome-extension/src/alerts.js:693
+#: gnome-extension/src/alerts.js:704
 #, no-javascript-format
 msgid "In Codex, type /hooks once and allow Isle"
 msgstr "В Codex один раз введите /hooks и разрешите Isle"
 
-#: gnome-extension/src/alerts.js:710
+#: gnome-extension/src/alerts.js:721
 #, no-javascript-format
 msgid "{model} isn’t available"
 msgstr "{model} недоступна"
 
-#: gnome-extension/src/alerts.js:710
+#: gnome-extension/src/alerts.js:721
 #, no-javascript-format
 msgid "{name} {plan} doesn’t include {model}"
 msgstr "{model} не входит в {name} {plan}"
 
-#: gnome-extension/src/alerts.js:714
+#: gnome-extension/src/alerts.js:725
 #, no-javascript-format
 msgid "Using {model} for now"
 msgstr "Пока используется {model}"
 
-#: gnome-extension/src/alerts.js:727
+#: gnome-extension/src/alerts.js:739
 #, no-javascript-format
 msgid "Couldn’t turn on {name} alerts"
 msgstr "Не удалось включить оповещения {name}"
 
-#: gnome-extension/src/alerts.js:741
+#: gnome-extension/src/alerts.js:753
 #, no-javascript-format
 msgid "Update in a click; your things stay"
 msgstr "Обновление в один щелчок; всё ваше сохранится"
 
-#: gnome-extension/src/alerts.js:741
+#: gnome-extension/src/alerts.js:753
 #, no-javascript-format
 msgid "Update its package to get it"
 msgstr "Обновите пакет, чтобы получить её"
 
-#: gnome-extension/src/alerts.js:754 gnome-extension/src/controller.js:2870
+#: gnome-extension/src/alerts.js:766 gnome-extension/src/controller.js:3039
 #, no-javascript-format
 msgid "Isle’s service isn’t running"
 msgstr "Служба Isle не запущена"
 
-#: gnome-extension/src/alerts.js:755
+#: gnome-extension/src/alerts.js:767
 #, no-javascript-format
 msgid "Music, timer and reminders need it"
 msgstr "Она нужна музыке, таймеру и напоминаниям"
 
-#: gnome-extension/src/alerts.js:757
+#: gnome-extension/src/alerts.js:769
 #, no-javascript-format
 msgid "Restart"
 msgstr "Перезапустить"
 
-#: gnome-extension/src/alerts.js:770
+#: gnome-extension/src/alerts.js:782
 #, no-javascript-format
 msgid "{count} new notification"
 msgid_plural "{count} new notifications"
@@ -2859,7 +2966,7 @@ msgstr[0] "{count} новое уведомление"
 msgstr[1] "{count} новых уведомления"
 msgstr[2] "{count} новых уведомлений"
 
-#: gnome-extension/src/alerts.js:771
+#: gnome-extension/src/alerts.js:783
 #, no-javascript-format
 msgid "Open the island to read it"
 msgid_plural "Open the island to read them"
@@ -2867,132 +2974,219 @@ msgstr[0] "Откройте остров, чтобы прочитать его"
 msgstr[1] "Откройте остров, чтобы прочитать их"
 msgstr[2] "Откройте остров, чтобы прочитать их"
 
-#: gnome-extension/src/alerts.js:790 gnome-extension/src/chat.js:37
-#: gnome-extension/src/pages/calendar.js:358
+#: gnome-extension/src/alerts.js:802 gnome-extension/src/chat.js:38
+#: gnome-extension/src/pages/calendar.js:351
+#: gnome-extension/src/pages/timer.js:148
 #, no-javascript-format
 msgid "Done"
 msgstr "Готово"
 
-#: gnome-extension/src/alerts.js:790 gnome-extension/src/voice.js:428
+#: gnome-extension/src/alerts.js:802 gnome-extension/src/voice.js:445
 #, no-javascript-format
 msgid "Something went wrong"
 msgstr "Что-то пошло не так"
 
-#: gnome-extension/src/alerts.js:798
+#: gnome-extension/src/alerts.js:810
 #, no-javascript-format
 msgid "Isle Assistant"
 msgstr "Ассистент Isle"
 
-#: gnome-extension/src/alerts.js:799
+#: gnome-extension/src/alerts.js:811
 #, no-javascript-format
 msgid "Isle Assistant · Click to read more"
 msgstr "Ассистент Isle · Нажмите, чтобы прочитать полностью"
 
-#: gnome-extension/src/alerts.js:813
+#: gnome-extension/src/alerts.js:825
 #, no-javascript-format
 msgid "Recording screen"
 msgstr "Идёт запись экрана"
 
-#: gnome-extension/src/alerts.js:814
+#: gnome-extension/src/alerts.js:826
 #, no-javascript-format
 msgid "Stop it from the red dot in the island"
 msgstr "Остановить можно красной точкой в острове"
 
-#: gnome-extension/src/alerts.js:816 gnome-extension/src/chat.js:314
-#: gnome-extension/src/chat.js:425 gnome-extension/src/voice.js:364
+#: gnome-extension/src/alerts.js:828 gnome-extension/src/chat.js:331
+#: gnome-extension/src/chat.js:442 gnome-extension/src/pages/shelf.js:241
+#: gnome-extension/src/voice.js:373
 #, no-javascript-format
 msgid "Stop"
 msgstr "Стоп"
 
-#: gnome-extension/src/bot.js:103
+#: gnome-extension/src/bot.js:109
 #, no-javascript-format
 msgid "Circle"
 msgstr "Круг"
 
-#: gnome-extension/src/bot.js:104
+#: gnome-extension/src/bot.js:110
 #, no-javascript-format
 msgid "Pebble"
 msgstr "Галька"
 
-#: gnome-extension/src/bot.js:105
+#: gnome-extension/src/bot.js:111
 #, no-javascript-format
 msgid "Squircle"
 msgstr "Скруглённый квадрат"
 
-#: gnome-extension/src/bot.js:106
+#: gnome-extension/src/bot.js:112
 #, no-javascript-format
 msgid "Capsule"
 msgstr "Капсула"
 
-#: gnome-extension/src/bot.js:107 gnome-extension/src/bot.js:125
+#: gnome-extension/src/bot.js:113 gnome-extension/src/bot.js:136
 #, no-javascript-format
 msgid "Cloud"
 msgstr "Облако"
 
-#: gnome-extension/src/bot.js:109
+#: gnome-extension/src/bot.js:115
 #, no-javascript-format
 msgid "Hexagon"
 msgstr "Шестиугольник"
 
-#: gnome-extension/src/bot.js:110
+#: gnome-extension/src/bot.js:116
 #, no-javascript-format
 msgid "Drop"
 msgstr "Капля"
 
-#: gnome-extension/src/bot.js:111
+#: gnome-extension/src/bot.js:117
 #, no-javascript-format
 msgid "Ghost"
 msgstr "Призрак"
 
-#: gnome-extension/src/bot.js:126
+#: gnome-extension/src/bot.js:137
 #, no-javascript-format
 msgid "Ink"
 msgstr "Чернила"
 
-#: gnome-extension/src/bot.js:127
+#: gnome-extension/src/bot.js:138
 #, no-javascript-format
 msgid "Peach"
 msgstr "Персик"
 
-#: gnome-extension/src/bot.js:128
+#: gnome-extension/src/bot.js:139
 #, no-javascript-format
 msgid "Coral"
 msgstr "Коралл"
 
-#: gnome-extension/src/bot.js:129
+#: gnome-extension/src/bot.js:140
 #, no-javascript-format
 msgid "Amber"
 msgstr "Янтарь"
 
-#: gnome-extension/src/bot.js:130
+#: gnome-extension/src/bot.js:141
 #, no-javascript-format
 msgid "Mint"
 msgstr "Мята"
 
-#: gnome-extension/src/bot.js:131
+#: gnome-extension/src/bot.js:142
 #, no-javascript-format
 msgid "Teal"
 msgstr "Бирюза"
 
-#: gnome-extension/src/bot.js:132
+#: gnome-extension/src/bot.js:143
 #, no-javascript-format
 msgid "Sky"
 msgstr "Небо"
 
-#: gnome-extension/src/bot.js:133
+#: gnome-extension/src/bot.js:144
 #, no-javascript-format
 msgid "Lavender"
 msgstr "Лаванда"
 
-#: gnome-extension/src/bot.js:134
+#: gnome-extension/src/bot.js:145
 #, no-javascript-format
 msgid "Rose"
 msgstr "Роза"
 
-#: gnome-extension/src/bot.js:135
+#: gnome-extension/src/bot.js:146
 #, no-javascript-format
 msgid "Graphite"
 msgstr "Графит"
+
+#: gnome-extension/src/botMascots.js:15
+#, no-javascript-format
+msgid "Cat"
+msgstr "Кот"
+
+#: gnome-extension/src/botMascots.js:25
+#, no-javascript-format
+msgid "Bunny"
+msgstr "Кролик"
+
+#: gnome-extension/src/botMascots.js:34
+#, no-javascript-format
+msgid "Bull"
+msgstr "Бык"
+
+#: gnome-extension/src/botMascots.js:46
+#, no-javascript-format
+msgid "Star"
+msgstr "Звезда"
+
+#: gnome-extension/src/botMascots.js:52
+#, no-javascript-format
+msgid "Shield"
+msgstr "Щит"
+
+#: gnome-extension/src/botMascots.js:61
+#, no-javascript-format
+msgid "Rocket"
+msgstr "Ракета"
+
+#: gnome-extension/src/botMascots.js:72
+#, no-javascript-format
+msgid "Speech bubble"
+msgstr "Облачко речи"
+
+#: gnome-extension/src/botMascots.js:78
+#, no-javascript-format
+msgid "Light bulb"
+msgstr "Лампочка"
+
+#: gnome-extension/src/botMascots.js:87
+#, no-javascript-format
+msgid "Brain"
+msgstr "Мозг"
+
+#: gnome-extension/src/botMascots.js:93
+#, no-javascript-format
+msgid "Book"
+msgstr "Книга"
+
+#: gnome-extension/src/botMascots.js:104
+#, no-javascript-format
+msgid "Mug"
+msgstr "Кружка"
+
+#: gnome-extension/src/botMascots.js:113
+#, no-javascript-format
+msgid "Magnifier"
+msgstr "Лупа"
+
+#: gnome-extension/src/botMascots.js:122
+#, no-javascript-format
+msgid "Controller"
+msgstr "Геймпад"
+
+#: gnome-extension/src/botMascots.js:133
+#, no-javascript-format
+msgid "Witch hat"
+msgstr "Шляпа ведьмы"
+
+#: gnome-extension/src/botMascots.js:142
+#, no-javascript-format
+msgid "Paint brush"
+msgstr "Кисть"
+
+#: gnome-extension/src/botMascots.js:152
+#, no-javascript-format
+msgid "Sprout"
+msgstr "Росток"
+
+#: gnome-extension/src/botMascots.js:163
+#, no-javascript-format
+msgid "Watering can"
+msgstr "Лейка"
 
 #: gnome-extension/src/bubbles.js:74 gnome-extension/src/bubbles.js:78
 #, no-javascript-format
@@ -3027,93 +3221,104 @@ msgstr "Слабо"
 msgid "Medium"
 msgstr "Средне"
 
-#: gnome-extension/src/chat.js:31
+#: gnome-extension/src/chat.js:32
 #, no-javascript-format
 msgid "Removes files or apps"
 msgstr "Удаляет файлы или приложения"
 
-#: gnome-extension/src/chat.js:32
+#: gnome-extension/src/chat.js:33
 #, no-javascript-format
 msgid "Runs a script from the web"
 msgstr "Запускает скрипт из интернета"
 
-#: gnome-extension/src/chat.js:33
+#: gnome-extension/src/chat.js:34
 #, no-javascript-format
 msgid "Needs your password"
 msgstr "Нужен ваш пароль"
 
-#: gnome-extension/src/chat.js:38
+#: gnome-extension/src/chat.js:39
 #, no-javascript-format
 msgid "Failed"
 msgstr "Ошибка"
 
-#: gnome-extension/src/chat.js:39 gnome-extension/src/peek.js:453
+#: gnome-extension/src/chat.js:40 gnome-extension/src/peek.js:455
 #, no-javascript-format
 msgid "Denied"
 msgstr "Запрещено"
 
-#: gnome-extension/src/chat.js:40
+#: gnome-extension/src/chat.js:41
 #, no-javascript-format
 msgid "Stopped"
 msgstr "Остановлено"
 
-#: gnome-extension/src/chat.js:104
+#: gnome-extension/src/chat.js:121
 #, no-javascript-format
 msgid "Copy the command"
 msgstr "Скопировать команду"
 
-#: gnome-extension/src/chat.js:343
+#: gnome-extension/src/chat.js:360
 #, no-javascript-format
 msgid "Running · {time}"
 msgstr "Выполняется · {time}"
 
-#: gnome-extension/src/chat.js:355 gnome-extension/src/chat.js:428
+#: gnome-extension/src/chat.js:372 gnome-extension/src/chat.js:445
 #, no-javascript-format
 msgid "May leave it half installed"
 msgstr "Может остаться недоустановленным"
 
-#: gnome-extension/src/chat.js:425
+#: gnome-extension/src/chat.js:442
 #, no-javascript-format
 msgid "Stop anyway"
 msgstr "Всё равно остановить"
 
-#: gnome-extension/src/chat.js:491
+#: gnome-extension/src/chat.js:509
 #, no-javascript-format
 msgid "Chat"
 msgstr "Чат"
 
-#: gnome-extension/src/chat.js:494
+#: gnome-extension/src/chat.js:512
 #, no-javascript-format
 msgid "New chat"
 msgstr "Новый чат"
 
-#: gnome-extension/src/chat.js:496
+#: gnome-extension/src/chat.js:514
 #, no-javascript-format
 msgid "Hide the conversation"
 msgstr "Скрыть разговор"
 
-#: gnome-extension/src/chat.js:567 gnome-extension/src/chat.js:622
+#: gnome-extension/src/chat.js:620 gnome-extension/src/chat.js:637
+#: gnome-extension/src/chat.js:728
 #, no-javascript-format
 msgid "Conversation"
 msgstr "Разговор"
 
-#: gnome-extension/src/controller.js:2870
+#: gnome-extension/src/compact.js:1040
+#, no-javascript-format
+msgid "{phase}, {time} left"
+msgstr "{phase}, осталось {time}"
+
+#: gnome-extension/src/compact.js:1041
+#, no-javascript-format
+msgid "{phase}, {time} left, paused"
+msgstr "{phase}, осталось {time}, пауза"
+
+#: gnome-extension/src/controller.js:3039
 #, no-javascript-format
 msgid "Isle couldn’t take that"
 msgstr "Isle не смог это принять"
 
-#: gnome-extension/src/controller.js:2926
+#: gnome-extension/src/controller.js:3095
 #, no-javascript-format
 msgid "Press {shortcut} to ask again."
 msgstr "Нажмите {shortcut}, чтобы спросить снова."
 
-#: gnome-extension/src/controller.js:2927
+#: gnome-extension/src/controller.js:3096
 #, no-javascript-format
 msgid "Ask again from the mic in the island."
 msgstr "Спросите снова через микрофон в острове."
 
-#: gnome-extension/src/controller.js:3270
-#: gnome-extension/src/controller.js:3276
+#: gnome-extension/src/controller.js:3444
+#: gnome-extension/src/controller.js:3450
 #, no-javascript-format
 msgid "Isle restarted"
 msgstr "Isle перезапустился"
@@ -3541,13 +3746,17 @@ msgstr "{name} уже отправляет свои оповещения в др
 
 #: gnome-extension/src/daemonWords.js:100
 #, no-javascript-format
-msgid "{name}’s settings file has a mistake. Fix it, then turn this on again."
-msgstr "В файле настроек {name} ошибка. Исправьте её и включите снова."
+msgid "{name}’s settings file has a mistake. Isle connects once it is fixed."
+msgstr ""
+"В файле настроек {name} ошибка. Isle подключится, когда она будет исправлена."
 
 #: gnome-extension/src/daemonWords.js:101
 #, no-javascript-format
-msgid "Isle couldn’t change {name}’s settings. Try again."
-msgstr "Isle не смог изменить настройки {name}. Попробуйте ещё раз."
+msgid ""
+"Isle couldn’t change {name}’s settings. It tries again when they change."
+msgstr ""
+"Isle не смог изменить настройки {name}. Он попробует снова, когда они "
+"изменятся."
 
 #: gnome-extension/src/daemonWords.js:103
 #, no-javascript-format
@@ -3589,17 +3798,17 @@ msgstr "Недостаточно места в «Загрузках»"
 msgid "Downloads can’t be written to"
 msgstr "В «Загрузки» нельзя записывать"
 
-#: gnome-extension/src/expanded.js:47
+#: gnome-extension/src/expanded.js:52
 #, no-javascript-format
 msgid "Usage"
 msgstr "Лимиты"
 
-#: gnome-extension/src/expanded.js:187
+#: gnome-extension/src/expanded.js:197
 #, no-javascript-format
 msgid "Stop recording"
 msgstr "Остановить запись"
 
-#: gnome-extension/src/expanded.js:199
+#: gnome-extension/src/expanded.js:209
 #, no-javascript-format
 msgid "AI assistant"
 msgstr "ИИ-ассистент"
@@ -3623,13 +3832,14 @@ msgstr "сейчас"
 
 #. TRANSLATORS: minutes, as short as it can be: "5m" (5 minutes ago, or 5 minutes long).
 #: gnome-extension/src/format.js:88 gnome-extension/src/format.js:99
-#: gnome-extension/src/format.js:103
+#: gnome-extension/src/format.js:103 gnome-extension/src/pages/usage.js:480
 #, no-javascript-format
 msgid "{minutes}m"
 msgstr "{minutes} мин"
 
 #. TRANSLATORS: hours, as short as it can be: "2h" (2 hours ago, or 2 hours long).
 #: gnome-extension/src/format.js:91 gnome-extension/src/format.js:105
+#: gnome-extension/src/pages/usage.js:479
 #, no-javascript-format
 msgid "{hours}h"
 msgstr "{hours} ч"
@@ -3640,7 +3850,8 @@ msgid "<1m"
 msgstr "<1 мин"
 
 #. TRANSLATORS: a span of time, short: "1h 15m".
-#: gnome-extension/src/format.js:105
+#. TRANSLATORS: as short as it can be: "1h 20m" (hours and minutes), a time left.
+#: gnome-extension/src/format.js:105 gnome-extension/src/pages/usage.js:479
 #, no-javascript-format
 msgid "{hours}h {minutes}m"
 msgstr "{hours} ч {minutes} мин"
@@ -3651,7 +3862,7 @@ msgid "Ready to focus"
 msgstr "Готов к фокусу"
 
 #: gnome-extension/src/format.js:112 gnome-extension/src/pages/timer.js:22
-#: gnome-extension/src/pages/timer.js:23 gnome-extension/src/pages/timer.js:58
+#: gnome-extension/src/pages/timer.js:23 gnome-extension/src/pages/timer.js:57
 #, no-javascript-format
 msgid "Focus"
 msgstr "Фокус"
@@ -3662,13 +3873,14 @@ msgid "Short break"
 msgstr "Короткий перерыв"
 
 #: gnome-extension/src/format.js:114 gnome-extension/src/pages/timer.js:25
+#: gnome-extension/src/timerRules.js:16
 #, no-javascript-format
 msgid "Long break"
 msgstr "Длинный перерыв"
 
 #: gnome-extension/src/pages/apps.js:21
-#: gnome-extension/src/pages/calendar.js:354
-#: gnome-extension/src/pages/calendar.js:806
+#: gnome-extension/src/pages/calendar.js:347
+#: gnome-extension/src/pages/calendar.js:808
 #: gnome-extension/src/pages/weather.js:54
 #, no-javascript-format
 msgid "Today"
@@ -3699,6 +3911,11 @@ msgstr "30 дней"
 msgid "{time} in 30 days"
 msgstr "{time} за 30 дней"
 
+#: gnome-extension/src/pages/apps.js:82
+#, no-javascript-format
+msgid "App Usage"
+msgstr "Время в приложениях"
+
 #: gnome-extension/src/pages/apps.js:120
 #, no-javascript-format
 msgid "No usage yet"
@@ -3724,92 +3941,92 @@ msgstr "Предыдущий месяц"
 msgid "Next month"
 msgstr "Следующий месяц"
 
-#: gnome-extension/src/pages/calendar.js:348
-#: gnome-extension/src/pages/calendar.js:438
+#: gnome-extension/src/pages/calendar.js:356
+#: gnome-extension/src/pages/calendar.js:440
 #, no-javascript-format
 msgid "World clocks"
 msgstr "Мировое время"
 
-#: gnome-extension/src/pages/calendar.js:379
+#: gnome-extension/src/pages/calendar.js:381
 #, no-javascript-format
 msgid "Calendar for new events"
 msgstr "Календарь для новых событий"
 
-#: gnome-extension/src/pages/calendar.js:414
+#: gnome-extension/src/pages/calendar.js:416
 #, no-javascript-format
 msgid "No events"
 msgstr "Нет событий"
 
-#: gnome-extension/src/pages/calendar.js:416
+#: gnome-extension/src/pages/calendar.js:418
 #, no-javascript-format
 msgid "Add calendars in Online Accounts"
 msgstr "Добавьте календари в «Сетевых учётных записях»"
 
-#: gnome-extension/src/pages/calendar.js:604
+#: gnome-extension/src/pages/calendar.js:606
 #, no-javascript-format
 msgid "Untitled"
 msgstr "Без названия"
 
-#: gnome-extension/src/pages/calendar.js:806
+#: gnome-extension/src/pages/calendar.js:808
 #: gnome-extension/src/worldClocks.js:87
 #, no-javascript-format
 msgid "Tomorrow"
 msgstr "Завтра"
 
-#: gnome-extension/src/pages/calendar.js:806
+#: gnome-extension/src/pages/calendar.js:808
 #: gnome-extension/src/worldClocks.js:87
 #, no-javascript-format
 msgid "Yesterday"
 msgstr "Вчера"
 
 #. TRANSLATORS: the day over its events: "Today, 21 October" (the date as the locale writes it).
-#: gnome-extension/src/pages/calendar.js:808
+#: gnome-extension/src/pages/calendar.js:810
 #, no-javascript-format
 msgid "{day}, {date}"
 msgstr "{day}, {date}"
 
-#: gnome-extension/src/pages/calendar.js:809
+#: gnome-extension/src/pages/calendar.js:811
 #, no-javascript-format
 msgid "New events go to"
 msgstr "Новые события попадут в"
 
-#: gnome-extension/src/pages/calendar.js:819
+#: gnome-extension/src/pages/calendar.js:821
 #, no-javascript-format
 msgid "Add event · e.g. Dinner {time}"
 msgstr "Добавить событие · напр. Ужин {time}"
 
-#: gnome-extension/src/pages/calendar.js:819
+#: gnome-extension/src/pages/calendar.js:821
 #, no-javascript-format
 msgid "e.g. Dinner {time}"
 msgstr "напр. Ужин {time}"
 
-#: gnome-extension/src/pages/calendar.js:820
+#: gnome-extension/src/pages/calendar.js:822
 #, no-javascript-format
 msgid "Offline · syncs once online"
 msgstr "Нет сети · синхронизируется при подключении"
 
-#: gnome-extension/src/pages/calendar.js:820
+#: gnome-extension/src/pages/calendar.js:822
 #, no-javascript-format
 msgid "Saved in Isle instead"
 msgstr "Сохранено в Isle"
 
-#: gnome-extension/src/pages/calendar.js:972
+#: gnome-extension/src/pages/calendar.js:974
 #, no-javascript-format
 msgid "On this computer"
 msgstr "На этом компьютере"
 
-#: gnome-extension/src/pages/calendar.js:1020
-#: gnome-extension/src/pages/calendar.js:1123
+#: gnome-extension/src/pages/calendar.js:1022
+#: gnome-extension/src/pages/calendar.js:1125
 #, no-javascript-format
 msgid "All day"
 msgstr "Весь день"
 
-#: gnome-extension/src/pages/calendar.js:1024
+#: gnome-extension/src/pages/calendar.js:1026
 #, no-javascript-format
 msgid "until {time}"
 msgstr "до {time}"
 
-#: gnome-extension/src/pages/calendar.js:1038
+#: gnome-extension/src/pages/calendar.js:1040
 #, no-javascript-format
 msgid "Remove event"
 msgstr "Удалить событие"
@@ -3820,7 +4037,7 @@ msgid "Go to the call"
 msgstr "Перейти к звонку"
 
 #: gnome-extension/src/pages/call.js:274 gnome-extension/src/pages/call.js:380
-#: gnome-extension/src/pages/media.js:337
+#: gnome-extension/src/pages/media.js:346
 #, no-javascript-format
 msgid "Mute"
 msgstr "Заглушить"
@@ -3907,57 +4124,57 @@ msgid "Text, links, images and files you copy show up here"
 msgstr "Здесь появятся скопированные текст, ссылки, изображения и файлы"
 
 #. TRANSLATORS: the time in a saved picture's file name (GLib.DateTime.format codes); no "/" or ":".
-#: gnome-extension/src/pages/clips.js:530
+#: gnome-extension/src/pages/clips.js:541
 #, no-javascript-format
 msgid "%Y-%m-%d at %H.%M.%S"
 msgstr "%Y-%m-%d в %H.%M.%S"
 
-#: gnome-extension/src/pages/clips.js:533
+#: gnome-extension/src/pages/clips.js:544
 #, no-javascript-format
 msgid "Clipboard image {time}"
 msgstr "Изображение из буфера {time}"
 
-#: gnome-extension/src/pages/clips.js:568
+#: gnome-extension/src/pages/clips.js:579
 #, no-javascript-format
 msgid "Pin"
 msgstr "Закрепить"
 
-#: gnome-extension/src/pages/clips.js:568
+#: gnome-extension/src/pages/clips.js:579
 #, no-javascript-format
 msgid "Unpin"
 msgstr "Открепить"
 
-#: gnome-extension/src/pages/clips.js:572
+#: gnome-extension/src/pages/clips.js:583
 #, no-javascript-format
 msgid "Pins full · unpin one"
 msgstr "Мест для закрепления нет · открепите что-нибудь"
 
-#: gnome-extension/src/pages/clips.js:577
+#: gnome-extension/src/pages/clips.js:588
 #, no-javascript-format
 msgid "Pinned"
 msgstr "Закреплено"
 
-#: gnome-extension/src/pages/clips.js:581
+#: gnome-extension/src/pages/clips.js:592
 #, no-javascript-format
 msgid "Add to the Files tab"
 msgstr "Добавить на вкладку «Файлы»"
 
-#: gnome-extension/src/pages/clips.js:587
+#: gnome-extension/src/pages/clips.js:598
 #, no-javascript-format
 msgid "Files is full"
 msgstr "Вкладка «Файлы» заполнена"
 
-#: gnome-extension/src/pages/clips.js:594
+#: gnome-extension/src/pages/clips.js:605
 #, no-javascript-format
 msgid "Added to Files"
 msgstr "Добавлено в «Файлы»"
 
-#: gnome-extension/src/pages/clips.js:597
+#: gnome-extension/src/pages/clips.js:608
 #, no-javascript-format
 msgid "Add to Reminders"
 msgstr "Добавить в напоминания"
 
-#: gnome-extension/src/pages/clips.js:602
+#: gnome-extension/src/pages/clips.js:613
 #, no-javascript-format
 msgid "Added to Reminders"
 msgstr "Добавлено в напоминания"
@@ -3986,7 +4203,7 @@ msgid "Links and files online can’t be kept"
 msgstr "Ссылки и файлы из сети сохранить нельзя"
 
 #: gnome-extension/src/pages/files.js:312
-#: gnome-extension/src/pages/shelf.js:539 gnome-extension/src/shelfHelper.js:55
+#: gnome-extension/src/pages/shelf.js:540 gnome-extension/src/shelfHelper.js:55
 #, no-javascript-format
 msgid "Only files on this computer"
 msgstr "Только файлы с этого компьютера"
@@ -4007,7 +4224,7 @@ msgid "Drop to add it"
 msgstr "Отпустите, чтобы добавить"
 
 #: gnome-extension/src/pages/files.js:316
-#: gnome-extension/src/pages/shelf.js:545 gnome-extension/src/shelfHelper.js:59
+#: gnome-extension/src/pages/shelf.js:546 gnome-extension/src/shelfHelper.js:59
 #, no-javascript-format
 msgid "Release to add it"
 msgstr "Отпустите, чтобы добавить"
@@ -4034,13 +4251,13 @@ msgstr "Ищу текст песни"
 
 #: gnome-extension/src/pages/lyrics.js:36
 #, no-javascript-format
-msgid "Lyrics come from LRCLIB"
-msgstr "Тексты берутся с LRCLIB"
+msgid "No lyrics for this song"
+msgstr "Для этой песни нет текста"
 
 #: gnome-extension/src/pages/lyrics.js:36
 #, no-javascript-format
-msgid "No lyrics for this song"
-msgstr "Для этой песни нет текста"
+msgid "Not on LRCLIB"
+msgstr "Нет в LRCLIB"
 
 #: gnome-extension/src/pages/lyrics.js:37
 #, no-javascript-format
@@ -4082,89 +4299,94 @@ msgstr "Сервис текстов сейчас занят"
 msgid "Trying again in a moment"
 msgstr "Попробую снова через мгновение"
 
-#: gnome-extension/src/pages/media.js:224
+#: gnome-extension/src/pages/media.js:233
 #, no-javascript-format
 msgid "Play or pause"
 msgstr "Играть или пауза"
 
-#: gnome-extension/src/pages/media.js:226
+#: gnome-extension/src/pages/media.js:235
 #, no-javascript-format
 msgid "Previous"
 msgstr "Предыдущий"
 
-#: gnome-extension/src/pages/media.js:228
+#: gnome-extension/src/pages/media.js:237
 #, no-javascript-format
 msgid "Next"
 msgstr "Следующий"
 
-#: gnome-extension/src/pages/media.js:267
+#: gnome-extension/src/pages/media.js:276
 #, no-javascript-format
 msgid "Show lyrics"
 msgstr "Показать текст"
 
-#: gnome-extension/src/pages/media.js:268
-#: gnome-extension/src/pages/media.js:320
+#: gnome-extension/src/pages/media.js:277
+#: gnome-extension/src/pages/media.js:329
 #, no-javascript-format
 msgid "Volume and output"
 msgstr "Громкость и вывод звука"
 
-#: gnome-extension/src/pages/media.js:271
+#: gnome-extension/src/pages/media.js:280
 #, no-javascript-format
 msgid "Hide until it plays again"
 msgstr "Скрыть до следующего воспроизведения"
 
-#: gnome-extension/src/pages/media.js:302
-#: gnome-extension/src/pages/media.js:399
+#: gnome-extension/src/pages/media.js:311
+#: gnome-extension/src/pages/media.js:410
 #, no-javascript-format
 msgid "Keep the lyrics open"
 msgstr "Держать текст песни открытым"
 
-#: gnome-extension/src/pages/media.js:316
+#: gnome-extension/src/pages/media.js:325
 #, no-javascript-format
 msgid "Hide lyrics"
 msgstr "Скрыть текст"
 
-#: gnome-extension/src/pages/media.js:349
+#: gnome-extension/src/pages/media.js:358
 #, no-javascript-format
 msgid "Back to the player"
 msgstr "Назад к плееру"
 
-#: gnome-extension/src/pages/media.js:374
+#: gnome-extension/src/pages/media.js:385
 #, no-javascript-format
 msgid "Nothing playing"
 msgstr "Ничего не играет"
 
-#: gnome-extension/src/pages/media.js:375
+#: gnome-extension/src/pages/media.js:386
 #, no-javascript-format
 msgid "Play something in Spotify or on YouTube"
 msgstr "Включите что-нибудь в Spotify или на YouTube"
 
-#: gnome-extension/src/pages/media.js:399
+#: gnome-extension/src/pages/media.js:410
 #, no-javascript-format
 msgid "Let the lyrics close"
 msgstr "Разрешить тексту песни закрываться"
 
-#: gnome-extension/src/pages/media.js:536
+#: gnome-extension/src/pages/media.js:552
 #, no-javascript-format
 msgid "Switch to {player}"
 msgstr "Переключиться на {player}"
 
-#: gnome-extension/src/pages/notifications.js:107
+#: gnome-extension/src/pages/notifications.js:90
+#, no-javascript-format
+msgid "Do Not Disturb"
+msgstr "Не беспокоить"
+
+#: gnome-extension/src/pages/notifications.js:112
 #, no-javascript-format
 msgid "Do Not Disturb: new ones wait here; urgent ones still show"
 msgstr "«Не беспокоить»: новые ждут здесь, срочные всё равно показываются"
 
-#: gnome-extension/src/pages/notifications.js:129
+#: gnome-extension/src/pages/notifications.js:137
 #, no-javascript-format
 msgid "No notifications"
 msgstr "Нет уведомлений"
 
-#: gnome-extension/src/pages/notifications.js:130
+#: gnome-extension/src/pages/notifications.js:138
 #, no-javascript-format
 msgid "You’re all caught up"
 msgstr "Вы всё прочитали"
 
-#: gnome-extension/src/pages/notifications.js:239
+#: gnome-extension/src/pages/notifications.js:327
 #, no-javascript-format
 msgid "Dismiss"
 msgstr "Убрать"
@@ -4316,27 +4538,27 @@ msgstr "Очистить историю буфера обмена"
 msgid "Clear all"
 msgstr "Очистить всё"
 
-#: gnome-extension/src/pages/shelf.js:232
+#: gnome-extension/src/pages/shelf.js:233
 #, no-javascript-format
 msgid "Share the Shelf with your phone"
 msgstr "Поделиться Полкой с телефоном"
 
-#: gnome-extension/src/pages/shelf.js:344
+#: gnome-extension/src/pages/shelf.js:345
 #, no-javascript-format
 msgid "Log out and back in to share with a phone"
 msgstr "Выйдите и войдите снова, чтобы делиться с телефоном"
 
-#: gnome-extension/src/pages/shelf.js:345
+#: gnome-extension/src/pages/shelf.js:346
 #, no-javascript-format
 msgid "Couldn’t start sharing · is Isle’s service running?"
 msgstr "Не удалось начать обмен · служба Isle запущена?"
 
-#: gnome-extension/src/pages/shelf.js:541
+#: gnome-extension/src/pages/shelf.js:542
 #, no-javascript-format
 msgid "Full · remove a file first"
 msgstr "Заполнено · сначала уберите файл"
 
-#: gnome-extension/src/pages/shelf.js:543
+#: gnome-extension/src/pages/shelf.js:544
 #, no-javascript-format
 msgid "Only {count} more fits"
 msgid_plural "Only {count} more fit"
@@ -4344,177 +4566,156 @@ msgstr[0] "Поместится ещё только {count}"
 msgstr[1] "Поместятся ещё только {count}"
 msgstr[2] "Поместится ещё только {count}"
 
-#: gnome-extension/src/pages/shelf.js:545
+#: gnome-extension/src/pages/shelf.js:546
 #, no-javascript-format
 msgid "Drop to keep it on the shelf"
 msgstr "Отпустите, чтобы положить на полку"
 
-#: gnome-extension/src/pages/shelf.js:547
+#: gnome-extension/src/pages/shelf.js:548
 #, no-javascript-format
 msgid "Added · click to copy, or drag it into any app"
 msgstr ""
 "Добавлено · нажмите, чтобы скопировать, или перетащите в любое приложение"
 
-#: gnome-extension/src/pages/shelf.js:549
+#: gnome-extension/src/pages/shelf.js:550
 #, no-javascript-format
 msgid "Full · remove a file to add another"
 msgstr "Заполнено · уберите файл, чтобы добавить другой"
 
-#: gnome-extension/src/pages/shelf.js:552
+#: gnome-extension/src/pages/shelf.js:553
 #, no-javascript-format
 msgid "{count} of {capacity} · click to copy, ↓ to save, or drag out"
 msgstr ""
 "{count} из {capacity} · нажмите, чтобы скопировать, ↓ — сохранить, или "
 "перетащите"
 
-#: gnome-extension/src/pages/shelf.js:553
+#: gnome-extension/src/pages/shelf.js:554
 #, no-javascript-format
 msgid "{count} of {capacity} · click to copy, or drag into any app"
 msgstr ""
 "{count} из {capacity} · нажмите, чтобы скопировать, или перетащите в любое "
 "приложение"
 
-#: gnome-extension/src/pages/tasks.js:137
-#: gnome-extension/src/pages/tasks.js:149
+#: gnome-extension/src/pages/tasks.js:139
+#: gnome-extension/src/pages/tasks.js:152
 #, no-javascript-format
 msgid "New reminder"
 msgstr "Новое напоминание"
 
-#: gnome-extension/src/pages/tasks.js:253
+#: gnome-extension/src/pages/tasks.js:212
+#, no-javascript-format
+msgid "At most {most} characters: {over} too many"
+msgstr "Не более {most} символов: лишних {over}"
+
+#: gnome-extension/src/pages/tasks.js:276
 #, no-javascript-format
 msgid "All done"
 msgstr "Всё сделано"
 
-#: gnome-extension/src/pages/tasks.js:253
+#: gnome-extension/src/pages/tasks.js:276
 #, no-javascript-format
 msgid "No reminders"
 msgstr "Нет напоминаний"
 
-#: gnome-extension/src/pages/tasks.js:293
-#: gnome-extension/src/pages/tasks.js:360
+#: gnome-extension/src/pages/tasks.js:316
+#: gnome-extension/src/pages/tasks.js:383
 #, no-javascript-format
 msgid "Mark as done"
 msgstr "Отметить выполненным"
 
-#: gnome-extension/src/pages/tasks.js:328
+#: gnome-extension/src/pages/tasks.js:351
 #, no-javascript-format
 msgid "Delete reminder"
 msgstr "Удалить напоминание"
 
-#: gnome-extension/src/pages/tasks.js:373
+#: gnome-extension/src/pages/tasks.js:396
 #, no-javascript-format
 msgid "Not done"
 msgstr "Не выполнено"
 
-#: gnome-extension/src/pages/timer.js:24 gnome-extension/src/pages/timer.js:37
+#: gnome-extension/src/pages/timer.js:24 gnome-extension/src/timerRules.js:14
 #, no-javascript-format
 msgid "Break"
 msgstr "Перерыв"
 
-#: gnome-extension/src/pages/timer.js:35
+#: gnome-extension/src/pages/timer.js:90
 #, no-javascript-format
-msgid "Set work minutes"
-msgstr "Задать минуты работы"
+msgid "More"
+msgstr "Ещё"
 
-#: gnome-extension/src/pages/timer.js:35
+#: gnome-extension/src/pages/timer.js:91
 #, no-javascript-format
-msgid "Shorter work"
-msgstr "Уменьшить время работы"
+msgid "More timer settings"
+msgstr "Другие настройки таймера"
 
-#: gnome-extension/src/pages/timer.js:35
-#, no-javascript-format
-msgid "Work"
-msgstr "Работа"
-
-#: gnome-extension/src/pages/timer.js:36
-#, no-javascript-format
-msgid "Longer work"
-msgstr "Увеличить время работы"
-
-#: gnome-extension/src/pages/timer.js:37
-#, no-javascript-format
-msgid "Set break minutes"
-msgstr "Задать минуты перерыва"
-
-#: gnome-extension/src/pages/timer.js:37
-#, no-javascript-format
-msgid "Shorter break"
-msgstr "Уменьшить перерыв"
-
-#: gnome-extension/src/pages/timer.js:38
-#, no-javascript-format
-msgid "Longer break"
-msgstr "Увеличить перерыв"
-
-#: gnome-extension/src/pages/timer.js:82
+#: gnome-extension/src/pages/timer.js:107
 #, no-javascript-format
 msgid "Reset the timer"
 msgstr "Сбросить таймер"
 
-#: gnome-extension/src/pages/timer.js:87 gnome-extension/src/pages/timer.js:311
-#: gnome-extension/src/pages/timer.js:351
+#: gnome-extension/src/pages/timer.js:112
+#: gnome-extension/src/pages/timer.js:448
+#: gnome-extension/src/pages/timer.js:489
 #, no-javascript-format
 msgid "Start"
 msgstr "Старт"
 
-#: gnome-extension/src/pages/timer.js:90
+#: gnome-extension/src/pages/timer.js:115
 #, no-javascript-format
 msgid "Start or pause"
 msgstr "Старт или пауза"
 
-#: gnome-extension/src/pages/timer.js:311
+#: gnome-extension/src/pages/timer.js:448
 #, no-javascript-format
 msgid "Pause"
 msgstr "Пауза"
 
-#: gnome-extension/src/pages/timer.js:311
+#: gnome-extension/src/pages/timer.js:448
 #, no-javascript-format
 msgid "Resume"
 msgstr "Дальше"
 
-#: gnome-extension/src/pages/usage.js:313
+#: gnome-extension/src/pages/usage.js:362
+#: gnome-extension/src/pages/usage.js:376
 #, no-javascript-format
 msgid "No limits reported yet"
 msgstr "Лимиты пока не получены"
 
-#: gnome-extension/src/pages/usage.js:348
+#: gnome-extension/src/pages/usage.js:468
 #, no-javascript-format
 msgid "resets soon"
 msgstr "скоро сброс"
 
-#: gnome-extension/src/pages/usage.js:353
+#. TRANSLATORS: when a plan's usage starts again, alone in a narrow column: any moment now.
+#: gnome-extension/src/pages/usage.js:468
 #, no-javascript-format
-msgid "resets in {days}d"
-msgstr "сброс через {days} д"
+msgid "soon"
+msgstr "скоро"
 
-#. TRANSLATORS: as short as it can be: "resets in 2d 5h" (days and hours).
-#: gnome-extension/src/pages/usage.js:353
+#: gnome-extension/src/pages/usage.js:474
 #, no-javascript-format
-msgid "resets in {days}d {hours}h"
-msgstr "сброс через {days} д {hours} ч"
+msgid "{days}d"
+msgstr "{days} д"
 
-#. TRANSLATORS: as short as it can be: "resets in 1h 20m" (hours and minutes).
-#: gnome-extension/src/pages/usage.js:357
+#. TRANSLATORS: as short as it can be: "2d 5h" (days and hours), a time left.
+#: gnome-extension/src/pages/usage.js:474
 #, no-javascript-format
-msgid "resets in {hours}h {minutes}m"
-msgstr "сброс через {hours} ч {minutes} мин"
+msgid "{days}d {hours}h"
+msgstr "{days} д {hours} ч"
 
-#: gnome-extension/src/pages/usage.js:358
+#. TRANSLATORS: {left} is a time as short as it can be: "resets in 2d 5h".
+#: gnome-extension/src/pages/usage.js:476
+#: gnome-extension/src/pages/usage.js:481
 #, no-javascript-format
-msgid "resets in {hours}h"
-msgstr "сброс через {hours} ч"
+msgid "resets in {left}"
+msgstr "сброс через {left}"
 
-#: gnome-extension/src/pages/usage.js:360
-#, no-javascript-format
-msgid "resets in {minutes}m"
-msgstr "сброс через {minutes} мин"
-
-#: gnome-extension/src/pages/usage.js:370
+#: gnome-extension/src/pages/usage.js:491
 #, no-javascript-format
 msgid "From Codex, {time}"
 msgstr "Из Codex, {time}"
 
-#: gnome-extension/src/pages/usage.js:370
+#: gnome-extension/src/pages/usage.js:491
 #, no-javascript-format
 msgid "Updated {time}"
 msgstr "Обновлено {time}"
@@ -4585,129 +4786,209 @@ msgstr "Ветер {speed} км/ч"
 msgid "Sun {rise} – {set}"
 msgstr "Солнце {rise} – {set}"
 
-#: gnome-extension/src/peek.js:453
+#: gnome-extension/src/peek.js:455
 #, no-javascript-format
 msgid "Allowed"
 msgstr "Разрешено"
 
-#: gnome-extension/src/voice.js:33
+#: gnome-extension/src/timerRules.js:12
+#, no-javascript-format
+msgid "Work"
+msgstr "Работа"
+
+#: gnome-extension/src/timerRules.js:13
+#, no-javascript-format
+msgid "Longer work"
+msgstr "Увеличить время работы"
+
+#: gnome-extension/src/timerRules.js:13
+#, no-javascript-format
+msgid "Set work minutes"
+msgstr "Задать минуты работы"
+
+#: gnome-extension/src/timerRules.js:13
+#, no-javascript-format
+msgid "Shorter work"
+msgstr "Уменьшить время работы"
+
+#: gnome-extension/src/timerRules.js:15
+#, no-javascript-format
+msgid "Longer break"
+msgstr "Увеличить перерыв"
+
+#: gnome-extension/src/timerRules.js:15
+#, no-javascript-format
+msgid "Set break minutes"
+msgstr "Задать минуты перерыва"
+
+#: gnome-extension/src/timerRules.js:15
+#, no-javascript-format
+msgid "Shorter break"
+msgstr "Уменьшить перерыв"
+
+#: gnome-extension/src/timerRules.js:17
+#, no-javascript-format
+msgid "Longer long break"
+msgstr "Увеличить длинный перерыв"
+
+#: gnome-extension/src/timerRules.js:17
+#, no-javascript-format
+msgid "Set long break minutes"
+msgstr "Задать минуты длинного перерыва"
+
+#: gnome-extension/src/timerRules.js:17
+#, no-javascript-format
+msgid "Shorter long break"
+msgstr "Сократить длинный перерыв"
+
+#: gnome-extension/src/timerRules.js:18
+#, no-javascript-format
+msgid "Sessions"
+msgstr "Сессии"
+
+#: gnome-extension/src/timerRules.js:19
+#, no-javascript-format
+msgid "Fewer sessions"
+msgstr "Меньше сессий"
+
+#: gnome-extension/src/timerRules.js:19
+#, no-javascript-format
+msgid "More sessions"
+msgstr "Больше сессий"
+
+#: gnome-extension/src/timerRules.js:19
+#, no-javascript-format
+msgid "Set sessions before a long break"
+msgstr "Задать число сессий до длинного перерыва"
+
+#: gnome-extension/src/timerRules.js:24
+#, no-javascript-format
+msgid "Auto-start breaks"
+msgstr "Автозапуск перерывов"
+
+#: gnome-extension/src/timerRules.js:25
+#, no-javascript-format
+msgid "Auto-start focus"
+msgstr "Автозапуск фокуса"
+
+#: gnome-extension/src/voice.js:34
 #, no-javascript-format
 msgid "Asked to run it"
 msgstr "Попросил разрешения запустить"
 
-#: gnome-extension/src/voice.js:62
+#: gnome-extension/src/voice.js:63
 #, no-javascript-format
 msgid "Today’s plan"
 msgstr "План на сегодня"
 
-#: gnome-extension/src/voice.js:62
+#: gnome-extension/src/voice.js:63
 #, no-javascript-format
 msgid "What’s on my calendar today?"
 msgstr "Что у меня сегодня в календаре?"
 
-#: gnome-extension/src/voice.js:63
+#: gnome-extension/src/voice.js:64
 #, no-javascript-format
 msgid "Install "
 msgstr "Установи "
 
-#: gnome-extension/src/voice.js:63
+#: gnome-extension/src/voice.js:64
 #, no-javascript-format
 msgid "Install an app…"
 msgstr "Установить приложение…"
 
-#: gnome-extension/src/voice.js:64
+#: gnome-extension/src/voice.js:65
 #, no-javascript-format
 msgid "Find "
 msgstr "Найди "
 
-#: gnome-extension/src/voice.js:64
+#: gnome-extension/src/voice.js:65
 #, no-javascript-format
 msgid "Find a file…"
 msgstr "Найти файл…"
 
-#: gnome-extension/src/voice.js:249
+#: gnome-extension/src/voice.js:258
 #, no-javascript-format
 msgid "Speak"
 msgstr "Говорить"
 
-#: gnome-extension/src/voice.js:271
+#: gnome-extension/src/voice.js:280
 #, no-javascript-format
 msgid "Show the conversation"
 msgstr "Показать разговор"
 
-#: gnome-extension/src/voice.js:275
+#: gnome-extension/src/voice.js:284
 #, no-javascript-format
 msgid "Started a new chat"
 msgstr "Начат новый чат"
 
-#: gnome-extension/src/voice.js:276
+#: gnome-extension/src/voice.js:285
 #, no-javascript-format
 msgid "Undo"
 msgstr "Отменить"
 
-#: gnome-extension/src/voice.js:296
+#: gnome-extension/src/voice.js:305
 #, no-javascript-format
 msgid "Sign in"
 msgstr "Войти"
 
-#: gnome-extension/src/voice.js:298
+#: gnome-extension/src/voice.js:307
 #, no-javascript-format
 msgid "Set up"
 msgstr "Настроить"
 
-#: gnome-extension/src/voice.js:318
+#: gnome-extension/src/voice.js:327
 #, no-javascript-format
 msgid "Ask anything…"
 msgstr "Спросите что угодно…"
 
-#: gnome-extension/src/voice.js:362
+#: gnome-extension/src/voice.js:371
 #, no-javascript-format
 msgid "Type instead"
 msgstr "Ввести текстом"
 
-#: gnome-extension/src/voice.js:422
+#: gnome-extension/src/voice.js:439
 #, no-javascript-format
 msgid "One moment…"
 msgstr "Секунду…"
 
-#: gnome-extension/src/voice.js:425
+#: gnome-extension/src/voice.js:442
 #, no-javascript-format
 msgid "Thinking…"
 msgstr "Думаю…"
 
-#: gnome-extension/src/voice.js:656
+#: gnome-extension/src/voice.js:689
 #, no-javascript-format
 msgid "Send"
 msgstr "Отправить"
 
-#: gnome-extension/src/voice.js:656
+#: gnome-extension/src/voice.js:689
 #, no-javascript-format
 msgid "Speak instead"
 msgstr "Сказать голосом"
 
-#: gnome-extension/src/voice.js:718
+#: gnome-extension/src/voice.js:751
 #, no-javascript-format
 msgid "Getting ready…"
 msgstr "Готовлюсь…"
 
-#: gnome-extension/src/voice.js:926
+#: gnome-extension/src/voice.js:961
 #, no-javascript-format
 msgid "Still working · {time}"
 msgstr "Всё ещё работаю · {time}"
 
-#: gnome-extension/src/voice.js:1054
+#: gnome-extension/src/voice.js:1089
 #, no-javascript-format
 msgid "Open a terminal, type “pi”, then “/login” to sign in, then ask again."
 msgstr ""
 "Откройте терминал, введите «pi», затем «/login», чтобы войти, и спросите "
 "снова."
 
-#: gnome-extension/src/voice.js:1055
+#: gnome-extension/src/voice.js:1090
 #, no-javascript-format
 msgid "Open a terminal, type “{command}” to sign in, then ask again."
 msgstr "Откройте терминал, введите «{command}», чтобы войти, и спросите снова."
 
-#: gnome-extension/src/voice.js:1104
+#: gnome-extension/src/voice.js:1139
 #, no-javascript-format
 msgid "How can I help?"
 msgstr "Чем могу помочь?"
@@ -4817,7 +5098,7 @@ msgstr "Гроза с градом"
 msgid "Cloudy"
 msgstr "Облачно"
 
-#: gnome-extension/src/widgets.js:249
+#: gnome-extension/src/widgets.js:272
 #, no-javascript-format
 msgid "Close"
 msgstr "Закрыть"

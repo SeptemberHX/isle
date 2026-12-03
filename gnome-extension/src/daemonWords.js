@@ -97,8 +97,8 @@ const WORDS = [
     N_('Grok doesn’t share how much of this plan is used'),
     // Why an AI agent's alerts could not be turned on (agents/mod.rs `refusal`).
     N_('{name} already sends its alerts to another app.'),
-    N_('{name}’s settings file has a mistake. Fix it, then turn this on again.'),
-    N_('Isle couldn’t change {name}’s settings. Try again.'),
+    N_('{name}’s settings file has a mistake. Isle connects once it is fixed.'),
+    N_('Isle couldn’t change {name}’s settings. It tries again when they change.'),
     // A Bluetooth device with no name of its own (system/bluetooth.rs).
     N_('Bluetooth device'),
 ];

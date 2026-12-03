@@ -17,7 +17,7 @@ import {REMINDER_LATE_MS, occurrenceKey, parseReminderId, spanOf, standsInFor} f
 import {VERTICAL, onUiScale, px} from '../compat.js';
 import * as Format from '../format.js';
 import {_} from '../i18n.js';
-import {icon, iconButton, label} from '../widgets.js';
+import {icon, iconButton, label, underGear} from '../widgets.js';
 import * as WorldClocks from '../worldClocks.js';
 import {Page} from './page.js';
 import {onHover} from './tasks.js';
@@ -344,13 +344,6 @@ export const CalendarPage = GObject.registerClass({
         this._dayName = label('', 'isle-cal-day-name', {x_expand: true});
         this._dayName.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         header.add_child(this._dayName);
-        this._worldButton = iconButton('isle-globe', 'isle-button-flat isle-cal-world-toggle',
-            () => this._setShowingWorld(!this._showingWorld), {size: 13, accessibleName: _('World clocks')});
-        this._worldButton.y_align = Clutter.ActorAlign.CENTER;
-        this._worldButton.visible = false;
-        // Drawn white: dimmed while off, as the tabs' icons.
-        this._worldButton.child.opacity = 150;
-        header.add_child(this._worldButton);
         this._todayButton = new St.Button({style_class: 'isle-cal-today', label: _('Today'), can_focus: true, y_align: Clutter.ActorAlign.CENTER});
         this._todayButton.connect('clicked', () => this._goToToday());
         header.add_child(this._todayButton);
@@ -359,6 +352,15 @@ export const CalendarPage = GObject.registerClass({
             y_align: Clutter.ActorAlign.CENTER, visible: false});
         this._doneButton.connect('clicked', () => this._setPicking(false));
         header.add_child(this._doneButton);
+        this._worldButton = iconButton('isle-globe', 'isle-button-flat isle-cal-world-toggle',
+            () => this._setShowingWorld(!this._showingWorld), {size: 13, accessibleName: _('World clocks')});
+        this._worldButton.y_align = Clutter.ActorAlign.CENTER;
+        this._worldButton.visible = false;
+        // Drawn white: dimmed while off, as the tabs' icons.
+        this._worldButton.child.opacity = 150;
+        // The last icon on the page's right edge: under the header's gear.
+        underGear(this._worldButton);
+        header.add_child(this._worldButton);
         column.add_child(header);
 
         this._entry = new St.Entry({style_class: 'isle-entry isle-cal-add', can_focus: true, x_expand: true});

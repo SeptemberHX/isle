@@ -508,9 +508,12 @@ fn parse(reply: &Value) -> Option<Report> {
     }
     // "2026-11-13T06:41", the place's own clock.
     let at = |list: &Value| {
-        chrono::NaiveDateTime::parse_from_str(list[0].as_str()?, "%Y-%m-%dT%H:%M")
+        list[0]
+            .as_str()?
+            .parse::<jiff::civil::DateTime>()
             .ok()
-            .map(|time| (time.and_utc().timestamp() - utc_offset) * 1000)
+            .and_then(|time| time.to_zoned_datetime(jiff::tz::TimeZone::UTC).ok())
+            .map(|time| (time.timestamp().as_second() - utc_offset) * 1000)
     };
     Some(Report {
         temp: current["temperature_2m"].as_f64()?,

@@ -3,7 +3,8 @@
 
 //! Lyrics from LRCLIB (<https://lrclib.net>), a free database of synced lyrics, and for the songs it has
 //! none for from NetEase Cloud Music and QQ Music (lyrics_cn.rs); cached on disk so each song is only
-//! looked up once (a song without any, once a week).
+//! looked up once (a song without any, once a week). With Settings' say, a song none of them has is
+//! looked up with [`super::netease`] too.
 
 use std::fmt;
 use std::fs;
@@ -19,11 +20,12 @@ use serde::{Deserialize, Serialize};
 
 use super::art::fnv1a;
 use super::lyrics_cn;
+use super::netease;
 use crate::store::cache_dir;
 
 const API: &str = "https://lrclib.net/api";
 const TIMEOUT: Duration = Duration::from_secs(10);
-const USER_AGENT: &str = concat!(
+pub(super) const USER_AGENT: &str = concat!(
     "Isle/",
     env!("CARGO_PKG_VERSION"),
     " (https://github.com/zickrian/isle)"
@@ -163,70 +165,109 @@ impl Failure {
     }
 }
 
-/// Looks up lyrics, consulting the disk cache first. Blocking.
-pub fn fetch(query: &TrackQuery) -> Lyrics {
+/// Looks up lyrics, consulting the disk cache first: on LRCLIB, and on NetEase and QQ Music (lyrics_cn.rs), which
+/// are asked first for a song named in Chinese, Japanese or Korean. With `netease` (Settings), a song none of
+/// them has is looked up with upstream's own NetEase search too. Blocking.
+pub fn fetch(query: &TrackQuery, netease: bool) -> Lyrics {
     let (title, artist) = search_terms(&query.title, &query.artist);
     // Without an artist it is rarely a song (a browser tab called
     // "Instagram"), and searching would match any song of that name.
     if title.is_empty() || artist.is_empty() || query.length_s > LONGEST_SONG_S {
         return query.status(LyricsStatus::NotFound);
     }
-    let cache = cache_path(query);
+    let cache = cache_path(query, "lyrics");
+    let lyrics = match cached(&cache) {
+        Some(cached) => cached,
+        None => {
+            // NetEase and QQ Music have what LRCLIB lacks, Chinese songs above all: asked first for a song
+            // named in Chinese, Japanese or Korean, and otherwise only when LRCLIB has no synced lyrics (or
+            // does not answer). One of them not answering leaves what it has unknown: "none" is then for
+            // now, and not kept.
+            let mut unanswered = false;
+            let mut elsewhere = || match lyrics_cn::synced(&title, &artist, query.length_s) {
+                Ok(lines) => lines.map(|lines| Lyrics {
+                    track: query.key(),
+                    status: LyricsStatus::Synced,
+                    lines,
+                }),
+                Err(lyrics_cn::Unanswered) => {
+                    unanswered = true;
+                    None
+                }
+            };
+            let cjk = lyrics_cn::has_cjk(&title) || lyrics_cn::has_cjk(&artist);
+            let first = if cjk { elsewhere() } else { None };
+            // Asked first, they are not asked again after LRCLIB.
+            let mut elsewhere = || if cjk { None } else { elsewhere() };
+            let lyrics = match first {
+                Some(lyrics) => lyrics,
+                None => match lookup(query, title.clone(), artist.clone()) {
+                    Ok(Some(record)) => {
+                        let lyrics = from_record(query, record);
+                        if lyrics.status == LyricsStatus::Synced {
+                            lyrics
+                        } else {
+                            elsewhere().unwrap_or(lyrics)
+                        }
+                    }
+                    Ok(None) => {
+                        elsewhere().unwrap_or_else(|| query.status(LyricsStatus::NotFound))
+                    }
+                    Err(err) => {
+                        warn!("lyrics lookup failed: {err}");
+                        match elsewhere() {
+                            Some(lyrics) => lyrics,
+                            None => return query.status(err.status()),
+                        }
+                    }
+                },
+            };
+            if unanswered && lyrics.status != LyricsStatus::Synced {
+                return lyrics;
+            }
+            // Misses too, with the file's time saying when (see `cached`).
+            store(&cache, &lyrics);
+            lyrics
+        }
+    };
+    if !netease || lyrics.status != LyricsStatus::NotFound {
+        return lyrics;
+    }
+    // Its answers in a cache of their own: the miss stays one with NetEase turned off again.
+    let cache = cache_path(query, "lyrics-netease");
     if let Some(cached) = cached(&cache) {
         return cached;
     }
-
-    // NetEase and QQ Music have what LRCLIB lacks, Chinese songs above all: asked first for a song named in
-    // Chinese, Japanese or Korean, and otherwise only when LRCLIB has no synced lyrics (or does not answer).
-    // One of them not answering leaves what it has unknown: "none" is then for now, and not kept.
-    let mut unanswered = false;
-    let mut elsewhere = || match lyrics_cn::synced(&title, &artist, query.length_s) {
-        Ok(lines) => lines.map(|lines| Lyrics {
-            track: query.key(),
-            status: LyricsStatus::Synced,
-            lines,
-        }),
-        Err(lyrics_cn::Unanswered) => {
-            unanswered = true;
-            None
+    match netease::lookup(query, &title, &artist) {
+        Ok(found) => {
+            let (status, lines) = found.unwrap_or((LyricsStatus::NotFound, Vec::new()));
+            let lyrics = Lyrics {
+                track: query.key(),
+                status,
+                lines,
+            };
+            store(&cache, &lyrics);
+            lyrics
         }
-    };
-    let cjk = lyrics_cn::has_cjk(&title) || lyrics_cn::has_cjk(&artist);
-    let first = if cjk { elsewhere() } else { None };
-    // Asked first, they are not asked again after LRCLIB.
-    let mut elsewhere = || if cjk { None } else { elsewhere() };
-    let lyrics = match first {
-        Some(lyrics) => lyrics,
-        None => match lookup(query, title.clone(), artist.clone()) {
-            Ok(Some(record)) => {
-                let lyrics = from_record(query, record);
-                if lyrics.status == LyricsStatus::Synced {
-                    lyrics
-                } else {
-                    elsewhere().unwrap_or(lyrics)
-                }
-            }
-            Ok(None) => elsewhere().unwrap_or_else(|| query.status(LyricsStatus::NotFound)),
-            Err(err) => {
-                warn!("lyrics lookup failed: {err}");
-                match elsewhere() {
-                    Some(lyrics) => lyrics,
-                    None => return query.status(err.status()),
-                }
-            }
-        },
-    };
-    if unanswered && lyrics.status != LyricsStatus::Synced {
-        return lyrics;
+        // Not kept, so the song is asked for again when it next plays; the answer before stands.
+        Err(err) => {
+            warn!("lyrics lookup failed: {err}");
+            lyrics
+        }
     }
-    // Misses too, with the file's time saying when (see `cached`).
-    if let Some(parent) = cache.parent() {
+}
+
+/// Keeps `lyrics` at `path`, for [`cached`].
+fn store(path: &Path, lyrics: &Lyrics) {
+    if let Some(parent) = path.parent() {
         let _ = fs::create_dir_all(parent);
     }
-    if let Ok(json) = serde_json::to_string(&lyrics) {
-        let _ = fs::write(cache, json);
+    if let Ok(json) = serde_json::to_string(lyrics) {
+        let _ = fs::write(path, json);
     }
-    lyrics
+    if let Some(dir) = path.parent() {
+        crate::store::prune_newest(dir, crate::store::CACHED_SONGS);
+    }
 }
 
 /// The cached lyrics at `path`; a miss only while younger than [`NOT_FOUND_RETRY`].
@@ -406,9 +447,9 @@ fn from_record(query: &TrackQuery, record: Record) -> Lyrics {
     }
 }
 
-/// Where the track's lyrics are cached, named by a hash of its key and of [`SOURCES`].
-fn cache_path(query: &TrackQuery) -> PathBuf {
-    cache_dir().join("lyrics").join(format!(
+/// Where the track's lyrics are cached in `folder`, named by a hash of its key and of [`SOURCES`].
+fn cache_path(query: &TrackQuery, folder: &str) -> PathBuf {
+    cache_dir().join(folder).join(format!(
         "{:016x}.json",
         fnv1a(&format!("{}\u{1f}{SOURCES}", query.key()))
     ))
@@ -474,7 +515,7 @@ mod tests {
             length_s: 3.0 * 60.0 * 60.0,
         };
         // Answered at once, without the network or the cache.
-        assert_eq!(fetch(&query).status, LyricsStatus::NotFound);
+        assert_eq!(fetch(&query, true).status, LyricsStatus::NotFound);
     }
 
     #[test]

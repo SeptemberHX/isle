@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// The island's look: Isle's own black, glass over what is behind it, or one of Daozai's skins (cream, light
-// glass, the floating cloud; see skinRules.js). What Cairo paints in the island's colour asks here; CSS does
-// the rest. Settings loads it too: no shell imports.
+// The island's look: Isle's own black, glass (or clear glass) over what is behind it, or one of Daozai's skins
+// (cream, light glass, the floating cloud; see skinRules.js). What Cairo paints in the island's colour asks here;
+// CSS does the rest. Settings loads it too: no shell imports.
 
+import {AI} from './palette.js';
 import {isLight, mapColor, PALETTES} from './skinRules.js';
 
 // What is behind is blurred and toned in one pass (glass.js): its lightness mapped to lo + span × l^gamma, its
@@ -19,6 +20,13 @@ const LOOKS = {
         edge: {color: [1, 1, 1], top: 0.16, bottom: 0.1},
         blur: {radius: 14, brightness: 1, small: 0.95, large: 1.15, lo: 0.03, span: 0.64, gamma: 1, deep: 0.52,
             knee: 0.22, sheen: 0.03, glow: 0.05, lens: 26, band: 24, spread: 0.7, rim: 0.5, rimWidth: 1.1}},
+    // Clear Glass (#81): the same blur and edge under a much thinner smoke, more of what is behind let through, its
+    // colours as they are; a light backdrop still held deeper from a quarter of the way up, less than Glass holds it
+    // (a white page ends a mid grey, white text reads at about 5:1).
+    clear: {fill: [0.02, 0.025, 0.035, 0.07], solid: [0.12, 0.13, 0.15],
+        edge: {color: [1, 1, 1], top: 0.16, bottom: 0.1},
+        blur: {radius: 14, brightness: 1, small: 1.0, large: 1.15, lo: 0.02, span: 0.88, gamma: 1, deep: 0.58,
+            knee: 0.26, sheen: 0.02, glow: 0.05, lens: 24, band: 26, spread: 0.8, rim: 0.55, rimWidth: 1.1}},
     // Cream: warm white paper, dark brown ink, orange where the theme is blue.
     cream: {fill: [1, 243 / 255, 228 / 255, 1], solid: [1, 243 / 255, 228 / 255], edge: null, blur: null},
     // Light glass: white frosted glass, what is behind it blurred well and lifted nearly to white, its colours
@@ -62,7 +70,7 @@ export function setTheme(name, tint = 0) {
     };
 }
 
-/** The look in use, glass with its tint. */
+/** The look in use, glass with its tint (clear glass has none). */
 const look = () => current === 'glass' ? tinted : LOOKS[current];
 
 /** The look's name, as Settings has it. */
@@ -90,9 +98,9 @@ export function ink(rgb, alpha = 1) {
     return mapColor([...rgb.map(c => Math.round(c * 255)), Math.round(alpha * 255)], colours).map(c => c / 255);
 }
 
-/** Whether the island shows what is behind it (glass), with all on it made to match. */
+/** Whether the island shows what is behind it (glass or clear glass), with all on it made to match. */
 export function translucent() {
-    return current === 'glass';
+    return current === 'glass' || current === 'clear';
 }
 
 /** The island's colour as RGBA in 0..1; glass lets the blur behind show through. */
@@ -116,6 +124,14 @@ export function semantic(rgb) {
     if (light())
         return ink(rgb).slice(0, 3);
     return current === 'glass' ? rgb.map(c => c + (1 - c) * 0.25) : rgb;
+}
+
+/** An alert's colour from its tone's name in `colors`: an AI's own colour (palette.js `AI`) as it is on every look,
+ * any other through `semantic`; `colors.neutral` for a tone not known. */
+export function toneColor(tone, colors) {
+    if (Object.hasOwn(AI, tone ?? ''))
+        return AI[tone];
+    return semantic(Object.hasOwn(colors, tone ?? '') ? colors[tone] : colors.neutral);
 }
 
 /** How what is behind the island is blurred and toned (see above and glass.js), or null for not at all. */

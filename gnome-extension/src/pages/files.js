@@ -15,8 +15,8 @@ import St from 'gi://St';
 import {VERTICAL, onUiScale, px, uiScale} from '../compat.js';
 import {isShelfCopy} from '../downloads.js';
 import {_} from '../i18n.js';
-import {Lines, icon, iconButton, label} from '../widgets.js';
 import * as Theme from '../theme.js';
+import {Lines, Picture, icon, iconButton, label} from '../widgets.js';
 
 /** The shelf holds this many files (as isled enforces). */
 export const SHELF_CAPACITY = 6;
@@ -365,8 +365,16 @@ export const FilesView = GObject.registerClass({
                 // A document's page shows whole, as in Files, rather than cut to the square.
                 if (shown.whole)
                     preview.add_style_class_name('whole');
-                preview.style = `background-image: url("${GLib.filename_to_uri(shown.image, null).replace(/"/g, '%22')}");`;
-                preview.child = null;
+                // Drawn by a Picture, not as St's background-image, which keeps every picture it loaded (see
+                // `Picture`); as a background only if it can't read the file.
+                const picture = new Picture(preview);
+                if (picture.load(shown.image)) {
+                    preview.child = picture;
+                } else {
+                    picture.destroy();
+                    preview.style = `background-image: url("${GLib.filename_to_uri(shown.image, null).replace(/"/g, '%22')}");`;
+                    preview.child = null;
+                }
             } else if (shown.gicon) {
                 preview.child = new St.Icon({gicon: shown.gicon, icon_size: ICON_SIZE});
             }
