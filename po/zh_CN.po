@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Isle\n"
 "Report-Msgid-Bugs-To: https://github.com/zickrian/isle/issues\n"
-"POT-Creation-Date: 2026-12-03 14:21-0800\n"
+"POT-Creation-Date: 2026-12-04 03:36-0800\n"
 "PO-Revision-Date: 2026-11-05 12:00+0800\n"
 "Last-Translator: Isle contributors\n"
 "Language-Team: Chinese (simplified)\n"
@@ -52,7 +52,7 @@ msgid ""
 msgstr "已安装的内容、运行状态和最近的活动，可直接粘贴到报告中"
 
 #: gnome-extension/prefs.js:106 gnome-extension/src/alerts.js:707
-#: gnome-extension/src/expanded.js:226
+#: gnome-extension/src/expanded.js:227
 #, no-javascript-format
 msgid "Settings"
 msgstr "设置"
@@ -1775,7 +1775,7 @@ msgstr "清除应用使用记录？"
 msgid "Every app’s time recorded so far is removed. This cannot be undone."
 msgstr "至今记录的所有应用时长都将被删除。此操作无法撤销。"
 
-#: gnome-extension/prefs.js:1487 gnome-extension/src/pages/calendar.js:811
+#: gnome-extension/prefs.js:1487 gnome-extension/src/pages/calendar.js:819
 #, no-javascript-format
 msgid "World Clocks"
 msgstr "世界时钟"
@@ -2467,7 +2467,7 @@ msgid "Microphone"
 msgstr "麦克风"
 
 #: gnome-extension/src/alerts.js:46 gnome-extension/src/pages/call.js:380
-#: gnome-extension/src/pages/media.js:570
+#: gnome-extension/src/pages/media.js:571
 #, no-javascript-format
 msgid "Muted"
 msgstr "已静音"
@@ -2854,7 +2854,7 @@ msgstr "一键更新；你的内容都会保留"
 msgid "Update its package to get it"
 msgstr "更新对应的软件包即可获取"
 
-#: gnome-extension/src/alerts.js:766 gnome-extension/src/controller.js:3039
+#: gnome-extension/src/alerts.js:766 gnome-extension/src/controller.js:3037
 #, no-javascript-format
 msgid "Isle’s service isn’t running"
 msgstr "Isle 的后台服务没有运行"
@@ -2882,7 +2882,7 @@ msgid_plural "Open the island to read them"
 msgstr[0] "展开灵动岛查看"
 
 #: gnome-extension/src/alerts.js:802 gnome-extension/src/chat.js:38
-#: gnome-extension/src/pages/calendar.js:351
+#: gnome-extension/src/pages/calendar.js:354
 #: gnome-extension/src/pages/timer.js:148
 #, no-javascript-format
 msgid "Done"
@@ -3146,7 +3146,7 @@ msgstr "需要你的密码"
 msgid "Failed"
 msgstr "失败"
 
-#: gnome-extension/src/chat.js:40 gnome-extension/src/peek.js:455
+#: gnome-extension/src/chat.js:40 gnome-extension/src/peek.js:464
 #, no-javascript-format
 msgid "Denied"
 msgstr "已拒绝"
@@ -3197,33 +3197,33 @@ msgstr "隐藏对话"
 msgid "Conversation"
 msgstr "对话"
 
-#: gnome-extension/src/compact.js:1040
+#: gnome-extension/src/compact.js:1064
 #, no-javascript-format
 msgid "{phase}, {time} left"
 msgstr "{phase}，剩余 {time}"
 
-#: gnome-extension/src/compact.js:1041
+#: gnome-extension/src/compact.js:1065
 #, no-javascript-format
 msgid "{phase}, {time} left, paused"
 msgstr "{phase}，剩余 {time}，已暂停"
 
-#: gnome-extension/src/controller.js:3039
+#: gnome-extension/src/controller.js:3037
 #, no-javascript-format
 msgid "Isle couldn’t take that"
 msgstr "Isle 没能接收这个请求"
 
-#: gnome-extension/src/controller.js:3095
+#: gnome-extension/src/controller.js:3093
 #, no-javascript-format
 msgid "Press {shortcut} to ask again."
 msgstr "按 {shortcut} 重新提问。"
 
-#: gnome-extension/src/controller.js:3096
+#: gnome-extension/src/controller.js:3094
 #, no-javascript-format
 msgid "Ask again from the mic in the island."
 msgstr "点击灵动岛中的麦克风重新提问。"
 
-#: gnome-extension/src/controller.js:3444
-#: gnome-extension/src/controller.js:3450
+#: gnome-extension/src/controller.js:3442
+#: gnome-extension/src/controller.js:3448
 #, no-javascript-format
 msgid "Isle restarted"
 msgstr "Isle 已重启"
@@ -3698,12 +3698,12 @@ msgstr "无法写入“下载”"
 msgid "Usage"
 msgstr "用量"
 
-#: gnome-extension/src/expanded.js:197
+#: gnome-extension/src/expanded.js:198
 #, no-javascript-format
 msgid "Stop recording"
 msgstr "停止录屏"
 
-#: gnome-extension/src/expanded.js:209
+#: gnome-extension/src/expanded.js:210
 #, no-javascript-format
 msgid "AI assistant"
 msgstr "AI 助手"
@@ -3726,56 +3726,62 @@ msgid "now"
 msgstr "刚刚"
 
 #. TRANSLATORS: minutes, as short as it can be: "5m" (5 minutes ago, or 5 minutes long).
-#: gnome-extension/src/format.js:88 gnome-extension/src/format.js:99
-#: gnome-extension/src/format.js:103 gnome-extension/src/pages/usage.js:480
+#: gnome-extension/src/format.js:88 gnome-extension/src/format.js:100
+#: gnome-extension/src/format.js:104 gnome-extension/src/pages/usage.js:480
 #, no-javascript-format
 msgid "{minutes}m"
 msgstr "{minutes}分钟"
 
 #. TRANSLATORS: hours, as short as it can be: "2h" (2 hours ago, or 2 hours long).
-#: gnome-extension/src/format.js:91 gnome-extension/src/format.js:105
+#: gnome-extension/src/format.js:91 gnome-extension/src/format.js:106
 #: gnome-extension/src/pages/usage.js:479
 #, no-javascript-format
 msgid "{hours}h"
 msgstr "{hours}小时"
 
-#: gnome-extension/src/format.js:99
+#. TRANSLATORS: a short date, as strftime writes it: "12 Oct".
+#: gnome-extension/src/format.js:94
+#, no-javascript-format
+msgid "%-d %b"
+msgstr "%-m月%-d日"
+
+#: gnome-extension/src/format.js:100
 #, no-javascript-format
 msgid "<1m"
 msgstr "<1分钟"
 
 #. TRANSLATORS: a span of time, short: "1h 15m".
 #. TRANSLATORS: as short as it can be: "1h 20m" (hours and minutes), a time left.
-#: gnome-extension/src/format.js:105 gnome-extension/src/pages/usage.js:479
+#: gnome-extension/src/format.js:106 gnome-extension/src/pages/usage.js:479
 #, no-javascript-format
 msgid "{hours}h {minutes}m"
 msgstr "{hours}小时{minutes}分"
 
-#: gnome-extension/src/format.js:111
+#: gnome-extension/src/format.js:112
 #, no-javascript-format
 msgid "Ready to focus"
 msgstr "准备专注"
 
-#: gnome-extension/src/format.js:112 gnome-extension/src/pages/timer.js:22
+#: gnome-extension/src/format.js:113 gnome-extension/src/pages/timer.js:22
 #: gnome-extension/src/pages/timer.js:23 gnome-extension/src/pages/timer.js:57
 #, no-javascript-format
 msgid "Focus"
 msgstr "专注"
 
-#: gnome-extension/src/format.js:113
+#: gnome-extension/src/format.js:114
 #, no-javascript-format
 msgid "Short break"
 msgstr "短休息"
 
-#: gnome-extension/src/format.js:114 gnome-extension/src/pages/timer.js:25
+#: gnome-extension/src/format.js:115 gnome-extension/src/pages/timer.js:25
 #: gnome-extension/src/timerRules.js:16
 #, no-javascript-format
 msgid "Long break"
 msgstr "长休息"
 
 #: gnome-extension/src/pages/apps.js:21
-#: gnome-extension/src/pages/calendar.js:347
-#: gnome-extension/src/pages/calendar.js:808
+#: gnome-extension/src/pages/calendar.js:350
+#: gnome-extension/src/pages/calendar.js:815
 #: gnome-extension/src/pages/weather.js:54
 #, no-javascript-format
 msgid "Today"
@@ -3821,107 +3827,139 @@ msgstr "暂无使用记录"
 msgid "Time in the app in front shows up here"
 msgstr "前台应用的使用时间会显示在这里"
 
-#: gnome-extension/src/pages/calendar.js:307
+#. TRANSLATORS: which comes first in the calendar's title: "month year" (October 2026) or "year month".
+#: gnome-extension/src/pages/calendar.js:306
+#, no-javascript-format
+msgctxt "the order of the calendar’s title"
+msgid "month year"
+msgstr "year month"
+
+#: gnome-extension/src/pages/calendar.js:309
 #, no-javascript-format
 msgid "Go to today"
 msgstr "回到今天"
 
-#: gnome-extension/src/pages/calendar.js:313
+#: gnome-extension/src/pages/calendar.js:315
 #, no-javascript-format
 msgid "Previous month"
 msgstr "上个月"
 
-#: gnome-extension/src/pages/calendar.js:315
+#: gnome-extension/src/pages/calendar.js:317
 #, no-javascript-format
 msgid "Next month"
 msgstr "下个月"
 
-#: gnome-extension/src/pages/calendar.js:356
-#: gnome-extension/src/pages/calendar.js:440
+#: gnome-extension/src/pages/calendar.js:359
+#: gnome-extension/src/pages/calendar.js:443
 #, no-javascript-format
 msgid "World clocks"
 msgstr "世界时钟"
 
-#: gnome-extension/src/pages/calendar.js:381
+#: gnome-extension/src/pages/calendar.js:384
 #, no-javascript-format
 msgid "Calendar for new events"
 msgstr "新日程使用的日历"
 
-#: gnome-extension/src/pages/calendar.js:416
+#: gnome-extension/src/pages/calendar.js:419
 #, no-javascript-format
 msgid "No events"
 msgstr "没有日程"
 
-#: gnome-extension/src/pages/calendar.js:418
+#: gnome-extension/src/pages/calendar.js:421
 #, no-javascript-format
 msgid "Add calendars in Online Accounts"
 msgstr "在“在线账户”中添加日历"
 
-#: gnome-extension/src/pages/calendar.js:606
+#: gnome-extension/src/pages/calendar.js:609
 #, no-javascript-format
 msgid "Untitled"
 msgstr "无标题"
 
-#: gnome-extension/src/pages/calendar.js:808
+#. TRANSLATORS: the month in the calendar's title, as strftime writes it ("%OB": October); the year is beside it.
+#: gnome-extension/src/pages/calendar.js:740
+#, no-javascript-format
+msgid "%OB"
+msgstr "%-m月"
+
+#. TRANSLATORS: the year in the calendar's title, beside the month.
+#: gnome-extension/src/pages/calendar.js:742
+#, no-javascript-format
+msgid "{year}"
+msgstr "{year}年"
+
+#. TRANSLATORS: a day read out, as strftime writes it: "Friday 4 December".
+#: gnome-extension/src/pages/calendar.js:788
+#, no-javascript-format
+msgid "%A %-d %B"
+msgstr "%-m月%-d日 %A"
+
+#: gnome-extension/src/pages/calendar.js:815
 #: gnome-extension/src/worldClocks.js:87
 #, no-javascript-format
 msgid "Tomorrow"
 msgstr "明天"
 
-#: gnome-extension/src/pages/calendar.js:808
+#: gnome-extension/src/pages/calendar.js:815
 #: gnome-extension/src/worldClocks.js:87
 #, no-javascript-format
 msgid "Yesterday"
 msgstr "昨天"
 
 #. TRANSLATORS: the day over its events: "Today, 21 October" (the date as the locale writes it).
-#: gnome-extension/src/pages/calendar.js:810
+#: gnome-extension/src/pages/calendar.js:817
 #, no-javascript-format
 msgid "{day}, {date}"
 msgstr "{day}，{date}"
 
-#: gnome-extension/src/pages/calendar.js:811
+#. TRANSLATORS: the day over its events: "Today, 21 October" (the date as the locale writes it).
+#. TRANSLATORS: a day of the month, as strftime writes it: "4 December".
+#: gnome-extension/src/pages/calendar.js:818
+#, no-javascript-format
+msgid "%-d %B"
+msgstr "%-m月%-d日"
+
+#: gnome-extension/src/pages/calendar.js:819
 #, no-javascript-format
 msgid "New events go to"
 msgstr "新日程添加到"
 
-#: gnome-extension/src/pages/calendar.js:821
+#: gnome-extension/src/pages/calendar.js:829
 #, no-javascript-format
 msgid "Add event · e.g. Dinner {time}"
 msgstr "添加日程 · 例如：晚饭 {time}"
 
-#: gnome-extension/src/pages/calendar.js:821
+#: gnome-extension/src/pages/calendar.js:829
 #, no-javascript-format
 msgid "e.g. Dinner {time}"
 msgstr "例如：晚饭 {time}"
 
-#: gnome-extension/src/pages/calendar.js:822
+#: gnome-extension/src/pages/calendar.js:830
 #, no-javascript-format
 msgid "Offline · syncs once online"
 msgstr "离线 · 联网后同步"
 
-#: gnome-extension/src/pages/calendar.js:822
+#: gnome-extension/src/pages/calendar.js:830
 #, no-javascript-format
 msgid "Saved in Isle instead"
 msgstr "已改为保存在 Isle 中"
 
-#: gnome-extension/src/pages/calendar.js:974
+#: gnome-extension/src/pages/calendar.js:982
 #, no-javascript-format
 msgid "On this computer"
 msgstr "在这台电脑上"
 
-#: gnome-extension/src/pages/calendar.js:1022
-#: gnome-extension/src/pages/calendar.js:1125
+#: gnome-extension/src/pages/calendar.js:1030
+#: gnome-extension/src/pages/calendar.js:1133
 #, no-javascript-format
 msgid "All day"
 msgstr "全天"
 
-#: gnome-extension/src/pages/calendar.js:1026
+#: gnome-extension/src/pages/calendar.js:1034
 #, no-javascript-format
 msgid "until {time}"
 msgstr "到 {time}"
 
-#: gnome-extension/src/pages/calendar.js:1040
+#: gnome-extension/src/pages/calendar.js:1048
 #, no-javascript-format
 msgid "Remove event"
 msgstr "删除日程"
@@ -4254,7 +4292,7 @@ msgstr "在 Spotify 或 YouTube 上播放点什么吧"
 msgid "Let the lyrics close"
 msgstr "允许歌词收起"
 
-#: gnome-extension/src/pages/media.js:552
+#: gnome-extension/src/pages/media.js:553
 #, no-javascript-format
 msgid "Switch to {player}"
 msgstr "切换到 {player}"
@@ -4279,7 +4317,7 @@ msgstr "没有通知"
 msgid "You’re all caught up"
 msgstr "全部看完了"
 
-#: gnome-extension/src/pages/notifications.js:327
+#: gnome-extension/src/pages/notifications.js:328
 #, no-javascript-format
 msgid "Dismiss"
 msgstr "忽略"
@@ -4491,28 +4529,28 @@ msgstr "新提醒"
 msgid "At most {most} characters: {over} too many"
 msgstr "最多 {most} 个字符：超出 {over} 个"
 
-#: gnome-extension/src/pages/tasks.js:276
+#: gnome-extension/src/pages/tasks.js:277
 #, no-javascript-format
 msgid "All done"
 msgstr "全部完成"
 
-#: gnome-extension/src/pages/tasks.js:276
+#: gnome-extension/src/pages/tasks.js:277
 #, no-javascript-format
 msgid "No reminders"
 msgstr "没有提醒事项"
 
-#: gnome-extension/src/pages/tasks.js:316
-#: gnome-extension/src/pages/tasks.js:383
+#: gnome-extension/src/pages/tasks.js:317
+#: gnome-extension/src/pages/tasks.js:384
 #, no-javascript-format
 msgid "Mark as done"
 msgstr "标记为完成"
 
-#: gnome-extension/src/pages/tasks.js:351
+#: gnome-extension/src/pages/tasks.js:352
 #, no-javascript-format
 msgid "Delete reminder"
 msgstr "删除提醒"
 
-#: gnome-extension/src/pages/tasks.js:396
+#: gnome-extension/src/pages/tasks.js:397
 #, no-javascript-format
 msgid "Not done"
 msgstr "未完成"
@@ -4539,7 +4577,7 @@ msgstr "重置计时器"
 
 #: gnome-extension/src/pages/timer.js:112
 #: gnome-extension/src/pages/timer.js:448
-#: gnome-extension/src/pages/timer.js:489
+#: gnome-extension/src/pages/timer.js:494
 #, no-javascript-format
 msgid "Start"
 msgstr "开始"
@@ -4670,7 +4708,7 @@ msgstr "风速 {speed} km/h"
 msgid "Sun {rise} – {set}"
 msgstr "日出日落 {rise} – {set}"
 
-#: gnome-extension/src/peek.js:455
+#: gnome-extension/src/peek.js:464
 #, no-javascript-format
 msgid "Allowed"
 msgstr "已允许"

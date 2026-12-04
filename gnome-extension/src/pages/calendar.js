@@ -16,7 +16,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {REMINDER_LATE_MS, occurrenceKey, parseReminderId, spanOf, standsInFor} from '../calendarRules.js';
 import {VERTICAL, onUiScale, px} from '../compat.js';
 import * as Format from '../format.js';
-import {_} from '../i18n.js';
+import {_, pgettext} from '../i18n.js';
 import {icon, iconButton, label, underGear} from '../widgets.js';
 import * as WorldClocks from '../worldClocks.js';
 import {Page} from './page.js';
@@ -302,8 +302,10 @@ export const CalendarPage = GObject.registerClass({
         const title = new St.BoxLayout({style_class: 'isle-cal-month-title-box'});
         this._monthName = label('', 'isle-cal-month-name');
         this._year = label('', 'isle-cal-year');
-        title.add_child(this._monthName);
-        title.add_child(this._year);
+        // TRANSLATORS: which comes first in the calendar's title: "month year" (October 2026) or "year month".
+        const yearFirst = pgettext('the order of the calendar’s title', 'month year') === 'year month';
+        title.add_child(yearFirst ? this._year : this._monthName);
+        title.add_child(yearFirst ? this._monthName : this._year);
         const titleButton = new St.Button({style_class: 'isle-cal-month-title', child: title, can_focus: true, accessible_name: _('Go to today'), x_expand: true, x_align: Clutter.ActorAlign.START});
         titleButton.connect('clicked', () => this._goToToday());
         // Its text on the page's edge, as the other pages' titles; the pill it lights on hover reaches past it.
@@ -329,6 +331,7 @@ export const CalendarPage = GObject.registerClass({
             weekdays.add_child(label(short[i], `isle-cal-weekday${weekend ? ' weekend' : ''}`, {x_align: Clutter.ActorAlign.CENTER}));
         });
         column.add_child(weekdays);
+        this._weekdays = weekdays;
 
         this._grid = new St.BoxLayout({...VERTICAL, style_class: 'isle-cal-grid', y_align: Clutter.ActorAlign.START});
         onUiScale(this._grid, scale => (this._grid.height = this._gridHeight * scale));
@@ -733,8 +736,10 @@ export const CalendarPage = GObject.registerClass({
         const month = this._month;
         const now = GLib.DateTime.new_local(month.getFullYear(), month.getMonth() + 1, 1, 0, 0, 0);
         // The month's name standing alone, as some languages write it apart from a date.
-        this._monthName.text = now.format('%OB').toUpperCase();
-        this._year.text = String(month.getFullYear());
+        // TRANSLATORS: the month in the calendar's title, as strftime writes it ("%OB": October); the year is beside it.
+        this._monthName.text = now.format(_('%OB')).toUpperCase();
+        // TRANSLATORS: the year in the calendar's title, beside the month.
+        this._year.text = _('{year}', {year: month.getFullYear()});
 
         const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
         const lead = (month.getDay() - this._weekStart + 7) % 7;
@@ -743,6 +748,7 @@ export const CalendarPage = GObject.registerClass({
         const rowHeight = px(Math.min(tall ? TALL_ROW_HEIGHT : MAX_ROW_HEIGHT, Math.floor(this._gridHeight / rows)));
 
         this._grid.destroy_all_children();
+        this._weekdays.set_style_class_name(tall ? 'isle-cal-weekdays tall' : 'isle-cal-weekdays');
         this._grid.set_style_class_name(['isle-cal-grid', rows > 5 && 'isle-cal-six-weeks', tall && 'isle-cal-tall']
             .filter(Boolean).join(' '));
         this._dayButtons = [];
@@ -778,7 +784,8 @@ export const CalendarPage = GObject.registerClass({
             style_class: this._dayClass(day),
             label: String(day.getDate()),
             can_focus: true,
-            accessible_name: dateTime(day).format('%A %-d %B'),
+            // TRANSLATORS: a day read out, as strftime writes it: "Friday 4 December".
+            accessible_name: dateTime(day).format(_('%A %-d %B')),
             x_expand: true,
             y_expand: true,
             x_align: Clutter.ActorAlign.CENTER,
@@ -807,7 +814,8 @@ export const CalendarPage = GObject.registerClass({
         const offset = Math.round((day - this._today) / DAY_MS);
         const name = {'-1': _('Yesterday'), 0: _('Today'), 1: _('Tomorrow')}[offset] ?? dateTime(day).format('%A');
         // TRANSLATORS: the day over its events: "Today, 21 October" (the date as the locale writes it).
-        const dated = _('{day}, {date}', {day: name, date: dateTime(day).format('%-d %B')});
+        const dated = _('{day}, {date}', {day: name, // TRANSLATORS: a day of the month, as strftime writes it: "4 December".
+            date: dateTime(day).format(_('%-d %B'))});
         this._dayName.text = this._picking ? _('New events go to') : this._showingWorld ? _('World Clocks') : dated;
         this._todayButton.visible = !this._showingWorld && !this._picking && (offset !== 0 || this._month.getMonth() !== this._today.getMonth() ||
             this._month.getFullYear() !== this._today.getFullYear());

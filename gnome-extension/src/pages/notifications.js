@@ -207,6 +207,7 @@ class NotificationsPage extends Page {
                 time.text = Format.ago(datetime);
         });
         this._empty.visible = notifications.length === 0;
+        this.setVacant(this._empty.visible);
         this._scroll.visible = notifications.length > 0;
 
         // Seen while open: no unread dot for something already on screen.

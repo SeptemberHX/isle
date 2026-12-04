@@ -158,6 +158,7 @@ class AppsPage extends Page {
         const period = PERIODS.find(({name}) => name === this._period);
         this._total.text = total > 0 ? _(period.total, {time: Format.hoursMinutes(total)}) : '';
         this._empty.visible = apps.length === 0;
+        this.setVacant(this._empty.visible);
         this._scroll.visible = apps.length > 0;
 
         // The same apps in the same order (most minutes): their times and bars change in place.

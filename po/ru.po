@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Isle\n"
 "Report-Msgid-Bugs-To: https://github.com/zickrian/isle/issues\n"
-"POT-Creation-Date: 2026-12-03 14:21-0800\n"
+"POT-Creation-Date: 2026-12-04 03:36-0800\n"
 "PO-Revision-Date: 2026-10-31 21:30+0000\n"
 "Last-Translator: Isle contributors\n"
 "Language-Team: Russian\n"
@@ -54,7 +54,7 @@ msgstr ""
 "Что установлено, что работает и недавние события — готово для вставки в отчёт"
 
 #: gnome-extension/prefs.js:106 gnome-extension/src/alerts.js:707
-#: gnome-extension/src/expanded.js:226
+#: gnome-extension/src/expanded.js:227
 #, no-javascript-format
 msgid "Settings"
 msgstr "Настройки"
@@ -1840,7 +1840,7 @@ msgstr "Очистить время в приложениях?"
 msgid "Every app’s time recorded so far is removed. This cannot be undone."
 msgstr "Всё записанное время приложений будет удалено. Это нельзя отменить."
 
-#: gnome-extension/prefs.js:1487 gnome-extension/src/pages/calendar.js:811
+#: gnome-extension/prefs.js:1487 gnome-extension/src/pages/calendar.js:819
 #, no-javascript-format
 msgid "World Clocks"
 msgstr "Мировое время"
@@ -2548,7 +2548,7 @@ msgid "Microphone"
 msgstr "Микрофон"
 
 #: gnome-extension/src/alerts.js:46 gnome-extension/src/pages/call.js:380
-#: gnome-extension/src/pages/media.js:570
+#: gnome-extension/src/pages/media.js:571
 #, no-javascript-format
 msgid "Muted"
 msgstr "Без звука"
@@ -2943,7 +2943,7 @@ msgstr "Обновление в один щелчок; всё ваше сохр�
 msgid "Update its package to get it"
 msgstr "Обновите пакет, чтобы получить её"
 
-#: gnome-extension/src/alerts.js:766 gnome-extension/src/controller.js:3039
+#: gnome-extension/src/alerts.js:766 gnome-extension/src/controller.js:3037
 #, no-javascript-format
 msgid "Isle’s service isn’t running"
 msgstr "Служба Isle не запущена"
@@ -2975,7 +2975,7 @@ msgstr[1] "Откройте остров, чтобы прочитать их"
 msgstr[2] "Откройте остров, чтобы прочитать их"
 
 #: gnome-extension/src/alerts.js:802 gnome-extension/src/chat.js:38
-#: gnome-extension/src/pages/calendar.js:351
+#: gnome-extension/src/pages/calendar.js:354
 #: gnome-extension/src/pages/timer.js:148
 #, no-javascript-format
 msgid "Done"
@@ -3241,7 +3241,7 @@ msgstr "Нужен ваш пароль"
 msgid "Failed"
 msgstr "Ошибка"
 
-#: gnome-extension/src/chat.js:40 gnome-extension/src/peek.js:455
+#: gnome-extension/src/chat.js:40 gnome-extension/src/peek.js:464
 #, no-javascript-format
 msgid "Denied"
 msgstr "Запрещено"
@@ -3292,33 +3292,33 @@ msgstr "Скрыть разговор"
 msgid "Conversation"
 msgstr "Разговор"
 
-#: gnome-extension/src/compact.js:1040
+#: gnome-extension/src/compact.js:1064
 #, no-javascript-format
 msgid "{phase}, {time} left"
 msgstr "{phase}, осталось {time}"
 
-#: gnome-extension/src/compact.js:1041
+#: gnome-extension/src/compact.js:1065
 #, no-javascript-format
 msgid "{phase}, {time} left, paused"
 msgstr "{phase}, осталось {time}, пауза"
 
-#: gnome-extension/src/controller.js:3039
+#: gnome-extension/src/controller.js:3037
 #, no-javascript-format
 msgid "Isle couldn’t take that"
 msgstr "Isle не смог это принять"
 
-#: gnome-extension/src/controller.js:3095
+#: gnome-extension/src/controller.js:3093
 #, no-javascript-format
 msgid "Press {shortcut} to ask again."
 msgstr "Нажмите {shortcut}, чтобы спросить снова."
 
-#: gnome-extension/src/controller.js:3096
+#: gnome-extension/src/controller.js:3094
 #, no-javascript-format
 msgid "Ask again from the mic in the island."
 msgstr "Спросите снова через микрофон в острове."
 
-#: gnome-extension/src/controller.js:3444
-#: gnome-extension/src/controller.js:3450
+#: gnome-extension/src/controller.js:3442
+#: gnome-extension/src/controller.js:3448
 #, no-javascript-format
 msgid "Isle restarted"
 msgstr "Isle перезапустился"
@@ -3803,12 +3803,12 @@ msgstr "В «Загрузки» нельзя записывать"
 msgid "Usage"
 msgstr "Лимиты"
 
-#: gnome-extension/src/expanded.js:197
+#: gnome-extension/src/expanded.js:198
 #, no-javascript-format
 msgid "Stop recording"
 msgstr "Остановить запись"
 
-#: gnome-extension/src/expanded.js:209
+#: gnome-extension/src/expanded.js:210
 #, no-javascript-format
 msgid "AI assistant"
 msgstr "ИИ-ассистент"
@@ -3831,56 +3831,62 @@ msgid "now"
 msgstr "сейчас"
 
 #. TRANSLATORS: minutes, as short as it can be: "5m" (5 minutes ago, or 5 minutes long).
-#: gnome-extension/src/format.js:88 gnome-extension/src/format.js:99
-#: gnome-extension/src/format.js:103 gnome-extension/src/pages/usage.js:480
+#: gnome-extension/src/format.js:88 gnome-extension/src/format.js:100
+#: gnome-extension/src/format.js:104 gnome-extension/src/pages/usage.js:480
 #, no-javascript-format
 msgid "{minutes}m"
 msgstr "{minutes} мин"
 
 #. TRANSLATORS: hours, as short as it can be: "2h" (2 hours ago, or 2 hours long).
-#: gnome-extension/src/format.js:91 gnome-extension/src/format.js:105
+#: gnome-extension/src/format.js:91 gnome-extension/src/format.js:106
 #: gnome-extension/src/pages/usage.js:479
 #, no-javascript-format
 msgid "{hours}h"
 msgstr "{hours} ч"
 
-#: gnome-extension/src/format.js:99
+#. TRANSLATORS: a short date, as strftime writes it: "12 Oct".
+#: gnome-extension/src/format.js:94
+#, no-javascript-format
+msgid "%-d %b"
+msgstr "%-d %b"
+
+#: gnome-extension/src/format.js:100
 #, no-javascript-format
 msgid "<1m"
 msgstr "<1 мин"
 
 #. TRANSLATORS: a span of time, short: "1h 15m".
 #. TRANSLATORS: as short as it can be: "1h 20m" (hours and minutes), a time left.
-#: gnome-extension/src/format.js:105 gnome-extension/src/pages/usage.js:479
+#: gnome-extension/src/format.js:106 gnome-extension/src/pages/usage.js:479
 #, no-javascript-format
 msgid "{hours}h {minutes}m"
 msgstr "{hours} ч {minutes} мин"
 
-#: gnome-extension/src/format.js:111
+#: gnome-extension/src/format.js:112
 #, no-javascript-format
 msgid "Ready to focus"
 msgstr "Готов к фокусу"
 
-#: gnome-extension/src/format.js:112 gnome-extension/src/pages/timer.js:22
+#: gnome-extension/src/format.js:113 gnome-extension/src/pages/timer.js:22
 #: gnome-extension/src/pages/timer.js:23 gnome-extension/src/pages/timer.js:57
 #, no-javascript-format
 msgid "Focus"
 msgstr "Фокус"
 
-#: gnome-extension/src/format.js:113
+#: gnome-extension/src/format.js:114
 #, no-javascript-format
 msgid "Short break"
 msgstr "Короткий перерыв"
 
-#: gnome-extension/src/format.js:114 gnome-extension/src/pages/timer.js:25
+#: gnome-extension/src/format.js:115 gnome-extension/src/pages/timer.js:25
 #: gnome-extension/src/timerRules.js:16
 #, no-javascript-format
 msgid "Long break"
 msgstr "Длинный перерыв"
 
 #: gnome-extension/src/pages/apps.js:21
-#: gnome-extension/src/pages/calendar.js:347
-#: gnome-extension/src/pages/calendar.js:808
+#: gnome-extension/src/pages/calendar.js:350
+#: gnome-extension/src/pages/calendar.js:815
 #: gnome-extension/src/pages/weather.js:54
 #, no-javascript-format
 msgid "Today"
@@ -3926,107 +3932,139 @@ msgstr "Пока ничего нет"
 msgid "Time in the app in front shows up here"
 msgstr "Здесь появится время в активном приложении"
 
-#: gnome-extension/src/pages/calendar.js:307
+#. TRANSLATORS: which comes first in the calendar's title: "month year" (October 2026) or "year month".
+#: gnome-extension/src/pages/calendar.js:306
+#, no-javascript-format
+msgctxt "the order of the calendar’s title"
+msgid "month year"
+msgstr "month year"
+
+#: gnome-extension/src/pages/calendar.js:309
 #, no-javascript-format
 msgid "Go to today"
 msgstr "Перейти к сегодня"
 
-#: gnome-extension/src/pages/calendar.js:313
+#: gnome-extension/src/pages/calendar.js:315
 #, no-javascript-format
 msgid "Previous month"
 msgstr "Предыдущий месяц"
 
-#: gnome-extension/src/pages/calendar.js:315
+#: gnome-extension/src/pages/calendar.js:317
 #, no-javascript-format
 msgid "Next month"
 msgstr "Следующий месяц"
 
-#: gnome-extension/src/pages/calendar.js:356
-#: gnome-extension/src/pages/calendar.js:440
+#: gnome-extension/src/pages/calendar.js:359
+#: gnome-extension/src/pages/calendar.js:443
 #, no-javascript-format
 msgid "World clocks"
 msgstr "Мировое время"
 
-#: gnome-extension/src/pages/calendar.js:381
+#: gnome-extension/src/pages/calendar.js:384
 #, no-javascript-format
 msgid "Calendar for new events"
 msgstr "Календарь для новых событий"
 
-#: gnome-extension/src/pages/calendar.js:416
+#: gnome-extension/src/pages/calendar.js:419
 #, no-javascript-format
 msgid "No events"
 msgstr "Нет событий"
 
-#: gnome-extension/src/pages/calendar.js:418
+#: gnome-extension/src/pages/calendar.js:421
 #, no-javascript-format
 msgid "Add calendars in Online Accounts"
 msgstr "Добавьте календари в «Сетевых учётных записях»"
 
-#: gnome-extension/src/pages/calendar.js:606
+#: gnome-extension/src/pages/calendar.js:609
 #, no-javascript-format
 msgid "Untitled"
 msgstr "Без названия"
 
-#: gnome-extension/src/pages/calendar.js:808
+#. TRANSLATORS: the month in the calendar's title, as strftime writes it ("%OB": October); the year is beside it.
+#: gnome-extension/src/pages/calendar.js:740
+#, no-javascript-format
+msgid "%OB"
+msgstr "%OB"
+
+#. TRANSLATORS: the year in the calendar's title, beside the month.
+#: gnome-extension/src/pages/calendar.js:742
+#, no-javascript-format
+msgid "{year}"
+msgstr "{year}"
+
+#. TRANSLATORS: a day read out, as strftime writes it: "Friday 4 December".
+#: gnome-extension/src/pages/calendar.js:788
+#, no-javascript-format
+msgid "%A %-d %B"
+msgstr "%A, %-d %B"
+
+#: gnome-extension/src/pages/calendar.js:815
 #: gnome-extension/src/worldClocks.js:87
 #, no-javascript-format
 msgid "Tomorrow"
 msgstr "Завтра"
 
-#: gnome-extension/src/pages/calendar.js:808
+#: gnome-extension/src/pages/calendar.js:815
 #: gnome-extension/src/worldClocks.js:87
 #, no-javascript-format
 msgid "Yesterday"
 msgstr "Вчера"
 
 #. TRANSLATORS: the day over its events: "Today, 21 October" (the date as the locale writes it).
-#: gnome-extension/src/pages/calendar.js:810
+#: gnome-extension/src/pages/calendar.js:817
 #, no-javascript-format
 msgid "{day}, {date}"
 msgstr "{day}, {date}"
 
-#: gnome-extension/src/pages/calendar.js:811
+#. TRANSLATORS: the day over its events: "Today, 21 October" (the date as the locale writes it).
+#. TRANSLATORS: a day of the month, as strftime writes it: "4 December".
+#: gnome-extension/src/pages/calendar.js:818
+#, no-javascript-format
+msgid "%-d %B"
+msgstr "%-d %B"
+
+#: gnome-extension/src/pages/calendar.js:819
 #, no-javascript-format
 msgid "New events go to"
 msgstr "Новые события попадут в"
 
-#: gnome-extension/src/pages/calendar.js:821
+#: gnome-extension/src/pages/calendar.js:829
 #, no-javascript-format
 msgid "Add event · e.g. Dinner {time}"
 msgstr "Добавить событие · напр. Ужин {time}"
 
-#: gnome-extension/src/pages/calendar.js:821
+#: gnome-extension/src/pages/calendar.js:829
 #, no-javascript-format
 msgid "e.g. Dinner {time}"
 msgstr "напр. Ужин {time}"
 
-#: gnome-extension/src/pages/calendar.js:822
+#: gnome-extension/src/pages/calendar.js:830
 #, no-javascript-format
 msgid "Offline · syncs once online"
 msgstr "Нет сети · синхронизируется при подключении"
 
-#: gnome-extension/src/pages/calendar.js:822
+#: gnome-extension/src/pages/calendar.js:830
 #, no-javascript-format
 msgid "Saved in Isle instead"
 msgstr "Сохранено в Isle"
 
-#: gnome-extension/src/pages/calendar.js:974
+#: gnome-extension/src/pages/calendar.js:982
 #, no-javascript-format
 msgid "On this computer"
 msgstr "На этом компьютере"
 
-#: gnome-extension/src/pages/calendar.js:1022
-#: gnome-extension/src/pages/calendar.js:1125
+#: gnome-extension/src/pages/calendar.js:1030
+#: gnome-extension/src/pages/calendar.js:1133
 #, no-javascript-format
 msgid "All day"
 msgstr "Весь день"
 
-#: gnome-extension/src/pages/calendar.js:1026
+#: gnome-extension/src/pages/calendar.js:1034
 #, no-javascript-format
 msgid "until {time}"
 msgstr "до {time}"
 
-#: gnome-extension/src/pages/calendar.js:1040
+#: gnome-extension/src/pages/calendar.js:1048
 #, no-javascript-format
 msgid "Remove event"
 msgstr "Удалить событие"
@@ -4361,7 +4399,7 @@ msgstr "Включите что-нибудь в Spotify или на YouTube"
 msgid "Let the lyrics close"
 msgstr "Разрешить тексту песни закрываться"
 
-#: gnome-extension/src/pages/media.js:552
+#: gnome-extension/src/pages/media.js:553
 #, no-javascript-format
 msgid "Switch to {player}"
 msgstr "Переключиться на {player}"
@@ -4386,7 +4424,7 @@ msgstr "Нет уведомлений"
 msgid "You’re all caught up"
 msgstr "Вы всё прочитали"
 
-#: gnome-extension/src/pages/notifications.js:327
+#: gnome-extension/src/pages/notifications.js:328
 #, no-javascript-format
 msgid "Dismiss"
 msgstr "Убрать"
@@ -4607,28 +4645,28 @@ msgstr "Новое напоминание"
 msgid "At most {most} characters: {over} too many"
 msgstr "Не более {most} символов: лишних {over}"
 
-#: gnome-extension/src/pages/tasks.js:276
+#: gnome-extension/src/pages/tasks.js:277
 #, no-javascript-format
 msgid "All done"
 msgstr "Всё сделано"
 
-#: gnome-extension/src/pages/tasks.js:276
+#: gnome-extension/src/pages/tasks.js:277
 #, no-javascript-format
 msgid "No reminders"
 msgstr "Нет напоминаний"
 
-#: gnome-extension/src/pages/tasks.js:316
-#: gnome-extension/src/pages/tasks.js:383
+#: gnome-extension/src/pages/tasks.js:317
+#: gnome-extension/src/pages/tasks.js:384
 #, no-javascript-format
 msgid "Mark as done"
 msgstr "Отметить выполненным"
 
-#: gnome-extension/src/pages/tasks.js:351
+#: gnome-extension/src/pages/tasks.js:352
 #, no-javascript-format
 msgid "Delete reminder"
 msgstr "Удалить напоминание"
 
-#: gnome-extension/src/pages/tasks.js:396
+#: gnome-extension/src/pages/tasks.js:397
 #, no-javascript-format
 msgid "Not done"
 msgstr "Не выполнено"
@@ -4655,7 +4693,7 @@ msgstr "Сбросить таймер"
 
 #: gnome-extension/src/pages/timer.js:112
 #: gnome-extension/src/pages/timer.js:448
-#: gnome-extension/src/pages/timer.js:489
+#: gnome-extension/src/pages/timer.js:494
 #, no-javascript-format
 msgid "Start"
 msgstr "Старт"
@@ -4786,7 +4824,7 @@ msgstr "Ветер {speed} км/ч"
 msgid "Sun {rise} – {set}"
 msgstr "Солнце {rise} – {set}"
 
-#: gnome-extension/src/peek.js:455
+#: gnome-extension/src/peek.js:464
 #, no-javascript-format
 msgid "Allowed"
 msgstr "Разрешено"

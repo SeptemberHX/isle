@@ -1044,13 +1044,18 @@ function roundedBox(cr, width, height, [topLeft, topRight, bottomRight, bottomLe
     cr.closePath();
 }
 
+/** A cover that fades (see `Art`): out, then the next one in. */
+const ART_OUT_MS = 140;
+const ART_IN_MS = 280;
+
 /** Square cover art with rounded corners and a placeholder. */
 export const Art = GObject.registerClass({
     // The image changed; `showsIcon` may have too.
     Signals: {'shown': {}},
 }, class Art extends St.Bin {
-    /** `size` and `radius` in CSS pixels. */
-    _init({size, radius}) {
+    /** `size` and `radius` in CSS pixels. With `fade`, another cover takes the last one's place softly: the old fades
+     * out, the new in (not where what holds it fades it itself, as the closed island does). */
+    _init({size, radius, fade = false}) {
         super._init({
             style_class: 'isle-art',
             y_align: Clutter.ActorAlign.CENTER,
@@ -1061,6 +1066,7 @@ export const Art = GObject.registerClass({
         /** `coverKey` of the cover shown: a player may write the next song's under the same name. */
         this._key = null;
         this._showsIcon = false;
+        this._fade = fade;
         this._placeholder = new St.Icon({
             gicon: icon('isle-music'),
             icon_size: Math.round(size * 0.42),
@@ -1087,7 +1093,10 @@ export const Art = GObject.registerClass({
         this._placeholder.icon_size = Math.round(size * 0.42);
         this._radius = radius;
         this._key = null;
+        // The same cover at another size: no fade.
+        this._resizing = true;
         this.setPath(this._path);
+        this._resizing = false;
     }
 
     /** Shows the cover at `path`, once its small copy is ready (see `smallCover`); until then the last one. */
@@ -1097,13 +1106,40 @@ export const Art = GObject.registerClass({
             return;
         this._path = path;
         this._key = key;
+        // Another cover where one shows (not the first, not the same resized, not out of sight): softly.
+        const soft = this._fade && this._shown && !this._resizing;
+        const show = (cover, options) => (soft ? this._showSoftly(cover, options) : this._show(cover, options));
         if (!path) {
-            this._show(null);
+            show(null);
             return;
         }
         smallCover(path).then(cover => {
             if (key === this._key && !this._destroyed)
-                this._show(cover, {unreadable: !cover});
+                show(cover, {unreadable: !cover});
+        });
+    }
+
+    /** As `_show`, the cover on show faded out first and the new one in; one asked for meanwhile is the one shown. */
+    _showSoftly(path, options) {
+        if (!this.mapped || !St.Settings.get().enable_animations) {
+            this._show(path, options);
+            return;
+        }
+        this._next = [path, options];
+        if (this._fadingOut)
+            return;
+        this._fadingOut = true;
+        this.ease({
+            opacity: 0, duration: ART_OUT_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onStopped: () => {
+                this._fadingOut = false;
+                if (this._destroyed)
+                    return;
+                const [next, nextOptions] = this._next;
+                this._next = null;
+                this._show(next, nextOptions);
+                this.ease({opacity: 255, duration: ART_IN_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            },
         });
     }
 
@@ -1133,6 +1169,7 @@ export const Art = GObject.registerClass({
             this.style = base;
             this.child = unreadable ? null : this._placeholder;
         }
+        this._shown = true;
         this.emit('shown');
     }
 

@@ -130,13 +130,32 @@ All notable changes to Isle are listed here. The format follows
   right in place of the music bars while a song plays; with both sides taken, a red dot on the left sign. A
   notification stays unread until you open the Notifications page, even after its alert has gone (before, an
   alert marked it seen, so the old white dot almost never showed).
-- **Short notifications open out wider.** A notification's alert is at least 280 pixels wide, so one that
+- **Dates as your language writes them.** The Calendar's title, its "Today, …" line and the short dates in lists
+  take their order from the translation: in Chinese "2026年 12月" and "今天，12月4日", where they read "十二月 2026"
+  and "今天，4 十二月".
+- **A page with nothing to show is no taller than usual.** A page given a height of its own (Settings → Pages →
+  Page Height) kept it while empty, a line of text in a tall panel. Notifications, Reminders, Music and Apps now
+  take the size's height while they have nothing, and their own again once they do.
+- **The Calendar's weekday letters read.** A size larger and brighter, the weekend's dimmer as its days are, and
+  larger still on a taller page, with the days.
+- **Start stands out.** On the Timer page Start and Resume are in the accent colour while the timer waits; Pause
+  is grey as the buttons round it.
+- **The day and the weather leave the closed island softly.** They fade out before the time glides to its new
+  place, as they fade in when they come back.
+- **Covers change softly on the Music page.** Another song's cover fades in after the last one fades out.
+- **Larger alerts.** Every alert is a size up, in one piece: its badge 36 px (it was 32) with 12 px round it, the
+  title 15.5 px and the words under it 13 px, an app's icon 32 px, the island's corners following the badge. It is
+  60 px high below the top bar (50 before) and up to 440 px wide (380); a notification's is at least 300.
+- **Short notifications open out wider.** A notification's alert is at least 300 pixels wide, so one that
   says little ("Hi") no longer grows only a little out of the closed island.
 - **New notifications come first.** If a notification arrives after you picked a page, the island opens on
   Notifications instead of going back to that page.
 
 ### Fixed
 
+- **No blot of colour on the glass's shoulders.** With Glass or Clear Glass, where the island's shoulders meet the
+  screen's top the whole shoulder was bent and split into colours, a blue or violet smear at each tip; the bend now
+  fades to nothing towards the top. On the closed island, the edge's bend takes no more than a third of its height.
 - **The island under another display's top bar.** An extension's top bar for another display, added after the
   island (the displays changed, the extension was turned on again), lay over the island there: it looked the same
   and took no pointer. The island now goes back over such a bar, as it does over GNOME's own.

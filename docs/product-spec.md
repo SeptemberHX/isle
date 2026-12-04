@@ -37,7 +37,7 @@ All sizes are logical pixels.
 |---|---|---|---|---|
 | Compact | as wide as it shows, at least 140 (the clock alone) × B | 10 | 7 | Clock, centred; one sign each side (first activity left; a second activity's sign or what goes with the first right), privacy dots after it |
 | Compact, hanging | as wide as it shows, at least 152 × (P + 30; Settings 24–40) | 16 | 10 | As above |
-| Peek (alert) | fits its content, up to 380 wide (a notification's at least 280, so a short one still opens out from the closed island) × (P + 50); 50 high off a black bar; 9 px round the badge above, below and on its left; words, the value or a button end 14 px from the right edge, clear of the corner's curve | 28 | 13 | Badge · title/subtitle (a notification's words on up to two lines) · value, level bar or button, centred |
+| Peek (alert) | fits its content, up to 440 wide (a notification's at least 300, so a short one still opens out from the closed island) × (P + 60); 60 high off a black bar; a 36 px badge with 12 px round it above, below and on its left; words, the value or a button end 18 px from the right edge, clear of the corner's curve | 30 | 13 | Badge · title/subtitle (a notification's words on up to two lines) · value, level bar or button, centred |
 | Peek with buttons | fits its words up to 440, its buttons whole up to 560; buttons that don't fit go on to a line below; 16 px round one lit along its edges | 28 | 13 | Badge · title/subtitle · code · small buttons under the words, from the left |
 | Expanded | at least 600 × (P + 170); wider when its tabs and status need room (about 650 with the usual tabs); 720 for lyrics. With Settings → Island → Size on Large, 720 wide (840 for lyrics) × (P + 230): every page 210 tall, each laid out for the room (the cover and the timer's ring 146 px, the month's days 24 px (22 with six weeks), more rows of notifications and reminders, the call's window copy larger), the type its usual size and the clipboard's cards theirs (107 px, from the top). Settings → Island → Page Height gives any page its own height instead (150–400), laid out for it alike; a page left at Size's height follows Size | 32 | 22 | Header row (tabs) · page, 20 px in from the sides and the bottom |
 
@@ -240,6 +240,13 @@ place, dimmed, so the layout never jumps.
   (the shape makes room first). No scaling.
 - Pages slide 48 px with a fade, 260 ms ease-out. Onto a page of another height the island's height
   springs to it; a taller page sliding out keeps its room until it has faded.
+- The day or the weather beside the closed island's time, leaving for an activity: faded out (140 ms) with the
+  signs that leave, then the time glides to its place (320 ms); coming back they fade in.
+- Another cover on the Music page: the one on show fades out (140 ms), the next in (280 ms).
+- A page with nothing to show (Notifications, Reminders, Music, Apps) is the size's height, whatever Page Height
+  gives it; the island springs to its own height once it has something.
+- Glass: the edge's bend (lens) is none at the screen's top and whole where a shoulder joins the side, and on an
+  island whose least side is under 3.3 times the bend's depth it is scaled to 0.3 of that side.
 - A new song while the closed island shows one: its cover and title fade out (160 ms), the island takes its
   new width, and they fade in (320 ms after 200 ms). New lyrics on show fade in over 320 ms.
 - Rings in alerts sweep from empty to their value over 1 s, starting 350 ms in.

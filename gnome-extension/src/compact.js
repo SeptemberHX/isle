@@ -455,15 +455,18 @@ export const CompactView = GObject.registerClass({
         this._moonBalance.visible = this._moon.visible;
         // The day before the time, the two centred together; not beside an activity (music, a call, the timer, a
         // recording, the assistant at work), whose sides take its room. The unread bell alone leaves it.
-        const beside = this._right.visible && this._right.child === this._sideWeather;
-        // The bell and the companion are no activity: beside them the day and the weather keep their room.
-        const quiet = sign => sign === this._bell || sign === this._pet;
-        const activity = (this._lead.visible && !quiet(this._lead.child)) ||
-            (this._right.visible && !beside && !quiet(this._right.child));
-        const date = this._settings.get_boolean('clock-date') && !activity && !this._privacy.recording;
-        const weather = this._weatherOn && !activity && !beside && !this._privacy.recording;
+        const {date, weather} = this._besideClock(this._lead.visible ? this._lead.child : null,
+            this._right.visible ? this._right.child : null);
         const coming = [[this._clockDate, date], [this._clockWeather, weather]]
             .filter(([part, shown]) => shown && !part.visible).map(([part]) => part);
+        // One that was leaving and stays after all (see `_refreshSoon`) comes back.
+        for (const part of [this._clockDate, this._clockWeather]) {
+            if (part._leaving && !coming.includes(part)) {
+                part.remove_transition('opacity');
+                part.opacity = part === this._clockDate && this._clockAway ? 0 : 255;
+            }
+            part._leaving = false;
+        }
         if (date !== this._clockDate.visible || weather !== this._clockWeather.visible)
             this._glideTime();
         this._clockDate.visible = date;
@@ -503,6 +506,19 @@ export const CompactView = GObject.registerClass({
         const width = 2 * px(inset) + 2 * (side + gap) + time + moonRoom;
         // Even, so the centre sits on whole pixels.
         this._contentWidth = 2 * Math.ceil(width / 2);
+    }
+
+    /** Whether the day and the weather show beside the time, with `left` and `right` the signs at the island's ends
+     * (null: none). */
+    _besideClock(left, right) {
+        const beside = right === this._sideWeather;
+        // The bell and the companion are no activity: beside them the day and the weather keep their room.
+        const quiet = sign => sign === this._bell || sign === this._pet;
+        const activity = Boolean((left && !quiet(left)) || (right && !beside && !quiet(right)));
+        return {
+            date: this._settings.get_boolean('clock-date') && !activity && !this._privacy.recording,
+            weather: Boolean(this._weatherOn) && !activity && !beside && !this._privacy.recording,
+        };
     }
 
     // The day or the weather beside the time is about to come or go: the time glides to its new place rather than
@@ -847,6 +863,14 @@ export const CompactView = GObject.registerClass({
         const {left, right} = this._pick();
         const leaving = [[this._lead, left], [this._right, right]]
             .filter(([side, sign]) => side.visible && side.child && side.child !== sign).map(([side]) => side.child);
+        // The day and the weather beside the time go as the signs do: faded out, then the time glides over.
+        const beside = this._besideClock(left ?? null, right ?? null);
+        for (const [part, stays] of [[this._clockDate, beside.date], [this._clockWeather, beside.weather]]) {
+            if (part.visible && part.mapped && !stays && part.opacity > 0) {
+                part._leaving = true;
+                leaving.push(part);
+            }
+        }
         if (!leaving.length) {
             this._refresh();
             return;

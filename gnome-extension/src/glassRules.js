@@ -50,3 +50,15 @@ export function backdropFrame({rest, now, kept = null, moving, reach = rest, slo
     const held = kept ? union(wanted, kept) : wanted;
     return hugs(held, wanted, SHRINK_STEP - 1) ? held : wanted;
 }
+
+/** How much of a small island's least side its edge may bend what is behind it over. */
+const LENS_SHARE = 0.3;
+
+/** How much of the glass's lens (its depth and how far it bends, see glass.js) an island `width` by `height` takes,
+ * 0..1: all of it where the edge's `band` is a small part of the island; less on a small one (the closed island), where
+ * the whole of it would otherwise be edge, bent and split into colours from side to side. */
+export function lensShare(band, width, height) {
+    if (!(band > 0))
+        return 1;
+    return Math.max(0, Math.min(1, LENS_SHARE * Math.min(width, height) / band));
+}

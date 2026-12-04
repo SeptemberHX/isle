@@ -28,6 +28,8 @@ export const Page = GObject.registerClass({
         'availability-changed': {},
         // Changed out of sight: worth laying out before it is next shown (see `markCold`).
         'cold': {},
+        // It has nothing to show now, or has again (see `vacant`).
+        'vacant-changed': {},
     },
 }, class Page extends St.Widget {
     /** `params.height` is in CSS pixels (see `px`). */
@@ -61,6 +63,20 @@ export const Page = GObject.registerClass({
         this._pageHeight = height;
         this.height = height * uiScale();
         this.onPageHeight(height);
+    }
+
+    /** Whether it has nothing to show but a line saying so: it needs no more than the usual height then, whatever
+     * Settings → Page Height gives it (see `Expanded._applyHeights`). */
+    get vacant() {
+        return Boolean(this._vacant);
+    }
+
+    /** Says whether it has nothing to show (see `vacant`). */
+    setVacant(vacant) {
+        if (vacant === this.vacant)
+            return;
+        this._vacant = vacant;
+        this.emit('vacant-changed');
     }
 
     /** For a page laid out by its height (a cover, a ring, the calendar's month): it changed. */

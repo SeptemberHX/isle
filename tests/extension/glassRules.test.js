@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
-import {backdropFrame} from '../../gnome-extension/src/glassRules.js';
+import {backdropFrame, lensShare} from '../../gnome-extension/src/glassRules.js';
 
 const closed = {x: 563, y: 0, width: 154, height: 30};
 const open = {x: 318, y: 0, width: 644, height: 204};
@@ -94,4 +94,11 @@ test('passing where it rests on the way to its overshoot keeps the room; slowing
     const settling = backdropFrame({rest, now: {x: 317, y: 0, width: 646, height: 205}, reach: rest, kept: past, moving: true, slow: true});
     assert.deepEqual(settling, {x: 317, y: 0, width: 646, height: 205});
     assert.equal(backdropFrame({rest, now: rest, kept: settling, moving: false}), settling);
+});
+
+test('a small island takes less of the lens; a large one all of it', () => {
+    assert.equal(lensShare(24, 600, 170), 1);
+    assert.ok(Math.abs(lensShare(24, 194, 30) - 0.375) < 1e-9);
+    assert.equal(lensShare(0, 194, 30), 1);
+    assert.equal(lensShare(24, 0, 0), 0);
 });

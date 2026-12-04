@@ -14,6 +14,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {uiScale} from './compat.js';
+import {lensShare} from './glassRules.js';
 import {effectPoint, shaderEffect} from './shader.js';
 
 // The texture is `width` × `height`; the shape in it reaches down to `bottom`.
@@ -92,7 +93,10 @@ if (lens > 0.0) {
         // Inwards across the edge, most at the rim: there it shows what lies a little further in, as thick glass. Read
         // anew, so times the paint's own colour as Clutter's was (its opacity: the island fading as it hides).
         vec2 n = isleNormal(p);
-        vec2 shift = n * lens * pow(1.0 - edgeIn / band, 2.0) / (vec2(width, height) + 3.0);
+        // None at the screen's top, where a shoulder thins to nothing, and all of it where the shoulder joins the side:
+        // a shoulder is narrower than the band, and bent whole it showed as a blot of the colours split apart.
+        float thin = shoulder > 0.0 ? clamp(p.y / shoulder, 0.0, 1.0) : 1.0;
+        vec2 shift = n * lens * thin * thin * pow(1.0 - edgeIn / band, 2.0) / (vec2(width, height) + 3.0);
         vec2 uv = cogl_tex_coord_in[0].xy;
         vec4 bent = texture2D(cogl_sampler0, uv + shift);
         cogl_color_out = vec4(texture2D(cogl_sampler0, uv + shift * (1.0 + spread)).r, bent.g,
@@ -573,7 +577,10 @@ class GlassBackdrop extends St.Widget {
         const tone = this._tone;
         this._mask.setUniforms(zip(TONE, [tone.small + (tone.large - tone.small) * open, tone.lo, tone.span, tone.gamma,
             tone.deep ?? 0, tone.sheen, tone.glow]));
-        this._mask.setUniforms(zip(LENS, [tone.knee ?? 0.55, (tone.lens ?? 0) * uiScale(), (tone.band ?? 1) * uiScale(),
+        // A small island takes less of the lens: its edge is not all of it.
+        const band = (tone.band ?? 1) * uiScale();
+        const share = lensShare(band, right - left, bottom);
+        this._mask.setUniforms(zip(LENS, [tone.knee ?? 0.55, (tone.lens ?? 0) * uiScale() * share, band * share,
             tone.spread ?? 0, tone.rim ?? 0, (tone.rimWidth ?? 1) * uiScale()]));
         // A new size can bring other windows under it.
         if (!old || old.stageX !== stageX || old.stageY !== stageY || old.width !== width || old.height !== height)

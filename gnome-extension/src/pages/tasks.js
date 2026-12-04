@@ -273,6 +273,7 @@ class TasksPage extends Page {
         }
         this._known = new Set(shown.map(task => task.id));
         this._empty.visible = shown.length === 0;
+        this.setVacant(this._empty.visible);
         this._empty.text = tasks.length > shown.length ? _('All done') : _('No reminders');
     }
 

@@ -446,6 +446,11 @@ class TimerPage extends Page {
         this._phase.text = _(PHASES[state.phase] ?? PHASES.focus);
         this._playIcon.gicon = icon(state.running ? 'isle-pause-symbolic' : 'isle-play-symbolic');
         this._playLabel.text = state.running ? _('Pause') : idle ? _('Start') : _('Resume');
+        // What the page is for stands out while it waits to be pressed; running, Pause is one button among the others.
+        if (state.running)
+            this._play.remove_style_class_name('isle-pill-accent');
+        else
+            this._play.add_style_class_name('isle-pill-accent');
         this._reset.visible = !idle;
         this._phaseNow = state.phase;
         this._syncLock(!idle);

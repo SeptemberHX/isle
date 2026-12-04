@@ -243,7 +243,7 @@
 
 /* As much room on the left as above and below the badge (PADDING in peek.js); more on the right, where words, a
  * figure or a button end, to keep them clear of the corner's curve (END_PADDING). */
-.isle-peek-row { padding: 0 14px 0 9px; spacing: 10px; }
+.isle-peek-row { padding: 0 18px 0 12px; spacing: 12px; }
 /* At the top, as its texts and the assistant beside them are (peek.js); the room below is in its height. */
 .isle-peek-row-asks { padding: 12px 12px 0 12px; spacing: 12px; }
 /* Lit along its edges: more room, so the buttons stay clear of the light (GLOW_PADDING in peek.js). */
@@ -252,28 +252,28 @@
 /* The badge's colour comes from the alert (peek.js); a hairline on top
  * gives it depth. */
 .isle-peek-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 /* Inside a level ring: a smaller badge, lit like the others (peek.js). */
 .isle-peek-ring-badge {
-  width: 22px;
-  height: 22px;
-  border-radius: 11px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
 }
 
 /* A short state on the right, e.g. Caps Lock "On", in the alert's colour. */
 .isle-peek-status {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 999px;
 }
-.isle-peek-title { font-size: 14px; font-weight: 600; }
-.isle-peek-subtitle { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+.isle-peek-title { font-size: 15.5px; font-weight: 600; }
+.isle-peek-subtitle { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
 .isle-peek-code {
     font-family: monospace;
     font-size: 12px;
@@ -300,16 +300,16 @@
 .isle-peek-answered-text { font-size: 12px; font-weight: 600; }
 .isle-peek-allowed { color: #30d158; }
 .isle-peek-denied { color: #ff453a; }
-.isle-peek-value { font-size: 18px; font-weight: 600; letter-spacing: -0.4px; }
+.isle-peek-value { font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
 .isle-peek-level-box { spacing: 8px; }
-.isle-peek-level-text { font-size: 12px; font-weight: 600; min-width: 30px; text-align: right; }
+.isle-peek-level-text { font-size: 13px; font-weight: 600; min-width: 32px; text-align: right; }
 
 /* Settings → Size → Large: an alert's type 12% larger, in the same height. */
-.isle-peek-large .isle-peek-title { font-size: 15.5px; }
+.isle-peek-large .isle-peek-title { font-size: 17px; }
 .isle-peek-large .isle-peek-subtitle, .isle-peek-large .isle-peek-status,
-.isle-peek-large .isle-peek-answered-text { font-size: 13.5px; }
-.isle-peek-large .isle-peek-value { font-size: 20px; }
-.isle-peek-large .isle-peek-level-text { font-size: 13.5px; min-width: 34px; }
+.isle-peek-large .isle-peek-answered-text { font-size: 14.5px; }
+.isle-peek-large .isle-peek-value { font-size: 22px; }
+.isle-peek-large .isle-peek-level-text { font-size: 14.5px; min-width: 36px; }
 
 /* ── Voice assistant ──────────────────────────────────── */
 
@@ -694,6 +694,10 @@
 .isle-timer-controls .isle-button-round { padding: 10px; }
 .isle-start-pill { padding: 8px 18px; border-radius: 999px; color: #ffffff; background-color: #2c2c2e; }
 .isle-start-pill:hover { background-color: #3a3a3c; }
+/* Start and Resume, waiting to be pressed, in the accent (timer.js); Pause is grey as the rest. */
+.isle-start-pill.isle-pill-accent { background-color: #0a84ff; }
+.isle-start-pill.isle-pill-accent:hover { background-color: #2b95ff; }
+.isle-start-pill.isle-pill-accent:active { background-color: #0071e3; }
 .isle-start-pill-box { spacing: 7px; }
 .isle-start-pill-label { font-size: 14px; font-weight: 600; }
 
@@ -813,12 +817,13 @@
 .isle-cal-weekdays { padding-bottom: 1px; }
 .isle-cal-weekday {
   width: 28px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   text-align: center;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.62);
 }
-.isle-cal-weekday.weekend { color: rgba(255, 255, 255, 0.5); }
+/* As much dimmer than the others as the weekend's days are than theirs. */
+.isle-cal-weekday.weekend { color: rgba(255, 255, 255, 0.36); }
 
 .isle-cal-cell { width: 28px; }
 
@@ -840,7 +845,8 @@
 .isle-cal-day.today:hover { background-color: #ff5f55; }
 /* Six weeks in a month have 17 px rows: smaller days, still round. */
 .isle-cal-six-weeks .isle-cal-day { width: 17px; height: 17px; border-radius: 9px; }
-/* A taller page (Settings → Size: Large): larger days, as many weeks in its rows. */
+/* A taller page (Settings → Size: Large): larger days, as many weeks in its rows, and their letters with them. */
+.isle-cal-weekdays.tall .isle-cal-weekday { font-size: 12px; }
 .isle-cal-tall .isle-cal-day { width: 24px; height: 24px; border-radius: 12px; font-size: 13px; }
 .isle-cal-tall.isle-cal-six-weeks .isle-cal-day { width: 22px; height: 22px; border-radius: 11px; font-size: 12px; }
 /* Its dot kept in the circle's bottom edge, the rows taller than the days: (row − day) / 2 above the row's bottom. */
@@ -1364,8 +1370,9 @@
 #isleIsland .isle-page.isle-large .isle-reminder-field, #isleIsland .isle-page.isle-large .isle-reminder-field:focus { font-size: 14.5px; }
 .isle-page.isle-large .isle-cal-month-name { font-size: 13.5px; }
 .isle-page.isle-large .isle-cal-year { font-size: 13.5px; }
-.isle-page.isle-large .isle-cal-weekday { font-size: 11px; }
+.isle-page.isle-large .isle-cal-weekday { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-day { font-size: 12.5px; }
+.isle-page.isle-large .isle-cal-weekdays.tall .isle-cal-weekday { font-size: 13.5px; }
 .isle-page.isle-large .isle-cal-tall .isle-cal-day { font-size: 14.5px; }
 .isle-page.isle-large .isle-cal-tall.isle-cal-six-weeks .isle-cal-day { font-size: 13.5px; }
 .isle-page.isle-large .isle-cal-day-name { font-size: 15.5px; }
@@ -2064,6 +2071,8 @@
 #isleIsland.isle-skin-cream .isle-stepper-locked .isle-stepper-entry { color: rgba(46, 32, 22, 0.6) !important; }
 #isleIsland.isle-skin-cream .isle-start-pill, #isleBubbles.isle-skin-cream .isle-start-pill { color: #2e2016; background-color: #dbcec0; }
 #isleIsland.isle-skin-cream .isle-start-pill:hover, #isleBubbles.isle-skin-cream .isle-start-pill:hover { background-color: #cfc3b5; }
+#isleIsland.isle-skin-cream .isle-start-pill.isle-pill-accent, #isleBubbles.isle-skin-cream .isle-start-pill.isle-pill-accent { background-color: #f08a24; }
+#isleIsland.isle-skin-cream .isle-start-pill.isle-pill-accent:hover, #isleBubbles.isle-skin-cream .isle-start-pill.isle-pill-accent:hover { background-color: #298ef2; }
 #isleIsland.isle-skin-cream .isle-timer-row:hover, #isleBubbles.isle-skin-cream .isle-timer-row:hover, #isleIsland.isle-skin-cream .isle-timer-row:focus, #isleBubbles.isle-skin-cream .isle-timer-row:focus { background-color: #dbcec0; }
 #isleIsland.isle-skin-cream .isle-timer-switch-name, #isleBubbles.isle-skin-cream .isle-timer-switch-name { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-switch, #isleBubbles.isle-skin-cream .isle-switch { background-color: rgba(46, 32, 22, 0.161); }
@@ -2091,8 +2100,8 @@
 #isleIsland.isle-skin-cream .isle-cal-month-title:hover, #isleBubbles.isle-skin-cream .isle-cal-month-title:hover { background-color: rgba(46, 32, 22, 0.059); }
 #isleIsland.isle-skin-cream .isle-cal-year, #isleBubbles.isle-skin-cream .isle-cal-year { color: rgba(46, 32, 22, 0.502); }
 #isleIsland.isle-skin-cream .isle-cal-arrow, #isleBubbles.isle-skin-cream .isle-cal-arrow { color: rgba(46, 32, 22, 0.749); }
-#isleIsland.isle-skin-cream .isle-cal-weekday, #isleBubbles.isle-skin-cream .isle-cal-weekday { color: rgba(46, 32, 22, 0.549); }
-#isleIsland.isle-skin-cream .isle-cal-weekday.weekend, #isleBubbles.isle-skin-cream .isle-cal-weekday.weekend { color: rgba(46, 32, 22, 0.502); }
+#isleIsland.isle-skin-cream .isle-cal-weekday, #isleBubbles.isle-skin-cream .isle-cal-weekday { color: rgba(46, 32, 22, 0.62); }
+#isleIsland.isle-skin-cream .isle-cal-weekday.weekend, #isleBubbles.isle-skin-cream .isle-cal-weekday.weekend { color: rgba(46, 32, 22, 0.361); }
 #isleIsland.isle-skin-cream .isle-cal-day, #isleBubbles.isle-skin-cream .isle-cal-day { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-cal-day:hover, #isleBubbles.isle-skin-cream .isle-cal-day:hover { background-color: rgba(46, 32, 22, 0.122); }
 #isleIsland.isle-skin-cream .isle-cal-day:focus, #isleBubbles.isle-skin-cream .isle-cal-day:focus { background-color: rgba(46, 32, 22, 0.102); color: #2e2016; }
@@ -2358,6 +2367,7 @@
 #isleIsland.isle-skin-glass-light .isle-stepper-locked .isle-stepper-entry { color: rgba(22, 22, 26, 0.6) !important; }
 #isleIsland.isle-skin-glass-light .isle-start-pill, #isleBubbles.isle-skin-glass-light .isle-start-pill { color: #16161a; background-color: rgba(231, 231, 231, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-start-pill:hover, #isleBubbles.isle-skin-glass-light .isle-start-pill:hover { background-color: rgba(223, 223, 224, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-start-pill.isle-pill-accent, #isleBubbles.isle-skin-glass-light .isle-start-pill.isle-pill-accent { background-color: #0a70e6; }
 #isleIsland.isle-skin-glass-light .isle-timer-row:hover, #isleBubbles.isle-skin-glass-light .isle-timer-row:hover, #isleIsland.isle-skin-glass-light .isle-timer-row:focus, #isleBubbles.isle-skin-glass-light .isle-timer-row:focus { background-color: rgba(231, 231, 231, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-timer-switch-name, #isleBubbles.isle-skin-glass-light .isle-timer-switch-name { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-switch, #isleBubbles.isle-skin-glass-light .isle-switch { background-color: rgba(22, 22, 26, 0.161); }
@@ -2385,8 +2395,8 @@
 #isleIsland.isle-skin-glass-light .isle-cal-month-title:hover, #isleBubbles.isle-skin-glass-light .isle-cal-month-title:hover { background-color: rgba(22, 22, 26, 0.059); }
 #isleIsland.isle-skin-glass-light .isle-cal-year, #isleBubbles.isle-skin-glass-light .isle-cal-year { color: rgba(22, 22, 26, 0.502); }
 #isleIsland.isle-skin-glass-light .isle-cal-arrow, #isleBubbles.isle-skin-glass-light .isle-cal-arrow { color: rgba(22, 22, 26, 0.749); }
-#isleIsland.isle-skin-glass-light .isle-cal-weekday, #isleBubbles.isle-skin-glass-light .isle-cal-weekday { color: rgba(22, 22, 26, 0.549); }
-#isleIsland.isle-skin-glass-light .isle-cal-weekday.weekend, #isleBubbles.isle-skin-glass-light .isle-cal-weekday.weekend { color: rgba(22, 22, 26, 0.502); }
+#isleIsland.isle-skin-glass-light .isle-cal-weekday, #isleBubbles.isle-skin-glass-light .isle-cal-weekday { color: rgba(22, 22, 26, 0.62); }
+#isleIsland.isle-skin-glass-light .isle-cal-weekday.weekend, #isleBubbles.isle-skin-glass-light .isle-cal-weekday.weekend { color: rgba(22, 22, 26, 0.361); }
 #isleIsland.isle-skin-glass-light .isle-cal-day, #isleBubbles.isle-skin-glass-light .isle-cal-day { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-cal-day:hover, #isleBubbles.isle-skin-glass-light .isle-cal-day:hover { background-color: rgba(22, 22, 26, 0.122); }
 #isleIsland.isle-skin-glass-light .isle-cal-day:focus, #isleBubbles.isle-skin-glass-light .isle-cal-day:focus { background-color: rgba(22, 22, 26, 0.102); color: #16161a; }

@@ -90,7 +90,8 @@ export function ago(dateTime) {
         // TRANSLATORS: hours, as short as it can be: "2h" (2 hours ago, or 2 hours long).
         return _('{hours}h', {hours: Math.floor(minutes / 60)});
     // Within the week its day; older, the date ("12 Oct").
-    return dateTime.format(minutes < 6 * 24 * 60 ? '%a' : '%-d %b');
+    // TRANSLATORS: a short date, as strftime writes it: "12 Oct".
+    return dateTime.format(minutes < 6 * 24 * 60 ? '%a' : _('%-d %b'));
 }
 
 /** A span of time as "1h 15m", "25m", "<1m" or "0m". */

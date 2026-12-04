@@ -156,6 +156,7 @@ export const ExpandedView = GObject.registerClass({
             });
             page.connect('news-changed', () => this._syncTabs());
             page.connect('availability-changed', () => this._onAvailabilityChanged(page));
+            page.connect('vacant-changed', () => this._applyHeights());
             page.connect('cold', () => this._scheduleOpenWarm());
         }
 
@@ -427,7 +428,9 @@ export const ExpandedView = GObject.registerClass({
         const heights = this._settings.get_value('page-heights').deep_unpack();
         for (const page of this._pages) {
             page.wide = Boolean(this._large);
-            page.pageHeight = heightOf(heights, page.name, base);
+            // With nothing to show, no taller than the size's: a height of its own is room for what it lists.
+            const height = heightOf(heights, page.name, base);
+            page.pageHeight = page.vacant ? Math.min(height, base) : height;
         }
         this.syncHeight();
     }

@@ -19,21 +19,30 @@ import {Art, LevelBar, Ring, VolumeGlyph, WrapLayout, cornerClose, icon, isSymbo
     revealClose, wrapLines} from './widgets.js';
 
 /** The widest an alert gets; narrower, it fits its content. Sizes are in CSS pixels (see `px`). */
-const MAX_WIDTH = 380;
+const MAX_WIDTH = 440;
 /** The narrowest a notification's alert gets: a short one ("Hi") still opens out clearly from the closed island. */
-const NOTIFICATION_MIN_WIDTH = 280;
-/** Room round the badge, as much on every side (see .isle-peek-row); PEEK_RADIUS in controller.js is the
- * badge's radius plus this, so the corners follow it. */
-const PADDING = 9;
+const NOTIFICATION_MIN_WIDTH = 300;
+/** The badge every alert leads with (.isle-peek-icon), and what fills it in its place: a cover, a level's ring.
+ * An alert's sizes all follow from it: an app's own icon and a symbolic one in it, the room round it, the corners. */
+const BADGE = 36;
+const APP_ICON = 32;
+const BADGE_ICON = 18;
+/** Between the badge and the words (see .isle-peek-row). */
+const SPACING = 12;
+/** Room round the badge, as much on every side (see .isle-peek-row); the island's corners are the badge's radius
+ * plus this (see `RADIUS`), so they follow it. */
+const PADDING = 12;
 /** Room at its right end, where words, a figure or a button end: further in than the round badge, clear of the
  * corner's curve (see .isle-peek-row). */
-const END_PADDING = 14;
+const END_PADDING = 18;
 /** Room round one lit along its edges (an agent's ask): its buttons clear of the light (see .isle-peek-row-glow). */
 const GLOW_PADDING = 16;
 /** Height of the part that hangs below the top bar: the badge and its room above and below. */
-const HEIGHT = 32 + 2 * PADDING;
-/** A two-line title's width: the widest alert less its padding, badge (32) and spacing (10). */
-const TITLE_WRAP_WIDTH = MAX_WIDTH - PADDING - END_PADDING - 42;
+const HEIGHT = BADGE + 2 * PADDING;
+/** The island's corner radius round an alert, in CSS pixels. */
+export const RADIUS = BADGE / 2 + PADDING;
+/** A two-line title's width: the widest alert less its padding, badge and spacing. */
+const TITLE_WRAP_WIDTH = MAX_WIDTH - PADDING - END_PADDING - BADGE - SPACING;
 /** The widest an alert that asks (Allow, Deny…) gets; narrower, it fits what it says. The assistant is this big beside it. */
 const DECISION_WIDTH = 440;
 /** As wide as its buttons need, up to this (the open island is 600); past it, they go on to a line below. */
@@ -109,11 +118,11 @@ export const PeekView = GObject.registerClass({
 
         // Leading: one of these sits in the badge bin.
         this._badge = new St.Bin({y_align: Clutter.ActorAlign.CENTER});
-        this._icon = new St.Icon({icon_size: 16});
+        this._icon = new St.Icon({icon_size: BADGE_ICON});
         // Cover art, with the playing app's icon on its corner.
-        this._art = new Art({size: 32, radius: 8});
+        this._art = new Art({size: BADGE, radius: 9});
         this._art.connect('shown', () => this._syncArtBadge());
-        this._artBadgeIcon = new St.Icon({icon_size: 12});
+        this._artBadgeIcon = new St.Icon({icon_size: 13});
         this._artBadge = new St.Bin({
             style_class: 'isle-app-badge',
             child: this._artBadgeIcon,
@@ -128,10 +137,10 @@ export const PeekView = GObject.registerClass({
         this._artBox.add_child(this._art);
         this._artBox.add_child(this._artBadge);
         // A level as a ring around a lit badge, like the other alerts' badges.
-        this._ringIcon = new St.Icon({icon_size: 12});
+        this._ringIcon = new St.Icon({icon_size: 13});
         this._ringBadge = new St.Bin({style_class: 'isle-peek-ring-badge', child: this._ringIcon});
-        this._ring = new Ring({size: 32, lineWidth: 3, child: this._ringBadge});
-        this._volume = new VolumeGlyph();
+        this._ring = new Ring({size: BADGE, lineWidth: 3, child: this._ringBadge});
+        this._volume = new VolumeGlyph({size: BADGE_ICON});
         // The assistant, for what it or an AI agent asks or has done.
         this._bot = new BotIcon(BOT_SIZE, {}, {room: true});
         // The badge, with a × on its corner under the pointer; a fixed-size box, so the × moves nothing.
@@ -281,7 +290,7 @@ export const PeekView = GObject.registerClass({
             // An app's own colour icon stands alone; a symbolic one gets a badge.
             const appIcon = alert.appIcon && !isSymbolic(gicon);
             this._icon.gicon = gicon;
-            this._icon.icon_size = appIcon ? 28 : 16;
+            this._icon.icon_size = appIcon ? APP_ICON : BADGE_ICON;
             this._icon.style = appIcon ? null : `color: ${color};`;
             this._setChild(this._badge, this._icon);
             this._badge.style_class = appIcon ? '' : 'isle-peek-icon';

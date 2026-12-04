@@ -156,7 +156,7 @@ export const MediaPage = GObject.registerClass({
 
     /** Cover art with the playing app's icon on its corner. */
     _art(size, radius) {
-        const art = new Art({size, radius});
+        const art = new Art({size, radius, fade: true});
         art.connect('shown', () => this._syncBadges());
         art.reactive = true;
         art.connect('button-release-event', () => {
@@ -489,6 +489,7 @@ export const MediaPage = GObject.registerClass({
                 layout.set({opacity: 255, translation_y: 0});
         }
         this._empty.visible = !hasTrack;
+        this.setVacant(this._empty.visible);
         this._player.visible = hasTrack && this._mode === 'player';
         this._lyricsLayout.visible = this._shown('lyrics');
         this._audioLayout.visible = this._shown('audio');

@@ -35,7 +35,7 @@ import {refreshClocks} from './wallClock.js';
 import {NotificationCenter} from './notifications.js';
 import {PrivacyMonitor} from './privacy.js';
 import {CameraAdjuster} from './camera.js';
-import {PeekView} from './peek.js';
+import {PeekView, RADIUS as PEEK_RADIUS} from './peek.js';
 import {pageOrder} from './pageOrder.js';
 import * as Playback from './playback.js';
 import {KeyboardWatcher, OsdHook, REACH_PX, TopBar, windowAtTop} from './shell.js';
@@ -128,8 +128,6 @@ const COMPACT_SHOULDER = 10;
 // not black, where it hangs from the screen's top edge.
 const IN_BAR_RADIUS = 10;
 const IN_BAR_SHOULDER = 7;
-// The badge's radius plus the room round it (see PADDING in peek.js): the corners follow the badge.
-const PEEK_RADIUS = 28;
 // Off a black bar the voice view has no bar to fill, so it starts this far below
 // the screen's top instead of below the bar.
 const PEEK_TOP_GLASS = 6;
