@@ -200,8 +200,16 @@ export const UnreadBubbles = GObject.registerClass({
         this.emit('filter-changed');
     }
 
+    /** Not shown, it takes no pointer: the shell shows chrome it hid over a full-screen window again as that ends
+     * (trackFullscreen), faded out as it is, and a reach nobody sees would count as the island's (`addCompanion`). */
+    vfunc_pick(context) {
+        if (this._shown)
+            super.vfunc_pick(context);
+    }
+
     _sync() {
         const show = this._wanted && this.any;
+        this._shown = show;
         this.remove_transition('opacity');
         const animate = St.Settings.get().enable_animations;
         if (show) {
@@ -212,7 +220,9 @@ export const UnreadBubbles = GObject.registerClass({
                 this.opacity = 255;
         } else if (this.visible) {
             if (animate)
-                this.ease({opacity: 0, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => this.hide()});
+                // Hidden however the fade ends, unless shown again meanwhile.
+                this.ease({opacity: 0, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    onStopped: () => !this._shown && this.hide()});
             else
                 this.hide();
         }
