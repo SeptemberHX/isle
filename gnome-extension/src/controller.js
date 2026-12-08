@@ -21,7 +21,7 @@ import {AppUsage} from './appUsage.js';
 import {paletteFor} from './bot.js';
 import {ClipboardHistory} from './clipboard.js';
 import {CompactView} from './compact.js';
-import {HAS_ACCENT, cursorTracker, grabsKeyboard, inhibitScanout, isWayland, onUiScale, px, uiScale} from './compat.js';
+import {HAS_ACCENT, cssLength, cursorTracker, grabsKeyboard, inhibitScanout, isWayland, onUiScale, px, uiScale} from './compat.js';
 import {Daemon} from './daemon.js';
 import {BOTTOM_PADDING, ExpandedView} from './expanded.js';
 import {_} from './i18n.js';
@@ -206,7 +206,7 @@ export class Controller {
         /** The look the island was built in: another light one builds it again (see `_syncTheme`). */
         this._skin = Theme.name();
         // Before any view shows a time: 24 or 12 hours, or as GNOME's clock (Settings → Appearance → Clock).
-        Format.setClockFormat(this._settings.get_string('clock-format'));
+        Format.setClockFormat(this._settings.get_string('clock-format'), this._settings.get_boolean('clock-meridiem'));
         this._daemon = new Daemon();
         // Heard once everything listening is built (see `_connectAll`).
         this._daemon.hold();
@@ -308,7 +308,7 @@ export class Controller {
     _buildServices() {
         // One "system alerts" switch before 0.7: an "off" there carries over to each of its parts.
         if (!this._settings.get_boolean('system-alerts')) {
-            for (const category of ['power', 'network', 'bluetooth', 'caps-lock'])
+            for (const category of ['power', 'network', 'bluetooth', 'bluetooth-battery', 'caps-lock'])
                 this._settings.set_boolean(`alert-${category}`, false);
             this._settings.set_boolean('system-alerts', true);
         }
@@ -344,6 +344,10 @@ export class Controller {
     // The bar and the island appear together: the clock gives way to it in the same frame.
     _buildIsland() {
         this._topBar = new TopBar(this._settings);
+        // Followed from the first layout on: the bar takes Isle's height (34 px, 36 on Large) a frame after it is styled,
+        // between this step and the last, and the island's open header must have it (it stayed 2 px short otherwise).
+        for (const signal of ['height-changed', 'style-changed', 'moved'])
+            this._topBar.connect(signal, () => this._updateGeometry());
         this._shelf = this._expanded.pageNamed('shelf');
         this._shelfHelper = new ShelfHelper(this._island, this._shelf);
         for (const view of [this._compact, ...this._peeks, this._expanded, this._voice])
@@ -431,13 +435,9 @@ export class Controller {
             [Main.layoutManager.panelBox, ['notify::mapped', 'notify::y', 'notify::translation-y']],
         ].flatMap(([source, signals]) => signals.map(signal => [source, source.connect(signal, sync)]));
         this._syncScanout();
-        this._panelAdded = Main.layoutManager.uiGroup.connect('child-added', (_group, actor) => {
-            // Once GNOME has placed it, which it does right after this.
-            // Another extension's bar for another display (named as GNOME's, see TopBar `_otherBars`) comes over
-            // the island too.
-            if (actor === Main.layoutManager.panelBox || actor.name === 'panelBox')
-                this._later('panel', 0, () => this._keepAbovePanel());
-        });
+        // Once GNOME has placed it, which it does right after this; another extension's panel once the bar is in it.
+        this._panelAdded = Main.layoutManager.uiGroup.connect('child-added',
+            () => this._later('panel', 0, () => this._keepAbovePanel()));
         this._keepAbovePanel();
         this._connectSignals();
         this._keyboard = new KeyboardWatcher();
@@ -599,6 +599,9 @@ export class Controller {
             this._settings.connect(`changed::${key}`, () => this._render()));
         // Notch or pill: where the island starts, whether it blends into a black bar, and its open header.
         this._settingsChanged.push(this._settings.connect('changed::island-shape', () => this._updateGeometry()));
+        // A pill inside the bar or below it: its open header moves, and the taller Notifications page's room with it.
+        for (const key of ['island-in-top-bar', 'tall-notifications'])
+            this._settingsChanged.push(this._settings.connect(`changed::${key}`, () => this._syncNotificationsRoom()));
         for (const key of ['auto-hide', 'auto-hide-delay'])
             this._settingsChanged.push(this._settings.connect(`changed::${key}`, () => this._syncAutoHide(true)));
         for (const key of ['alerts-over-fullscreen', 'reveal-in-fullscreen']) {
@@ -659,21 +662,20 @@ export class Controller {
         for (const key of ['island-theme', 'glass-tint'])
             this._settingsChanged.push(this._settings.connect(`changed::${key}`, () => this._syncTheme()));
         // Changed: the clocks on show change at once, the rest as they next draw.
-        this._settingsChanged.push(this._settings.connect('changed::clock-format', () => {
-            Format.setClockFormat(this._settings.get_string('clock-format'));
-            refreshClocks();
-            // A page on show with times in it writes them again too (the Calendar's, the Usage page's).
-            this._expanded?.pages.forEach(page => page.clockChanged?.());
-        }));
+        for (const key of ['clock-format', 'clock-meridiem']) {
+            this._settingsChanged.push(this._settings.connect(`changed::${key}`, () => {
+                Format.setClockFormat(this._settings.get_string('clock-format'), this._settings.get_boolean('clock-meridiem'));
+                refreshClocks();
+                // A page on show with times in it writes them again too (the Calendar's, the Usage page's).
+                this._expanded?.pages.forEach(page => page.clockChanged?.());
+            }));
+        }
         for (const provider of AGENT_PROVIDERS) {
             this._settingsChanged.push(this._settings.connect(`changed::agent-alerts-${provider}`, () =>
                 this._hookAgent(provider, true)));
         }
 
-        this._topBar.connect('height-changed', () => this._updateGeometry());
         this._settingsChanged.push(this._settings.connect('changed::island-clock', () => this._updateGeometry()));
-        this._topBar.connect('style-changed', () => this._updateGeometry());
-        this._topBar.connect('moved', () => this._updateGeometry());
         this._topBar.connect('calendar-requested', (_bar, page) => this._toggleFromKeyboard(page));
         island.connect('key-press-event', (_actor, event) => {
             // A command waiting on the user: Enter runs it, Esc denies it.
@@ -833,7 +835,7 @@ export class Controller {
         const notifications = this._notifications;
         notifications.connect('banner', (_center, notification) => {
             const urgent = notification.urgency === MessageTray.Urgency.CRITICAL;
-            this._post(Alerts.notification(notification, urgent, {
+            this._post(Alerts.notification(notification, urgent, this._settings.get_int('notification-seconds'), {
                 // Its sound as it comes; read once someone is there to see it (see `_timeAlert`).
                 onShown: () => notification.playSound(),
                 onSeen: () => notifications.acknowledge(notification),
@@ -892,6 +894,7 @@ export class Controller {
             mirror.island.topInset = this._blendsInOn(this._isOnBar(mirror.monitor)) ? this._topBar.height : 0;
             mirror.shown = mirror.monitor !== this._monitor;
         }
+        this._syncNotificationsRoom();
         this._render();
         if (this._monitor !== before) {
             this._syncFullscreen();
@@ -1298,14 +1301,14 @@ export class Controller {
     }
 
     /** A pill's room above it on a display with the top bar (`onBar`) or without, in stage pixels; null for the
-     * notch. */
+     * notch. In the bar it counts from the bar's own top, which another extension's floating bar starts lower. */
     _pillGapOn(onBar) {
         if (!this._pill)
             return null;
         const scale = uiScale();
         if (!onBar)
             return PILL_EDGE_GAP * scale;
-        return this._settings.get_boolean('island-in-top-bar') ? PILL_IN_BAR_GAP * scale
+        return this._settings.get_boolean('island-in-top-bar') ? this._topBar.offset + PILL_IN_BAR_GAP * scale
             : this._topBar.height + PILL_BELOW_BAR_GAP * scale;
     }
 
@@ -1350,6 +1353,25 @@ export class Controller {
         this._expanded.pageNamed('calendar').worldClocks = this._settings.get_boolean('world-clocks');
         // Settings → Appearance → Size: the open island and every page larger, each laid out for it.
         this._expanded.large = this._settings.get_string('open-size') === 'large';
+        this._syncNotificationsRoom();
+    }
+
+    /** Settings → Alerts → Taller page (#94): the Notifications page grows down to the middle of the display, at
+     * most (see `tallPageHeight`); copies of the island never open, so only its own display counts. */
+    _syncNotificationsRoom() {
+        const scale = uiScale();
+        this._expanded.notificationsRoom = this._settings.get_boolean('tall-notifications') && this._monitor
+            ? (this._monitor.height / 2 - this._expandedHeader()) / scale - BOTTOM_PADDING : null;
+    }
+
+    /** How tall the open island is above its page, in stage px: the top bar, or a header of its own (a pill's below
+     * the room above it). */
+    _expandedHeader() {
+        const scale = uiScale();
+        const gap = this._pillOpenGapOn(this._onBar);
+        if (gap !== null)
+            return gap + (PILL_HEADER_TOP + HEADER_WITHOUT_BAR) * scale;
+        return this._onBar ? this._topBar.height : HEADER_WITHOUT_BAR * scale;
     }
 
     /** The island in Isle's black or in glass, the glass with GNOME's accent (see theme.js). */
@@ -1673,7 +1695,7 @@ export class Controller {
         // styled as they show. Set only as it opened, it restyled every page then, each paying for it as it first
         // showed. A new one later (another display, another shape) has them laid out ahead again.
         const expandedInset = gap === null ? 0 : gap + PILL_HEADER_TOP * scale;
-        const expandedStyle = gap === null ? null : `padding-top: ${expandedInset / scale}px;`;
+        const expandedStyle = gap === null ? null : `padding-top: ${cssLength(expandedInset / scale)};`;
         if (this._expanded.style !== expandedStyle) {
             this._expanded.style = expandedStyle;
             if (this._warmedAt !== undefined) {
@@ -1684,7 +1706,7 @@ export class Controller {
         let size, view;
         switch (presentation) {
         case 'expanded': {
-            const header = gap === null ? (this._onBar ? top : HEADER_WITHOUT_BAR * scale) : expandedInset + HEADER_WITHOUT_BAR * scale;
+            const header = this._expandedHeader();
             size = {
                 width: this._expanded.preferredWidth,
                 height: header + (this._expanded.pageHeight + BOTTOM_PADDING) * scale,
@@ -1701,7 +1723,7 @@ export class Controller {
             size = {width: this._voice.preferredWidth, height: inset + this._voice.fit(), radius: VOICE_RADIUS * scale,
                 shoulder: gap === null ? PEEK_SHOULDER * scale : 0, gap: gap ?? undefined};
             view = this._voice;
-            view.style = `padding-top: ${inset / scale}px;`;
+            view.style = `padding-top: ${cssLength(inset / scale)};`;
             break;
         }
         case 'peek':
@@ -1716,7 +1738,7 @@ export class Controller {
         size.width = 2 * Math.round(size.width / 2);
         view.set_size(size.width, size.height);
         if (this._onBar)
-            this._topBar.reserveWidth(this._compact.preferredWidth, this._footprint(this._compact));
+            this._topBar.reserveWidth(this._footprint(this._compact));
         this._island.morph(size, view, {gentle: answer && presentation === 'voice' && this._island.view === view});
         this._expanded.setActive(presentation === 'expanded');
         this._syncBubbles();
@@ -1753,11 +1775,12 @@ export class Controller {
         const taller = large ? LARGE_TALLER : 0, rounder = large ? LARGE_ROUNDER : 0;
         const gap = this._pillGapOn(onBar);
         if (gap !== null) {
-            // A pill: centred in the bar, or PILL_HEIGHT tall off it; round all over (the island caps the radius).
-            const body = inBar ? Math.max(0, top - 2 * gap) : (PILL_HEIGHT + taller) * scale;
+            // A pill: centred in the bar, as far from its bottom as from its top, or PILL_HEIGHT tall off it; round
+            // all over (the island caps the radius).
+            const body = inBar ? Math.max(0, top - gap - PILL_IN_BAR_GAP * scale) : (PILL_HEIGHT + taller) * scale;
             compact.pill = true;
             compact.bodyHeight = body;
-            compact.style = `padding-top: ${gap / scale}px;`;
+            compact.style = `padding-top: ${cssLength(gap / scale)};`;
             return {width: compact.preferredWidth, height: gap + body, radius: body / 2, shoulder: 0, gap};
         }
         compact.pill = false;
@@ -1771,12 +1794,12 @@ export class Controller {
             radius: ((inBar ? IN_BAR_RADIUS : COMPACT_RADIUS) + rounder) * scale,
             shoulder: (inBar ? IN_BAR_SHOULDER : COMPACT_SHOULDER) * scale,
         };
-        compact.style = inBar ? null : `padding-top: ${top / scale}px;`;
+        compact.style = inBar ? null : `padding-top: ${cssLength(top / scale)};`;
         return size;
     }
 
     /** How much of the top bar `compact`, closed on it, spans: its body and the shoulders flaring from it (a pill has
-     * none), in stage px. The bar's items must keep clear of it all (see TopBar `_fitBarClock`). */
+     * none), in stage px. The bar's items must keep clear of it all (see TopBar `reserveWidth`). */
     _footprint(compact) {
         const pill = this._pillGapOn(true) !== null;
         const inBar = this._settings.get_boolean('island-in-top-bar');
@@ -1795,9 +1818,10 @@ export class Controller {
         // Off a black bar its room above counts from the screen's top, as much as below; a pill's from where it floats.
         const gap = this._pillOpenGapOn(onBar);
         const inset = gap ?? (this._blendsInOn(onBar) ? this._topBar.height : 0);
-        const size = {width: peek.preferredWidth, height: inset + peek.preferredHeight, radius: PEEK_RADIUS * scale,
+        const radius = gap === null ? peek.preferredHeight / 3 : PEEK_RADIUS * scale;
+        const size = {width: peek.preferredWidth, height: inset + peek.preferredHeight, radius,
             shoulder: gap === null ? PEEK_SHOULDER * scale : 0, gap: gap ?? undefined};
-        peek.style = `padding-top: ${inset / scale}px;`;
+        peek.style = `padding-top: ${cssLength(inset / scale)};`;
         return size;
     }
 
@@ -1820,7 +1844,7 @@ export class Controller {
         size.width = 2 * Math.round(size.width / 2);
         view.set_size(size.width, size.height);
         if (onBar && mirror.shown)
-            this._topBar.reserveWidth(mirror.compact.preferredWidth, this._footprint(mirror.compact));
+            this._topBar.reserveWidth(this._footprint(mirror.compact));
         mirror.island.morph(size, view);
     }
 
@@ -2575,7 +2599,7 @@ export class Controller {
             // Counted once each, however often one was updated meanwhile.
             const items = new Set([...summary?.items ?? [], ...waiting.map(queued => queued.item)]);
             this._queue = this._queue.filter(queued => !waiting.includes(queued) && queued !== summary);
-            this._queue.push(Alerts.notificationsSummary(items));
+            this._queue.push(Alerts.notificationsSummary(items, this._settings.get_int('notification-seconds')));
         }
     }
 
@@ -3664,19 +3688,25 @@ export class Controller {
     }
 
     /** Lets GNOME send windows straight to the screen again, as it was before Isle (see `_syncScanout`). */
-    // Hide Top Bar adds the bar again, over the island, which then never gets the pointer: put it back below.
+    // Hide Top Bar adds the bar again, over the island, which then never gets the pointer: put it back below. Dash
+    // to Panel puts it in a panel of its own, added over the island, which hid it: that one goes below.
     _keepAbovePanel() {
         const group = Main.layoutManager.uiGroup;
         const children = group.get_children();
+        let bar = Main.panel;
+        while (bar && bar.get_parent() !== group)
+            bar = bar.get_parent();
+        if (!bar)
+            return;
         // Below the lowest of the island and its copies, one of which may be in the bar.
         const lowest = [this._island, ...this._mirrors.map(mirror => mirror.island)]
             .reduce((low, island) => children.indexOf(island) < children.indexOf(low) ? island : low);
-        if (children.indexOf(Main.layoutManager.panelBox) > children.indexOf(lowest))
-            group.set_child_below_sibling(Main.layoutManager.panelBox, lowest);
+        if (children.indexOf(bar) > children.indexOf(lowest))
+            group.set_child_below_sibling(bar, lowest);
         // Another extension's bar on another display, added after the island (its displays changed, it was turned
         // on again): the island there was under it, and never got the pointer. The island goes over it, rather
         // than the bar under: what that extension keeps below its bar stays there.
-        const bars = group.get_children().filter(box => box.name === 'panelBox' && box !== Main.layoutManager.panelBox);
+        const bars = group.get_children().filter(box => box.name === 'panelBox' && box !== bar && box !== Main.layoutManager.panelBox);
         // Each right over the bar: the island last, under its bubbles as before.
         for (const actor of [this._bubbles, ...this._mirrors.map(mirror => mirror.island), this._island]) {
             const order = group.get_children();

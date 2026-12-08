@@ -28,3 +28,30 @@ test('nothing Settings loads imports GNOME Shell', () => {
         specs.filter(spec => SHELL_ONLY.test(spec)).map(spec => `${file.slice(root.length + 1)}: ${spec}`));
     assert.deepEqual(bad, []);
 });
+
+/** What `file` exports by name. */
+function exported(file) {
+    const source = readFileSync(file, 'utf8');
+    const names = [...source.matchAll(/^export (?:async )?(?:const|let|function\*?|class) (\w+)/gm)].map(m => m[1]);
+    for (const [, list] of source.matchAll(/^export \{([^}]*)\}/gm))
+        names.push(...list.split(',').map(name => name.trim().split(/\s+as\s+/).at(-1)).filter(Boolean));
+    return new Set(names);
+}
+
+// A name one module moved elsewhere fails only as GNOME Shell loads the extension: found here instead.
+test('every name imported from one of Isle\'s modules is exported there', () => {
+    const missing = [];
+    for (const entry of ['extension.js', 'prefs.js']) {
+        for (const file of imports(resolve(root, entry)).keys()) {
+            const source = readFileSync(file, 'utf8');
+            for (const [, list, spec] of source.matchAll(/^import \{([^}]*)\} from '(\.[^']*)';/gm)) {
+                const names = exported(resolve(dirname(file), spec));
+                for (const name of list.split(',').map(one => one.trim().split(/\s+as\s+/)[0]).filter(Boolean)) {
+                    if (!names.has(name))
+                        missing.push(`${file.slice(root.length + 1)}: ${name} from ${spec}`);
+                }
+            }
+        }
+    }
+    assert.deepEqual(missing, []);
+});

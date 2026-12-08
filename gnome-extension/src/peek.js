@@ -11,7 +11,7 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {BotIcon} from './botIcon.js';
-import {VERTICAL, onUiScale, px} from './compat.js';
+import {VERTICAL, iconSize, onUiScale, px} from './compat.js';
 import {_} from './i18n.js';
 import * as Palette from './palette.js';
 import * as Theme from './theme.js';
@@ -29,8 +29,8 @@ const APP_ICON = 32;
 const BADGE_ICON = 18;
 /** Between the badge and the words (see .isle-peek-row). */
 const SPACING = 12;
-/** Room round the badge, as much on every side (see .isle-peek-row); the island's corners are the badge's radius
- * plus this (see `RADIUS`), so they follow it. */
+/** Room round the badge, as much on every side (see .isle-peek-row); a pill's alert's corners are the badge's
+ * radius plus this (see `RADIUS`), so they follow it. */
 const PADDING = 12;
 /** Room at its right end, where words, a figure or a button end: further in than the round badge, clear of the
  * corner's curve (see .isle-peek-row). */
@@ -118,11 +118,11 @@ export const PeekView = GObject.registerClass({
 
         // Leading: one of these sits in the badge bin.
         this._badge = new St.Bin({y_align: Clutter.ActorAlign.CENTER});
-        this._icon = new St.Icon({icon_size: BADGE_ICON});
+        this._icon = new St.Icon({icon_size: iconSize(BADGE_ICON)});
         // Cover art, with the playing app's icon on its corner.
         this._art = new Art({size: BADGE, radius: 9});
         this._art.connect('shown', () => this._syncArtBadge());
-        this._artBadgeIcon = new St.Icon({icon_size: 13});
+        this._artBadgeIcon = new St.Icon({icon_size: iconSize(13)});
         this._artBadge = new St.Bin({
             style_class: 'isle-app-badge',
             child: this._artBadgeIcon,
@@ -137,7 +137,7 @@ export const PeekView = GObject.registerClass({
         this._artBox.add_child(this._art);
         this._artBox.add_child(this._artBadge);
         // A level as a ring around a lit badge, like the other alerts' badges.
-        this._ringIcon = new St.Icon({icon_size: 13});
+        this._ringIcon = new St.Icon({icon_size: iconSize(13)});
         this._ringBadge = new St.Bin({style_class: 'isle-peek-ring-badge', child: this._ringIcon});
         this._ring = new Ring({size: BADGE, lineWidth: 3, child: this._ringBadge});
         this._volume = new VolumeGlyph({size: BADGE_ICON});
@@ -180,7 +180,7 @@ export const PeekView = GObject.registerClass({
         onUiScale(this._actions, scale => (wrap.spacing = ACTIONS_SPACING * scale));
         texts.add_child(this._actions);
         this._answered = new St.BoxLayout({style_class: 'isle-peek-answered', visible: false});
-        this._answeredIcon = new St.Icon({icon_size: 12, y_align: Clutter.ActorAlign.CENTER});
+        this._answeredIcon = new St.Icon({icon_size: iconSize(12), y_align: Clutter.ActorAlign.CENTER});
         this._answeredText = new St.Label({style_class: 'isle-peek-answered-text', y_align: Clutter.ActorAlign.CENTER});
         this._answered.add_child(this._answeredIcon);
         this._answered.add_child(this._answeredText);
@@ -268,7 +268,7 @@ export const PeekView = GObject.registerClass({
         } else if (hasRing) {
             this._ring.color = rgb;
             this._ringIcon.gicon = gicon;
-            this._ringIcon.icon_size = alert.ringIconSize ?? 12;
+            this._ringIcon.icon_size = iconSize(alert.ringIconSize ?? 12);
             this._ringIcon.style = `color: ${color};`;
             this._ringBadge.style = badgeStyle(rgb, greyBadge);
             this._setChild(this._badge, this._ring);
@@ -290,7 +290,7 @@ export const PeekView = GObject.registerClass({
             // An app's own colour icon stands alone; a symbolic one gets a badge.
             const appIcon = alert.appIcon && !isSymbolic(gicon);
             this._icon.gicon = gicon;
-            this._icon.icon_size = appIcon ? APP_ICON : BADGE_ICON;
+            this._icon.icon_size = iconSize(appIcon ? APP_ICON : BADGE_ICON);
             this._icon.style = appIcon ? null : `color: ${color};`;
             this._setChild(this._badge, this._icon);
             this._badge.style_class = appIcon ? '' : 'isle-peek-icon';
