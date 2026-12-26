@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! Connected Bluetooth devices and the computer's battery, apart from Windows: which device shows and when it is
-//! told of (isled's system/bluetooth.rs), when the battery is worth an alert (its system/power.rs), each device's
-//! icon (BlueZ's names for a device's class, then widgets.js's `deviceIcon`), and what each alert says
-//! (alerts.js's `system`).
-
 use isle_core::battery::{DeviceBatteries, low_level};
 
 /// At or under this a battery is low: its level turns red (LOW_BATTERY in widgets.js).
@@ -323,7 +318,7 @@ pub struct Told {
     /// Its key: one with the same replaces it.
     pub key: String,
     pub icon: &'static str,
-    /// The ring round the icon, 0 to 1, and the icon's size in it; none for the icon alone on its badge.
+    /// Its level, 0 to 1, and the icon's size (GNOME's ring; Windows shows the figure alone); none for an icon alone.
     pub ring: Option<(f64, f64)>,
     pub title: String,
     pub subtitle: &'static str,

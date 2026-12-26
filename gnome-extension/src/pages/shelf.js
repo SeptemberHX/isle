@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// The Shelf page: Clipboard (copy history; Super+V to search, ← → ↑ ↓ to choose, Enter to paste),
-// Files (dropped files to drag or copy into any app) and, while sharing, Phone (a QR code to scan).
-
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {typeColor} from '../colors.js';
+import {HIDE_WHILE_SHARING, clipsVisibility} from '../clipRules.js';
 import {VERTICAL, iconSize, onUiScale} from '../compat.js';
 import {isShelfCopy} from '../downloads.js';
+import {Choices} from '../choices.js';
 import {DropLight} from '../dropLight.js';
 import {_, N_, ngettext} from '../i18n.js';
 import {PAGE_HEIGHT} from '../expanded.js';
+import {TOUCH} from '../motion.js';
 import {Thumbnails} from '../thumbnails.js';
-import {icon, iconButton, label, pillButton, setEnabled, underGear} from '../widgets.js';
+import {easeTo, icon, iconButton, label, pillButton, pressable, setEnabled, underGear} from '../widgets.js';
 import {ClipsView} from './clips.js';
 import {FilesView, SHELF_CAPACITY} from './files.js';
 import {Page} from './page.js';
@@ -89,8 +91,8 @@ export const ShelfPage = GObject.registerClass({
             if (this._light.colors)
                 this._files.glowColors = this._light.colors;
         });
-        this._light.connect('frame', (_light, time, level) => {
-            this.emit('tint-motion', time, level);
+        this._light.connect('frame', (_light, time, level, bloom) => {
+            this.emit('tint-motion', time, level, bloom);
             this._files.light = level;
         });
 
@@ -134,10 +136,11 @@ export const ShelfPage = GObject.registerClass({
                 this._syncRefusal();
         });
         this.watch(['share'], () => this._syncShare());
-        this._settingsChanged = settings.connect('changed::clipboard-history', () => this._refresh('clips'));
+        this._settingsChanged = ['clipboard-history', HIDE_WHILE_SHARING]
+            .map(key => settings.connect(`changed::${key}`, () => this._refresh('clips')));
         this.connect('destroy', () => {
             this._destroyed = true;
-            settings.disconnect(this._settingsChanged);
+            this._settingsChanged.forEach(id => settings.disconnect(id));
             this._thumbnails.destroy();
             this._light.destroy();
         });
@@ -153,31 +156,33 @@ export const ShelfPage = GObject.registerClass({
     _buildBar() {
         const bar = new St.BoxLayout({style_class: 'isle-shelf-bar'});
 
-        const tabs = new St.BoxLayout({style_class: 'isle-segmented'});
+        const tabs = this._tabChoices = new Choices({style_class: 'isle-segmented', litClass: 'isle-segment-lit',
+            rowClass: 'isle-segments'});
         this._tabButtons = new Map();
         for (const {name, label: text} of TABS) {
-            const button = new St.Button({style_class: 'isle-segment', label: _(text), can_focus: true});
+            const button = pressable(new St.Button({style_class: 'isle-segment', label: _(text), can_focus: true}));
             button.connect('clicked', () => this.showTab(name));
             this._tabButtons.set(name, button);
-            tabs.add_child(button);
+            tabs.add(button);
         }
         bar.add_child(tabs);
 
         // Clipboard: type filters, search (a button that opens into a field)
         // and Clear all.
         this._clipboardControls = new St.BoxLayout({style_class: 'isle-shelf-controls', x_expand: true});
-        const filters = new St.BoxLayout({style_class: 'isle-segmented isle-segmented-icons'});
+        const filters = this._filterChoices = new Choices({style_class: 'isle-segmented isle-segmented-icons',
+            litClass: 'isle-segment-lit', rowClass: 'isle-segments'});
         this._filterButtons = new Map();
         for (const filter of FILTERS) {
-            const button = new St.Button({
+            const button = pressable(new St.Button({
                 style_class: 'isle-segment',
                 child: new St.Icon({gicon: icon(filter.icon), icon_size: iconSize(13)}),
                 accessible_name: _(filter.only),
                 can_focus: true,
-            });
+            }));
             button.connect('clicked', () => this._setFilter(this._filter === filter.kind ? null : filter.kind));
             this._filterButtons.set(filter.kind, button);
-            filters.add_child(button);
+            filters.add(button);
         }
         this._clipboardControls.add_child(filters);
 
@@ -227,13 +232,13 @@ export const ShelfPage = GObject.registerClass({
         const phone = new St.BoxLayout({style_class: 'isle-shelf-phone-box'});
         phone.add_child(new St.Icon({gicon: icon('isle-smartphone-symbolic'), icon_size: iconSize(13), y_align: Clutter.ActorAlign.CENTER}));
         phone.add_child(label('Phone', 'isle-shelf-phone-label'));
-        this._phoneStart = new St.Button({
+        this._phoneStart = pressable(new St.Button({
             style_class: 'isle-pill isle-pill-small isle-shelf-phone',
             child: phone,
             can_focus: true,
             accessible_name: _('Share the Shelf with your phone'),
             y_align: Clutter.ActorAlign.CENTER,
-        });
+        }));
         this._phoneStart.connect('clicked', () => this._startSharing());
         bar.add_child(this._phoneStart);
 
@@ -277,12 +282,7 @@ export const ShelfPage = GObject.registerClass({
             name = 'files';
         const changed = name !== this._tab;
         this._tab = name;
-        for (const [tab, button] of this._tabButtons) {
-            if (tab === name)
-                button.add_style_pseudo_class('checked');
-            else
-                button.remove_style_pseudo_class('checked');
-        }
+        this._tabChoices.choose(this._tabButtons.get(name));
         const views = {clipboard: this._clips, files: this._files, phone: this._phone};
         const shown = views[name];
         for (const view of Object.values(views)) {
@@ -582,7 +582,8 @@ export const ShelfPage = GObject.registerClass({
             })]);
         if (this._destroyed || !this.active || this._tab !== 'files')
             return;
-        this._light.land(shown?.color);
+        // A preview still being made (a video's takes a while): the light in its type's colour meanwhile.
+        this._light.land(shown?.color ?? typeColor(Gio.content_type_guess(landed, null)[0]));
         this._setAdded(true);
         this.later('added', ADDED_MS, () => this._setAdded(false));
     }
@@ -602,10 +603,13 @@ export const ShelfPage = GObject.registerClass({
         this.markCold();
     }
 
-    /** Redraws the cards: none while history is off or the screen is shared. */
+    /** Redraws the cards: none while history is off, or while sharing and hiding it is on. */
     _updateClips() {
-        const off = !this._settings.get_boolean('clipboard-history');
-        this._clips.update({off, hidden: Boolean(this._sharing)});
+        this._clips.update(clipsVisibility({
+            history: this._settings.get_boolean('clipboard-history'),
+            sharing: Boolean(this._sharing),
+            hideWhileSharing: this._settings.get_boolean(HIDE_WHILE_SHARING),
+        }));
         const unpinned = (this.daemon.state.clipboard ?? []).some(item => !item.pinned);
         setEnabled(this._clear, unpinned);
     }
@@ -615,14 +619,10 @@ export const ShelfPage = GObject.registerClass({
     /** Shows only one kind of item, or every kind for null; the chosen button stays lit. */
     _setFilter(kind) {
         this._filter = kind;
-        for (const [filterKind, button] of this._filterButtons) {
-            if (filterKind === kind)
-                button.add_style_pseudo_class('checked');
-            else
-                button.remove_style_pseudo_class('checked');
-            // The icons are drawn white; the ones not chosen are dimmed.
-            button.child.opacity = !kind || filterKind === kind ? 255 : 130;
-        }
+        this._filterChoices.choose(this._filterButtons.get(kind) ?? null);
+        // The icons are drawn white; the ones not chosen are dimmed.
+        for (const [filterKind, button] of this._filterButtons)
+            easeTo(button.child, {opacity: !kind || filterKind === kind ? 255 : 130}, TOUCH.appear.ms);
         this._clips.kind = kind;
     }
 

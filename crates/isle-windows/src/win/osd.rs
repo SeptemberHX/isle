@@ -1,20 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! The volume and the brightness in the island (`replace-osd`, GNOME's `osd` alert in alerts.js and its level in
-//! peek.js), as the user changes them.
-//!
-//! The volume is the default output's (Windows' "Speakers" or "Headphones"), heard from Windows as it changes
-//! (IAudioEndpointVolume's change notifications, which come only for the output's own volume and mute, never an
-//! app's own volume in the mixer), on whichever output is the default, followed as that changes. Isle never sets
-//! the volume itself, so every change heard is someone else's: the keys, Windows' slider, an app. The brightness is
-//! the built-in display's, heard from WMI (`WmiMonitorBrightnessEvent`, root\wmi) where Windows sets the display's
-//! brightness itself (a laptop's own screen; a desktop's monitor has none there, and nothing is watched).
-//!
-//! Windows shows its own volume and brightness flyout too, and has no way for an app to hide it: the island shows
-//! its own alongside (Settings' row says so). Each is watched on a thread of its own, idle until Windows calls; the
-//! island is sent a message, at most one at a time, and reads the latest when it comes.
-
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -53,7 +39,7 @@ use super::alert::{Alert, Lead};
 use super::pages::Cx;
 use super::text::Style;
 use crate::layout::State;
-use crate::osd::{Fill, Glyph, LEVEL_WIDTH, MOVES_FOR, OSD_MS, Reading};
+use crate::osd::{Fill, Glyph, LEVEL_WIDTH, OSD_MS, Reading, moves_for};
 
 /// What the watchers send the island's window when the volume or the brightness changed.
 pub const MESSAGE: u32 = WM_APP + 36;
@@ -615,6 +601,15 @@ impl App {
     /// The volume or the brightness changed.
     pub(super) fn osd_message(&mut self) {
         let (volume, brightness, outputs) = self.osd.take();
+        // The top bar's speaker follows; with another default output, all of it is read again from that one.
+        if outputs {
+            self.bar.volume = None;
+        } else if let Some((level, muted, device)) = &volume {
+            self.bar.volume = Some(Some((*level, *muted, device.clone())));
+        }
+        if outputs || volume.is_some() {
+            self.bar_follow();
+        }
         // "Volume and output" on screen: its slider, its words and its list of outputs follow (the keys, Windows'
         // own slider, an app, a headset plugged in).
         if (volume.is_some() || outputs)
@@ -629,7 +624,10 @@ impl App {
         if !self.settings.replace_osd {
             return;
         }
-        if let Some((level, muted, device)) = volume {
+        // The volume's card open, its slider says the level: no alert over it.
+        if let Some((level, muted, device)) = volume
+            && self.bar.popup.item() != Some(crate::bar::Item::Volume)
+        {
             self.show_level(crate::osd::volume(level, muted, &device));
         }
         if let Some(percent) = brightness {
@@ -711,6 +709,6 @@ impl App {
         }
         self.post(alert);
         // Its level, its speaker, drawn as they move.
-        self.island.animate_for(MOVES_FOR);
+        self.island.animate_for(moves_for());
     }
 }

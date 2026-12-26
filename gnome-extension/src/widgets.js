@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// Small building blocks shared by the island's views.
-
 import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import GdkPixbuf from 'gi://GdkPixbuf';
@@ -11,13 +9,17 @@ import GObject from 'gi://GObject';
 import Gio from 'gi://Gio';
 import Graphene from 'gi://Graphene';
 import Pango from 'gi://Pango';
+import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 
-import {cssLength, iconSize, onUiScale, px, uiScale} from './compat.js';
+import {cssLength, displayScale, eventActor, iconSize, onUiScale, px, uiScale} from './compat.js';
+import {BATTERY_COLORS, BATTERY_OUTLINE, batteryGeometry, batteryName, batteryState, boltPath, boltWidth, shownPercent}
+    from './batteryRules.js';
+import {PRESS_DIM, SWAP_SCALE, TOUCH, glides, paced, pressScale} from './motion.js';
 import {_} from './i18n.js';
 import {backgroundScale} from './pictureRules.js';
 import * as Theme from './theme.js';
-import {loudestOf, waveLevel} from './cavaCore.js';
+import {barLevels, loudestOf, waveLevel} from './cavaCore.js';
 
 let iconDir = null;
 /** Icons by name, made once: a GIcon never changes, and looking for the file is a disk access. */
@@ -132,9 +134,6 @@ export function deviceIcon(name) {
     return hasOwnIcon(name) ? name : 'isle-bluetooth-symbolic';
 }
 
-/** At or under this percentage a battery is low: its ring turns red. */
-export const LOW_BATTERY = 20;
-
 /** `gicon` in Isle's own style when Isle draws it (GNOME's OSD and device icons), else as it is. */
 export function ownIcon(gicon) {
     const names = gicon instanceof Gio.ThemedIcon ? gicon.get_names() : [];
@@ -155,9 +154,13 @@ export function icon(name) {
     return icons.get(name);
 }
 
-/** A label centred vertically in its row. */
+/** A label centred vertically in its row, only read: not for text that is to be selectable. */
 export function label(text, styleClass, props = {}) {
-    return new St.Label({text, style_class: styleClass, y_align: Clutter.ActorAlign.CENTER, ...props});
+    const made = new St.Label({text, style_class: styleClass, y_align: Clutter.ActorAlign.CENTER, ...props});
+    // GNOME 50 and later give every text gestures for selecting in it, several KB with the room they keep for events.
+    // Cleared at once: read from here, each would stay until the next garbage collection.
+    made.clutter_text.clear_actions();
+    return made;
 }
 
 /** Its wrapping, ellipsizing label (aligned FILL) no taller than `lines` lines: given that height, Pango ends the last
@@ -167,28 +170,85 @@ class Lines extends St.Bin {
     _init(child, lines, props = {}) {
         super._init({child, x_expand: true, ...props});
         this._lines = lines;
+        /** The text as given, and what is shown of it (see `_endAtWord`). */
+        this._whole = child.text;
+        this._cut = null;
+        this._cutSource = null;
+        this.connect('destroy', () => {
+            if (this._cutSource)
+                GLib.source_remove(this._cutSource);
+        });
     }
 
     /** As many of its lines as there are, up to `lines`: counted here, as an ellipsizing label measures one
      * (GNOME 50 and later). Never less: a scrolled list gives its rows their least height. One pixel spare. */
     vfunc_get_preferred_height(forWidth) {
         const [line] = super.vfunc_get_preferred_height(forWidth);
-        const text = this.child.clutter_text;
-        const layout = text.create_pango_layout(text.text);
-        // From its name: the text's own description is not ours to hold.
-        layout.set_font_description(Pango.font_description_from_string(text.font_name));
-        layout.set_wrap(Pango.WrapMode.WORD_CHAR);
         // Asked with no width (a centring bin on GNOME 51): the label's own.
         const width = forWidth >= 0 ? forWidth : this.child.get_preferred_width(-1)[1];
-        layout.set_width(Math.floor(width * Pango.SCALE));
-        const height = Math.ceil(line * Math.min(layout.get_line_count(), this._lines)) + 1;
+        const height = Math.ceil(line * Math.min(this._lineCount(this.child.text, width), this._lines)) + 1;
         return [height, height];
+    }
+
+    /** How many lines `words` take at `width` stage px, wrapped as the label wraps them. */
+    _lineCount(words, width) {
+        const text = this.child.clutter_text;
+        // A copy of its own layout: its type and attributes at the display's scale, as the label lays it out (one made
+        // from the font's name at scale 1 could wrap a line that fits only just).
+        const layout = text.get_layout().copy();
+        layout.set_text(words, -1);
+        layout.set_ellipsize(Pango.EllipsizeMode.NONE);
+        layout.set_height(-1);
+        layout.set_wrap(Pango.WrapMode.WORD_CHAR);
+        layout.set_width(Math.floor(width * text.get_resource_scale() * Pango.SCALE));
+        return layout.get_line_count();
     }
 
     /** The label gets all of it: given that height, it wraps and ellipsizes to fill it. */
     vfunc_allocate(box) {
         this.set_allocation(box);
-        this.child?.allocate(this.get_theme_node().get_content_box(box));
+        const content = this.get_theme_node().get_content_box(box);
+        this.child?.allocate(content);
+        this._endAtWord(Math.floor(content.get_width()));
+    }
+
+    /** Past its lines, the text ends in "…" after a whole word, where Pango would cut one: the words that fit with
+     * it found once per width (a few layouts, halving the count each time), never per frame. */
+    _endAtWord(width) {
+        const label = this.child;
+        if (!label || width <= 0)
+            return;
+        // Set from outside since: the whole text again.
+        if (label.text !== this._cut)
+            this._whole = label.text;
+        if (width === this._cutWidth && label.text === this._cut)
+            return;
+        this._cutWidth = width;
+        const words = this._whole.split(/(?<=\s)(?=\S)/);
+        let cut = this._whole;
+        if (this._lineCount(this._whole, width) > this._lines) {
+            const fits = count => this._lineCount(`${words.slice(0, count).join('').trimEnd()}…`, width) <= this._lines;
+            let [low, high] = [0, words.length - 1];
+            while (low < high) {
+                const mid = Math.ceil((low + high) / 2);
+                if (fits(mid))
+                    low = mid;
+                else
+                    high = mid - 1;
+            }
+            if (low > 0)
+                cut = `${words.slice(0, low).join('').trimEnd()}…`;
+        }
+        this._cut = cut;
+        if (cut === label.text)
+            return;
+        // Not while being laid out: the label takes it before the next frame.
+        this._cutSource ??= GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
+            this._cutSource = null;
+            if (this.child === label && this._cut !== null)
+                label.text = this._cut;
+            return GLib.SOURCE_REMOVE;
+        });
     }
 });
 
@@ -233,6 +293,80 @@ export function fence(box) {
     return end;
 }
 
+/** A `TOUCH` motion as `ease` takes it. */
+export function timed({ms, curve}) {
+    return {duration: ms, mode: Clutter.AnimationMode[curve]};
+}
+
+/** Whether motion is wanted on `actor` now: it is on screen, and the system's animations are on. */
+export function moves(actor) {
+    return actor.mapped && St.Settings.get().enable_animations;
+}
+
+/** Whether something holds `button` down: the pointer over it, a finger or a key. St's own :active, as its `pressed`
+ * leaves out the keys (GNOME 49 and later). */
+const held = button => button.has_style_pseudo_class('active');
+
+/** Has `button` answer a press: what it holds draws in a little, or with `dims` (a row, a card) only dims, and comes
+ * back as it is let go or left. Its own size, where it is hit, stays. */
+export function pressable(button, {dims = false} = {}) {
+    let down = false;
+    button.connect('notify::pseudo-class', () => {
+        if (held(button) === down)
+            return;
+        down = !down;
+        // GNOME 49 and later press a card with the button in it: that one answers alone.
+        if (down && !(dims && pressedWithin(button)))
+            dip(button, dims);
+        else if (!down && !button._isleDip)
+            rise(button.child, dims);
+    });
+    return button;
+}
+
+/** Presses `button` for a key that isn't its own (Enter on a card): down and back, unless it is answering one now. */
+export function tap(button) {
+    if (restsAt(button.child, 'scale_x', 1))
+        dip(button, false);
+}
+
+/** Whether the press under way is on a button inside `button`. */
+function pressedWithin(button) {
+    const event = Clutter.get_current_event();
+    let actor = event ? eventActor(event) : null;
+    while (actor && actor !== button && !(actor instanceof St.Button))
+        actor = actor.get_parent();
+    return Boolean(actor) && actor !== button;
+}
+
+/** What `button` holds goes down, all the way even for the shortest click, then back once nothing holds it. */
+function dip(button, dims) {
+    const {child} = button;
+    if (!child || !moves(child))
+        return;
+    const scale = pressScale(Math.max(child.width, child.height) / uiScale());
+    child.set_pivot_point(0.5, 0.5);
+    const now = button._isleDip = {};
+    child.ease({
+        ...dims ? {opacity: PRESS_DIM} : {scale_x: scale, scale_y: scale},
+        ...timed(TOUCH.press),
+        // Not finished: another motion took it over, or it is gone.
+        onStopped: finished => {
+            if (button._isleDip === now)
+                button._isleDip = null;
+            if (finished && !held(button))
+                rise(child, dims);
+        },
+    });
+}
+
+/** Back to its full size or strength from wherever a press left it. */
+function rise(child, dims) {
+    const [property, full] = dims ? ['opacity', 255] : ['scale_x', 1];
+    if (child && !restsAt(child, property, full))
+        child.ease({...dims ? {opacity: 255} : {scale_x: 1, scale_y: 1}, ...timed(TOUCH.release)});
+}
+
 /** A round icon button. */
 export function iconButton(iconName, styleClass, onClick, {size = 16, accessibleName = ''} = {}) {
     const button = new St.Button({
@@ -243,15 +377,14 @@ export function iconButton(iconName, styleClass, onClick, {size = 16, accessible
         y_align: Clutter.ActorAlign.CENTER,
     });
     button.connect('clicked', () => onClick());
-    return button;
+    return pressable(button);
 }
 
 /** The gear's icon in the open island's header, in CSS pixels (expanded.js). */
 const GEAR_ICON = 15;
 
 /** Centres `button`, the last on a page's right edge, under the header's gear, whose icon ends on that edge: a
- * button wider than that icon hangs past the edge by half the difference, so every page's last icon and the gear
- * share one middle, down the island. `when` (optional) says whether it is the last just now. */
+ * button wider than that icon hangs past the edge by half the difference. */
 export function underGear(button, when = () => true) {
     const hang = () => {
         // Not measured before it is on the stage (St can't style it there): its first width, laid out, comes later.
@@ -324,7 +457,7 @@ export function pillButton(text, styleClass, onClick) {
         y_align: Clutter.ActorAlign.CENTER,
     });
     button.connect('clicked', () => onClick());
-    return button;
+    return pressable(button);
 }
 
 /** Lays its children out in a row at their natural sizes, going on to a line below where the next would not
@@ -404,12 +537,72 @@ export function setEnabled(button, enabled) {
 
 /** Whether `actor`'s `property` is `value`, with no ease under way: Clutter would still run one to it. */
 export function restsAt(actor, property, value) {
-    return actor[property] === value && !actor.get_transition(property);
+    return actor[property] === value && !actor.get_transition(property.replaceAll('_', '-'));
 }
 
-/** Sets an icon button's icon. */
-export function setButtonIcon(button, iconName) {
-    button.child.gicon = icon(iconName);
+/** Sets an icon button's icon, as `swapIcon` does. */
+export function setButtonIcon(button, iconName, options) {
+    swapIcon(button.child, icon(iconName), options);
+}
+
+/** Has `sign` (an St.Icon at full strength) show `gicon`: on screen the old one draws in and fades, then the new one
+ * comes the same way. One icon throughout, so however fast it is changed it never shows two, and ends on the last.
+ * `still` for one that only fills in or empties a little: changed in place. */
+export function swapIcon(sign, gicon, {still = false} = {}) {
+    const same = (one, other) => one === other || Boolean(one && other?.equal(one));
+    if (same(sign._isleNext ?? sign.gicon, gicon))
+        return;
+    if (!moves(sign)) {
+        sign._isleNext = null;
+        sign.remove_all_transitions();
+        sign.set({gicon, opacity: 255, scale_x: 1, scale_y: 1});
+        return;
+    }
+    if (sign._isleNext) {
+        // Going already, it takes whichever is newest once it is gone.
+        sign._isleNext = gicon;
+        return;
+    }
+    if (still) {
+        sign.gicon = gicon;
+        return;
+    }
+    sign._isleNext = gicon;
+    sign.set_pivot_point(0.5, 0.5);
+    sign.ease({
+        // The opacity first: its end is the one waited for, as a press may take the scale over.
+        opacity: 0,
+        scale_x: SWAP_SCALE,
+        scale_y: SWAP_SCALE,
+        ...timed(TOUCH.iconOut),
+        onStopped: () => {
+            const next = sign._isleNext;
+            sign._isleNext = null;
+            // Put straight to its icon above, or going with the page.
+            if (!next || !sign.get_stage())
+                return;
+            const picture = sign.get_first_child();
+            const back = same(sign.gicon, next);
+            sign.gicon = next;
+            if (back || sign.get_first_child() !== picture) {
+                popIn(sign);
+                return;
+            }
+            // Read from its file the first time: St keeps the old picture until then.
+            const read = sign.connect('child-added', () => {
+                sign.disconnect(read);
+                if (!sign._isleNext)
+                    popIn(sign);
+            });
+        },
+    });
+}
+
+/** Brings `actor` in, small and faint at first. */
+export function popIn(actor, scale = SWAP_SCALE) {
+    actor.set_pivot_point(0.5, 0.5);
+    actor.set({opacity: 0, scale_x: scale, scale_y: scale});
+    actor.ease({opacity: 255, scale_x: 1, scale_y: 1, ...timed(TOUCH.iconIn)});
 }
 
 /** Any wheel or touchpad direction moves `scroll`'s row sideways while it overflows; for its 'scroll-event'. */
@@ -444,8 +637,9 @@ export const Ring = GObject.registerClass({
             GObject.ParamFlags.READWRITE, 0, 1, 0),
     },
 }, class Ring extends St.Widget {
-    /** `size` in CSS pixels; `child` (a badge) sits in the middle and pops in with a sweep. */
-    _init({size, lineWidth = 2.5, color = Theme.ink([1, 1, 1]).slice(0, 3), trackOpacity = 0.18, child = null}) {
+    /** `size` in CSS pixels; `child` sits in the middle; with `hand`, a hand from
+     * the middle points at the end of what is drawn, as a timer's dial, and the rest of the ring keeps its colour. */
+    _init({size, lineWidth = 2.5, color = Theme.ink([1, 1, 1]).slice(0, 3), trackOpacity = 0.18, child = null, hand = false}) {
         super._init({
             layout_manager: new Clutter.BinLayout(),
             y_align: Clutter.ActorAlign.CENTER,
@@ -455,21 +649,15 @@ export const Ring = GObject.registerClass({
         this._lineWidth = lineWidth;
         this._color = color;
         this._trackOpacity = trackOpacity;
-        /** A sweep to run once on screen ({progress, delay}): off screen, ease() skips to the end. */
-        this._pendingFill = null;
-        this._sweeping = null;
+        this._hand = hand;
 
         this._area = new St.DrawingArea({x_expand: true, y_expand: true});
         this._area.connect('repaint', area => this._repaint(area));
         this.add_child(this._area);
-        this._child = child;
         if (child) {
             child.x_align = child.y_align = Clutter.ActorAlign.CENTER;
-            child.set_pivot_point(0.5, 0.5);
             this.add_child(child);
         }
-        // The innermost part that animates is mapped last: ease() skips actors not yet mapped.
-        (child ?? this._area).connect('notify::mapped', () => this._onMapped());
         onUiScale(this, scale => this.set_size(this._size * scale, this._size * scale));
     }
 
@@ -494,80 +682,6 @@ export const Ring = GObject.registerClass({
         this._area.queue_repaint();
     }
 
-    /** Sweeps from empty to `progress`, like the charging ring, as the badge inside pops in. */
-    fillTo(progress, {delay = 0} = {}) {
-        this._pendingFill = {progress, delay};
-        this._restart();
-    }
-
-    /** Moves to `progress` at once, or there at the end of a sweep under way. */
-    jumpTo(progress) {
-        const sweeping = this._sweeping;
-        this._pendingFill ??= sweeping;
-        if (this._pendingFill) {
-            this._pendingFill.progress = progress;
-            // Still waiting out its delay, it only needs a new end; else it carries on from where it is.
-            const transition = sweeping && this._progress === 0 && this.get_transition('progress');
-            if (transition)
-                transition.set_to(progress);
-            else if (sweeping)
-                this._restart(this._progress);
-            return;
-        }
-        this.progress = progress;
-    }
-
-    // Hidden mid-sweep (an alert put away and back), it starts over when shown again.
-    _onMapped() {
-        const mapped = (this._child ?? this._area).mapped;
-        if (!mapped && this._sweeping) {
-            this._pendingFill = this._sweeping;
-            this._restart();
-        } else if (mapped && this._pendingFill) {
-            this._sweep();
-        }
-    }
-
-    /** Drops the sweep under way and starts again from `from`, the badge shrunk when starting empty. */
-    _restart(from = 0) {
-        this.remove_transition('progress');
-        this._sweeping = null;
-        this.progress = from;
-        if (from === 0) {
-            this._child?.remove_all_transitions();
-            this._child?.set_scale(0.6, 0.6);
-        }
-        if ((this._child ?? this._area).mapped)
-            this._sweep();
-    }
-
-    /** Runs the waiting sweep, and pops the badge in if it is still small. */
-    _sweep() {
-        const fill = this._pendingFill ?? this._sweeping;
-        if (!fill)
-            return;
-        this._pendingFill = null;
-        this._sweeping = fill;
-        this.ease_property('progress', fill.progress, {
-            delay: this._progress > 0 ? 0 : fill.delay,
-            duration: this._progress > 0 ? 300 : 1000,
-            mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
-            onStopped: () => {
-                if (this._sweeping === fill)
-                    this._sweeping = null;
-            },
-        });
-        if (this._child?.scale_x < 1 && !this._child.get_transition('scale-x')) {
-            this._child.ease({
-                scale_x: 1,
-                scale_y: 1,
-                delay: this._progress > 0 ? 0 : fill.delay,
-                duration: 450,
-                mode: Clutter.AnimationMode.EASE_OUT_BACK,
-            });
-        }
-    }
-
     /** [r, g, b], each 0..1. */
     set color(rgb) {
         const color = this._color;
@@ -588,7 +702,7 @@ export const Ring = GObject.registerClass({
         cr.setLineCap(1); // round
 
         // A track half as bright again on glass, which is lighter than black.
-        cr.setSourceRGBA(r, g, b, this._trackOpacity * (Theme.translucent() ? 1.5 : 1));
+        cr.setSourceRGBA(r, g, b, this._hand ? 0.34 : this._trackOpacity * (Theme.translucent() ? 1.5 : 1));
         cr.arc(width / 2, height / 2, radius, 0, 2 * Math.PI);
         cr.stroke();
 
@@ -598,7 +712,166 @@ export const Ring = GObject.registerClass({
             cr.arc(width / 2, height / 2, radius, start, start + this._progress * 2 * Math.PI);
             cr.stroke();
         }
+        if (this._hand) {
+            // From just off the middle to short of the ring, so neither end touches.
+            const angle = -Math.PI / 2 + this._progress * 2 * Math.PI;
+            const inner = radius - lineWidth;
+            cr.setSourceRGBA(r, g, b, 1);
+            cr.setLineWidth(lineWidth * 0.85);
+            cr.moveTo(width / 2 + Math.cos(angle) * inner * 0.12, height / 2 + Math.sin(angle) * inner * 0.12);
+            cr.lineTo(width / 2 + Math.cos(angle) * inner * 0.72, height / 2 + Math.sin(angle) * inner * 0.72);
+            cr.stroke();
+        }
         cr.$dispose();
+    }
+});
+
+/** A rounded rectangle's outline as the current path. */
+function roundedRect(cr, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    cr.newSubPath();
+    cr.arc(x + width - r, y + r, r, -Math.PI / 2, 0);
+    cr.arc(x + width - r, y + height - r, r, 0, Math.PI / 2);
+    cr.arc(x + r, y + height - r, r, Math.PI / 2, Math.PI);
+    cr.arc(x + r, y + r, r, Math.PI, 3 * Math.PI / 2);
+    cr.closePath();
+}
+
+/** A battery on its side with its percentage inside, the level filling it from the left (batteryRules.js); a bolt
+ * beside the number while charging. Drawn again only when what it shows or its size changes. */
+export const BatteryPill = GObject.registerClass(
+class BatteryPill extends St.DrawingArea {
+    /** `size`: the body's [width, height] in CSS px (BATTERY_SIZES). */
+    _init([width, height]) {
+        super._init({y_align: Clutter.ActorAlign.CENTER});
+        this._width = width;
+        this._height = height;
+        this._percent = null;
+        this._charging = false;
+        onUiScale(this, scale => this.set_size(Math.ceil(batteryGeometry(width, height, 0).total * scale), height * scale));
+    }
+
+    /** Shows `value` (a reported level, rounded), charging or not; null hides it. */
+    setLevel(value, charging = false) {
+        const percent = shownPercent(value);
+        this.visible = percent !== null;
+        if (percent === this._percent && charging === this._charging)
+            return;
+        this._percent = percent;
+        this._charging = charging;
+        this.accessible_name = percent === null ? '' : batteryName(percent, charging);
+        this.queue_repaint();
+    }
+
+    vfunc_repaint() {
+        const cr = this.get_context();
+        // Off the stage it has no font yet; St draws it again once it is styled there.
+        if (this._percent !== null && this.get_stage())
+            this.drawOn(cr, this.get_surface_size()[1]);
+        cr.$dispose();
+    }
+
+    /** Draws it on `cr`, `surfaceHeight` px tall (on its own surface, or one a test reads back). */
+    drawOn(cr, surfaceHeight) {
+        // Drawn in CSS px, whatever the display's scale and Text Size.
+        cr.scale(surfaceHeight / this._height, surfaceHeight / this._height);
+        const g = batteryGeometry(this._width, this._height, this._percent);
+        const color = BATTERY_COLORS[batteryState(this._percent, this._charging)];
+
+        if (g.full) {
+            cr.setSourceRGBA(...color);
+            roundedRect(cr, 0, 0, this._width, this._height, g.radius);
+            cr.fill();
+        } else {
+            cr.setSourceRGBA(...BATTERY_OUTLINE);
+            cr.setLineWidth(g.line);
+            roundedRect(cr, g.line / 2, g.line / 2, this._width - g.line, this._height - g.line, g.radius - g.line / 2);
+            cr.stroke();
+            if (g.fill > 0) {
+                cr.save();
+                roundedRect(cr, g.inner.x, g.inner.y, g.inner.width, g.inner.height, g.inner.radius);
+                cr.clip();
+                cr.setSourceRGBA(...color);
+                cr.rectangle(g.inner.x, g.inner.y, g.fill, g.inner.height);
+                cr.fill();
+                cr.restore();
+            }
+        }
+        // The cap, square against the body and round at its end.
+        const {cap} = g;
+        const round = Math.min(cap.width, cap.height / 2);
+        cr.setSourceRGBA(...(g.full ? color : BATTERY_OUTLINE));
+        cr.moveTo(cap.x, cap.y);
+        cr.arc(cap.x + cap.width - round, cap.y + round, round, -Math.PI / 2, 0);
+        cr.arc(cap.x + cap.width - round, cap.y + cap.height - round, round, 0, Math.PI / 2);
+        cr.lineTo(cap.x, cap.y + cap.height);
+        cr.closePath();
+        cr.fill();
+
+        const glyphs = this._glyphs(cr, g);
+        // The number and bolt in white over the empty part, in the island's own dark over the fill, so they read
+        // at any level and in any colour.
+        const edge = g.full ? this._width : g.inner.x + g.fill;
+        cr.save();
+        cr.rectangle(edge, 0, this._width - edge, this._height);
+        cr.clip();
+        glyphs();
+        cr.setSourceRGBA(1, 1, 1, 1);
+        cr.fill();
+        cr.restore();
+        cr.save();
+        cr.rectangle(0, 0, edge, this._height);
+        cr.clip();
+        glyphs();
+        cr.setSourceRGBA(...Theme.solid(), 1);
+        cr.fill();
+        cr.restore();
+    }
+
+    /** Lays out the number (and bolt) centred in the body, smaller if it would not fit; returns what adds them to
+     * the path. */
+    _glyphs(cr, g) {
+        const layout = PangoCairo.create_layout(cr);
+        const font = this.get_theme_node().get_font().copy();
+        font.set_weight(Pango.Weight.BOLD);
+        const attributes = new Pango.AttrList();
+        attributes.insert(Pango.attr_font_features_new('tnum'));
+        layout.set_attributes(attributes);
+        layout.set_text(String(this._percent), -1);
+        const measure = size => {
+            font.set_absolute_size(size * Pango.SCALE);
+            layout.set_font_description(font);
+            const [ink] = layout.get_extents();
+            const scale = Pango.SCALE;
+            const text = {x: ink.x / scale, y: ink.y / scale, width: ink.width / scale, height: ink.height / scale};
+            const gap = this._charging ? 0.08 * this._height : 0;
+            const bolt = this._charging ? boltWidth(text.height * 1.05) : 0;
+            return {text, gap, bolt, width: text.width + gap + bolt};
+        };
+        let fit = measure(g.fontSize);
+        const room = g.inner.width - 2;
+        if (fit.width > room)
+            fit = measure(g.fontSize * room / fit.width);
+        const {text, gap, bolt} = fit;
+        const left = (this._width - fit.width) / 2;
+        const top = (this._height - text.height) / 2;
+        return () => {
+            cr.moveTo(left - text.x, top - text.y);
+            PangoCairo.layout_path(cr, layout);
+            if (!bolt)
+                return;
+            const height = text.height * 1.05;
+            for (const [op, ...args] of boltPath(left + text.width + gap, (this._height - height) / 2, height)) {
+                if (op === 'M')
+                    cr.moveTo(...args);
+                else if (op === 'L')
+                    cr.lineTo(...args);
+                else if (op === 'C')
+                    cr.curveTo(...args);
+                else
+                    cr.closePath();
+            }
+        };
     }
 });
 
@@ -617,6 +890,11 @@ class Bar extends St.Widget {
     }
 });
 
+/** One bar's width, as the stylesheet's `.isle-bar` has it (CSS px). */
+const BAR_WIDTH = 3;
+/** How much of the way to the music's newest levels the bars go each frame. */
+const BARS_EASE = 0.4;
+
 /** Equaliser bars that dance while music plays. */
 export const Bars = GObject.registerClass(
 class Bars extends St.BoxLayout {
@@ -625,6 +903,7 @@ class Bars extends St.BoxLayout {
         super._init({style_class: 'isle-bars', y_align: Clutter.ActorAlign.CENTER});
         this._maxHeight = height;
         this._playing = false;
+        this._following = false;
         this._bars = [];
         /** Each bar's bounce: its scale goes `from` → `to` over `duration` ms from `start` (-1: the next frame). */
         this._bounces = [];
@@ -655,10 +934,42 @@ class Bars extends St.BoxLayout {
         this._bars.forEach(bar => (bar.height = stageHeight));
     }
 
+    /** Spreads the bars over `width` CSS px, the outer ones at its ends, each bar and gap whole pixels at Text Size's
+     * zoom (0: the stylesheet's widths and spacing). The closed island's are as wide as its cover. */
+    set span(width) {
+        if (width === this._span)
+            return;
+        this._span = width;
+        const zoom = uiScale() / displayScale();
+        const bar = Math.round(BAR_WIDTH * zoom);
+        const last = this._bars.length - 1;
+        const at = index => Math.round(index * (width * zoom - bar) / last);
+        this.style = width ? 'spacing: 0;' : null;
+        this._bars.forEach((each, index) => (each.style = width
+            ? `width: ${bar}px; margin-left: ${index ? at(index) - at(index - 1) - bar : 0}px;` : null));
+    }
+
     /** Bar `index`'s height at rest, as a share of the tallest. */
     _rest(index) {
         // A fixed "|ılı" silhouette when not animating.
         return [0.45, 1, 0.7, 0.35, 0.8][index % 5];
+    }
+
+    /** The music's levels (0..1 each, from cava) for the bars to stand as high as, or null to dance by themselves.
+     * Each call is a frame: the bars go part of the way there. */
+    set levels(levels) {
+        const following = Boolean(levels);
+        if (following !== this._following) {
+            this._following = following;
+            if (following)
+                this._stop();
+            else if (this._playing)
+                this._bars.forEach((_bar, index) => this._bounce(index));
+        }
+        if (!following || !this._playing || !this.mapped)
+            return;
+        const heights = barLevels(levels, this._bars.length);
+        this._bars.forEach((bar, index) => (bar.scale_y += (heights[index] - bar.scale_y) * BARS_EASE));
     }
 
     /** Animates the bars. Costs a redraw per frame, so only use when visible. */
@@ -684,8 +995,8 @@ class Bars extends St.BoxLayout {
         const bounce = this._bounces[index];
         const bar = this._bars[index];
         const settings = St.Settings.get();
-        // With animations off the bars rest where they are.
-        bounce.on = this._playing && bar.mapped && settings.enable_animations;
+        // With animations off the bars rest where they are; following the music, they are moved by its frames.
+        bounce.on = this._playing && !this._following && bar.mapped && settings.enable_animations;
         if (bounce.on) {
             bounce.from = bar.scale_y;
             bounce.to = 0.25 + Math.random() * 0.75;
@@ -768,8 +1079,8 @@ export function isSymbolic(gicon) {
 /** A key for `path`'s current contents: a player may write new art under the same name. */
 function fileKey(path) {
     try {
-        const info = Gio.File.new_for_path(path).query_info('time::modified', Gio.FileQueryInfoFlags.NONE, null);
-        return `${path}\u001f${info.get_attribute_uint64('time::modified')}`;
+        const info = Gio.File.new_for_path(path).query_info('time::modified,time::modified-usec', Gio.FileQueryInfoFlags.NONE, null);
+        return `${path}\u001f${info.get_attribute_uint64('time::modified')}:${info.get_attribute_uint32('time::modified-usec')}`;
     } catch {
         return null;
     }
@@ -862,8 +1173,7 @@ export function forEachChild(path, callback, cancellable = null) {
 }
 
 /** What to show of the cover at `path`: a small copy, decoded and saved off the main thread (St decodes a background
- * image whole in the frame that first paints it, tens of milliseconds for a big cover); `path` itself when no copy
- * could be saved; or null for none, or one that is unreadable or too big, which is then never loaded again. */
+ * image whole in the frame that first paints it, tens of milliseconds for a big cover). */
 export const smallCover = memoByFile(async path => {
     if (!path)
         return null;
@@ -944,9 +1254,7 @@ export const smallCover = memoByFile(async path => {
 });
 
 /** A PNG file drawn over its `frame` as St draws a `background-image` there: sized by `size` ('cover', 'contain',
- * '<w>px' or 'auto <h>px', in CSS px), centred, filling the frame's rounded box. St keeps every picture file it
- * loads for a background, and a GLib source watching it, until GNOME Shell ends (about 140 KB each on GNOME 50):
- * a cover per song and a card per copied picture added up. This keeps one surface, let go with the picture. */
+ * '<w>px' or 'auto <h>px', in CSS px), centred, filling the frame's rounded box. */
 export const Picture = GObject.registerClass(
 class Picture extends St.DrawingArea {
     _init(frame) {
@@ -999,7 +1307,7 @@ class Picture extends St.DrawingArea {
         const cr = this.get_context();
         const [width, height] = this.get_surface_size();
         const surface = this._surface;
-        if (surface && width > 0 && height > 0) {
+        if (surface && width > 0 && height > 0 && this._frame.get_stage()) {
             const node = this._frame.get_theme_node();
             const [scaleX, scaleY] = backgroundScale(this._size, width, height, surface.getWidth(), surface.getHeight(), uiScale());
             const x = (width - surface.getWidth() * scaleX) / 2;
@@ -1047,6 +1355,26 @@ function roundedBox(cr, width, height, [topLeft, topRight, bottomRight, bottomLe
 /** A cover that fades (see `Art`): out, then the next one in. */
 const ART_OUT_MS = 140;
 const ART_IN_MS = 280;
+/** Whether songs' covers are shown (Settings → Alerts → Music, #140), and the art alive to tell of a change. */
+let coversShown = true;
+const arts = new Set();
+
+/** Whether songs' covers are shown now. */
+export function coversAreShown() {
+    return coversShown;
+}
+
+/** Shows songs' covers, or the music note in their place, on every art there is and any made later. */
+export function setCoversShown(shown) {
+    if (coversShown === shown)
+        return;
+    coversShown = shown;
+    for (const art of arts)
+        art.setPath(art._wanted);
+}
+
+/** How many times an unreadable cover is looked at again, a second apart (see `Art._recheck`). */
+const COVER_RECHECKS = 10;
 
 /** Square cover art with rounded corners and a placeholder. */
 export const Art = GObject.registerClass({
@@ -1063,8 +1391,13 @@ export const Art = GObject.registerClass({
         this._size = size;
         this._radius = radius;
         this._path = null;
+        /** The cover asked for, shown or not (see `setCoversShown`). */
+        this._wanted = '';
         /** `coverKey` of the cover shown: a player may write the next song's under the same name. */
         this._key = null;
+        /** Looks at an unreadable cover again (see `_recheck`), and how often it has for this path. */
+        this._recheckId = 0;
+        this._rechecks = 0;
         this._showsIcon = false;
         this._fade = fade;
         this._placeholder = new St.Icon({
@@ -1076,8 +1409,12 @@ export const Art = GObject.registerClass({
         onUiScale(this, scale => this.set_size(this._size * scale, this._size * scale));
         /** The cover, drawn here rather than as St's `background-image` (see `Picture`). */
         this._picture = new Picture(this);
+        arts.add(this);
         this.connect('destroy', () => {
             this._destroyed = true;
+            if (this._recheckId)
+                GLib.source_remove(this._recheckId);
+            arts.delete(this);
             // Only one of them is a child at a time.
             for (const part of [this._placeholder, this._picture]) {
                 if (!part.get_parent())
@@ -1095,15 +1432,19 @@ export const Art = GObject.registerClass({
         this._key = null;
         // The same cover at another size: no fade.
         this._resizing = true;
-        this.setPath(this._path);
+        this.setPath(this._wanted);
         this._resizing = false;
     }
 
-    /** Shows the cover at `path`, once its small copy is ready (see `smallCover`); until then the last one. */
-    setPath(path) {
+    setPath(path, keepPrevious = true) {
+        this._wanted = path;
+        if (!coversShown)
+            path = '';
         const key = coverKey(path);
         if (key === this._key)
             return;
+        if (path !== this._path)
+            this._rechecks = 0;
         this._path = path;
         this._key = key;
         // Another cover where one shows (not the first, not the same resized, not out of sight): softly.
@@ -1113,9 +1454,32 @@ export const Art = GObject.registerClass({
             show(null);
             return;
         }
+        if (!keepPrevious)
+            this._show(null);
         smallCover(path).then(cover => {
-            if (key === this._key && !this._destroyed)
+            if (key === this._key && !this._destroyed) {
                 show(cover, {unreadable: !cover});
+                if (!cover)
+                    this._recheck(key);
+            }
+        });
+    }
+
+    /** A player may name its cover's file before it has written it all: looked at again each second for a while,
+     * as nothing else says when it is done. A file written since has another `coverKey`. */
+    _recheck(key) {
+        if (this._recheckId || this._rechecks >= COVER_RECHECKS)
+            return;
+        this._rechecks++;
+        this._recheckId = GLib.timeout_add(GLib.PRIORITY_LOW, 1000, () => {
+            this._recheckId = 0;
+            if (this._key !== key)
+                return GLib.SOURCE_REMOVE;
+            if (coverKey(this._path) === key)
+                this._recheck(key);
+            else
+                this.setPath(this._wanted);
+            return GLib.SOURCE_REMOVE;
         });
     }
 
@@ -1160,6 +1524,8 @@ export const Art = GObject.registerClass({
             if (this._picture.load(path)) {
                 this.style = `${base} ${fit}`;
                 this.child = this._picture;
+                // The same picture at another radius (resized) is drawn again with the new corners.
+                this._picture.queue_repaint();
             } else {
                 this.style = `${base} background-image: url("${uri}"); ${fit}`;
                 this.child = null;
@@ -1176,6 +1542,11 @@ export const Art = GObject.registerClass({
     /** Whether the image is an app's logo rather than a cover. */
     get showsIcon() {
         return this._showsIcon;
+    }
+
+    /** Whether it shows a cover: not the placeholder, nor an app's logo. */
+    get showsCover() {
+        return !this._showsIcon && this.child !== this._placeholder && Boolean(this.style?.includes('cover'));
     }
 });
 
@@ -1217,6 +1588,45 @@ export function easeTo(actor, props, duration, mode = Clutter.AnimationMode.EASE
     actor.set_easing_mode(mode);
     actor.set(props);
     actor.restore_easing_state();
+}
+
+/** Shows or hides `actor` (a badge, a dot) softly, where it is. */
+export function reveal(actor, shown) {
+    if (shown === Boolean(actor._isleRevealed))
+        return;
+    actor._isleRevealed = shown;
+    if (shown) {
+        const hidden = !actor.visible;
+        actor.show();
+        if (hidden)
+            actor.opacity = 0;
+    }
+    actor.ease({opacity: shown ? 255 : 0, ...timed(TOUCH.appear), onComplete: () => (actor.visible = shown)});
+}
+
+/** Runs `change` on `box`'s children, then has each that was there slide over from where it stood and each new one
+ * fade in. One layout, whenever `change` would have had it; the rest moves by transform. `keyOf` tells a child made
+ * again for the same thing, which stays put or fades in. */
+export function reflow(box, change, keyOf = child => child) {
+    const shown = () => box.get_children().filter(child => child.visible);
+    if (!moves(box)) {
+        change();
+        return;
+    }
+    const before = new Map(shown().map(child => [keyOf(child), {child, x: child.allocation.x1}]));
+    change();
+    for (const child of shown()) {
+        const was = before.get(keyOf(child));
+        // Asked for its box, it is laid out now.
+        const {x1} = child.get_allocation_box();
+        if (was?.child === child) {
+            if (was.x !== x1)
+                slideBy(child, 'x', Math.round(was.x + child.translation_x - x1), 0, {duration: TOUCH.move.ms});
+        } else if (was?.x !== x1) {
+            child.opacity = 0;
+            child.ease({opacity: 255, ...timed(TOUCH.appear)});
+        }
+    }
 }
 
 /** Slides `actor` along `axis` ('x' or 'y') from `from` to `to` px, in whole pixels: between two pixels a picture
@@ -1269,7 +1679,7 @@ export function playMotion(actor, motion, {delay = 0} = {}) {
     actor.set_pivot_point(0.5, 0.5);
     if (motion === 'rise') {
         actor.set({translation_y: px(5), opacity: 0});
-        delay = Math.min(delay, RISE_DELAY);
+        delay = Math.min(delay, paced(RISE_DELAY));
     }
     const run = () => {
         const scale = uiScale();
@@ -1517,6 +1927,11 @@ export const Slider = GObject.registerClass({
         this.add_child(this._fill);
         this.add_child(this._knob);
         this._value = 0;
+        /** The value drawn: on its way to `_value` while it glides there. */
+        this._drawn = 0;
+        this._glide = null;
+        this._shownAt = 0;
+        this.connect('notify::mapped', () => (this._shownAt = GLib.get_monotonic_time()));
         /** The fill's width last laid out, in whole pixels, and the width it was out of. */
         this._filled = null;
         this._width = 0;
@@ -1526,6 +1941,7 @@ export const Slider = GObject.registerClass({
         this.connect('destroy', () => {
             this._grab?.dismiss();
             this._grab = null;
+            this._glide?.stop();
         });
     }
 
@@ -1539,14 +1955,41 @@ export const Slider = GObject.registerClass({
         return [0, 0];
     }
 
-    /** Sets the value from outside; ignored while the user is dragging. */
+    /** Sets the value from outside, gliding there when it is a jump; ignored while the user is dragging. */
     set value(value) {
         if (this._grab)
             return;
         this._value = Math.min(1, Math.max(0, value || 0));
-        // Laid out again only when the fill moves a pixel, not on each tick of a playing song.
-        if (Math.round(this._width * this._value) !== this._filled)
+        const shownFor = (GLib.get_monotonic_time() - this._shownAt) / 1000;
+        if (moves(this) && glides(this._width * (this._value - this._drawn), shownFor))
+            this._glideThere();
+        else if (!this._glide)
+            this._draw(this._value);
+    }
+
+    /** Glides to the value from where it is drawn: a layout a frame of the slider alone, as a drag's. */
+    _glideThere() {
+        this._glide?.stop();
+        const from = this._drawn;
+        const glide = this._glide = new Clutter.Timeline({actor: this, duration: TOUCH.move.ms,
+            progress_mode: Clutter.AnimationMode[TOUCH.move.curve]});
+        glide.connect('new-frame', () => this._draw(from + (this._value - from) * glide.get_progress()));
+        glide.connect('stopped', () => (this._glide = null));
+        glide.start();
+    }
+
+    /** Draws `value`: laid out again only when the fill moves a pixel, not on each tick of a playing song. */
+    _draw(value) {
+        this._drawn = value;
+        if (Math.round(this._width * value) !== this._filled)
             this.queue_relayout();
+    }
+
+    /** Goes to `value` at once: the user's own hand. */
+    _put(value) {
+        this._glide?.stop();
+        this._value = this._drawn = Math.min(1, Math.max(0, value));
+        this.queue_relayout();
     }
 
     /** The music's levels (0..1 each, from cava) to draw the played part as a wave with, or null for the plain
@@ -1579,12 +2022,11 @@ export const Slider = GObject.registerClass({
     }
 
     /** The played part, from the left to the knob: the plain line, its lower edge still, its upper edge rising in
-     * soft swells as loud as the music is, which drift along and sink to nothing at both ends, so it meets the start
-     * and the knob as the plain line does. Silent, it is the plain line. */
+     * soft swells as loud as the music is, which drift along and sink to nothing at both ends. */
     _drawWave(area) {
         const cr = area.get_context();
         const [width, height] = area.get_surface_size();
-        const played = Math.round(width * this._value);
+        const played = Math.round(width * this._drawn);
         const line = px(4);
         if (played > 0 && this._levels) {
             const color = area.get_theme_node().get_foreground_color();
@@ -1635,7 +2077,7 @@ export const Slider = GObject.registerClass({
         const trackHeight = px(4);
         const y = Math.round((height - trackHeight) / 2);
         this._width = width;
-        this._filled = Math.round(width * this._value);
+        this._filled = Math.round(width * this._drawn);
         allocateAt(this._track, 0, y, width, trackHeight);
         allocateAt(this._fill, 0, y, this._filled, trackHeight);
         if (this._wave) {
@@ -1643,16 +2085,14 @@ export const Slider = GObject.registerClass({
             this._wave.queue_repaint();
         }
         const knob = px(12);
-        allocateAt(this._knob, Math.round(width * this._value - knob / 2), Math.round((height - knob) / 2), knob, knob);
+        allocateAt(this._knob, Math.round(width * this._drawn - knob / 2), Math.round((height - knob) / 2), knob, knob);
     }
 
     /** Sets the value under the pointer and emits `value-changed`. */
     _moveTo(event) {
         const [x] = event.get_coords();
         const [ok, localX] = this.transform_stage_point(x, 0);
-        if (ok)
-            this._value = Math.min(1, Math.max(0, localX / this.width));
-        this.queue_relayout();
+        this._put(ok ? localX / this.width : this._value);
         this.emit('value-changed', this._value);
     }
 
@@ -1698,8 +2138,7 @@ export const Slider = GObject.registerClass({
             delta = -event.get_scroll_delta()[1] * this._scrollStep;
         if (!delta)
             return Clutter.EVENT_STOP;
-        this._value = Math.min(1, Math.max(0, this._value + delta));
-        this.queue_relayout();
+        this._put(this._value + delta);
         this.emit('value-changed', this._value);
         this.emit('released', this._value);
         return Clutter.EVENT_STOP;

@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! Isle's own icons, the files the GNOME extension ships (gnome-extension/icons), drawn white by Direct2D from
-//! their SVG. Each is read into a document the first time it is drawn, and kept.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -21,6 +18,8 @@ macro_rules! icons {
 }
 
 icons![
+    "isle-home",
+    "isle-home-fill",
     "isle-music",
     "isle-music-fill",
     "isle-bell",
@@ -34,17 +33,24 @@ icons![
     "isle-shelf-fill",
     "isle-calendar",
     "isle-calendar-fill",
+    "isle-calendar-check",
     "isle-apps",
     "isle-apps-fill",
     "isle-headphones",
     "isle-headphones-fill",
     "isle-gauge",
     "isle-gauge-fill",
+    "isle-laptop-fill",
+    "isle-cpu",
+    "isle-gpu",
+    "isle-memory",
+    "isle-disk",
     "isle-lyrics",
     "isle-lyrics-fill",
     "isle-output",
     "isle-output-fill",
     "isle-settings",
+    "isle-capture",
     "isle-play-symbolic",
     "isle-pause-symbolic",
     "isle-backward-symbolic",
@@ -59,12 +65,16 @@ icons![
     "isle-chevron-down-symbolic",
     "isle-chevron-up-symbolic",
     "isle-trash",
+    "isle-edit-symbolic",
+    "isle-clock-symbolic",
     "isle-info-symbolic",
     "isle-warning-symbolic",
     "isle-battery-symbolic",
     "isle-battery-low-symbolic",
     "isle-bolt",
     "isle-moon",
+    "isle-bell-off",
+    "isle-bell-off-fill",
     "isle-file",
     "isle-image",
     "isle-open-symbolic",
@@ -97,7 +107,6 @@ icons![
     "isle-wifi-symbolic",
     "isle-claude",
     "isle-openai",
-    "isle-grok",
     "isle-agy",
     "isle-speaker-0-symbolic",
     "isle-speaker-1-symbolic",
@@ -108,6 +117,7 @@ icons![
     "isle-speaker-wave-3-symbolic",
     "isle-capslock-symbolic",
     "isle-wifi-off-symbolic",
+    "isle-wifi-symbolic",
     "isle-save-symbolic",
     "isle-text",
     "isle-link",
@@ -115,14 +125,35 @@ icons![
     "isle-clipboard",
 ];
 
-/// The icons whose file cuts its shape out with an SVG mask, which Direct2D's SVG lacks (it would draw them uncut):
-/// the same shapes as plain paths, their cuts holes in them (even-odd), drawn from the files' own numbers. Rendered
-/// against the files they are the same to the pixel.
+/// The icons drawn here rather than from a file the extension ships: Settings' sections' own, in colour as
+/// Windows 11's Settings has one for each.
 static UNMASKED: &[(&str, &str)] = &[
     // Settings' sections, in colour, as Windows 11's Settings has its own: Isle's, drawn here.
     (
         "isle-nav-island",
         r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A7B0BA"/><stop offset="1" stop-color="#5D6670"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6CC4FF"/><stop offset="1" stop-color="#1D6FE0"/></linearGradient></defs><rect x="3" y="7" width="42" height="29" rx="5" fill="url(#f)"/><rect x="5.5" y="9.5" width="37" height="24" rx="3" fill="url(#s)"/><path d="M18 9.5H30V12.5A3.5 3.5 0 0 1 26.5 16H21.5A3.5 3.5 0 0 1 18 12.5Z" fill="#0C1117"/><path d="M5.5 26L16 19L26 25L33 21L42.5 27V30.5A3 3 0 0 1 39.5 33.5H8.5A3 3 0 0 1 5.5 30.5Z" fill="#ffffff" fill-opacity="0.18"/><rect x="20" y="36" width="8" height="4.5" fill="#6E7782"/><rect x="13" y="40" width="22" height="3.5" rx="1.75" fill="#8A939E"/></svg>"##,
+    ),
+    (
+        "isle-nav-bar",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B8CFF"/><stop offset="1" stop-color="#5A45D6"/></linearGradient></defs><rect x="4" y="6" width="40" height="36" rx="7" fill="url(#w)"/><rect x="8" y="10" width="32" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.9"/><rect x="19" y="11.5" width="10" height="3" rx="1.5" fill="#2B2170"/></svg>"##,
+    ),
+    // Wi-Fi with only the arcs its signal reaches (the extension's sign, cut short): over the whole sign, faint.
+    (
+        "isle-wifi-0-symbolic",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#ffffff" fill-rule="evenodd" d="M9.08 14.06C9.08 14.66 8.6 15.14 8 15.14C7.4 15.14 6.92 14.66 6.92 14.06C6.92 13.46 7.4 12.98 8 12.98C8.6 12.98 9.08 13.46 9.08 14.06Z"/></svg>"##,
+    ),
+    (
+        "isle-wifi-1-symbolic",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#ffffff" fill-rule="evenodd" d="M5.29 10.84Q8 8.56 10.7 10.84Q11.28 11.32 10.79 11.89Q10.31 12.47 9.74 11.98Q7.99 10.52 6.25 11.98Q5.97 12.23 5.7 12.2Q5.44 12.18 5.2 11.89Q4.71 11.32 5.29 10.84ZM9.08 14.06C9.08 14.66 8.6 15.14 8 15.14C7.4 15.14 6.92 14.66 6.92 14.06C6.92 13.46 7.4 12.98 8 12.98C8.6 12.98 9.08 13.46 9.08 14.06Z"/></svg>"##,
+    ),
+    (
+        "isle-wifi-2-symbolic",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#ffffff" fill-rule="evenodd" d="M3.2 8.34Q7.99 4.31 12.79 8.34Q13.37 8.82 12.88 9.39Q12.4 9.97 11.83 9.48Q7.99 6.27 4.16 9.48Q3.59 9.97 3.11 9.39Q2.86 9.11 2.89 8.84Q2.91 8.58 3.2 8.34ZM5.29 10.84Q8 8.56 10.7 10.84Q11.28 11.32 10.79 11.89Q10.31 12.47 9.74 11.98Q7.99 10.52 6.25 11.98Q5.97 12.23 5.7 12.2Q5.44 12.18 5.2 11.89Q4.71 11.32 5.29 10.84ZM9.08 14.06C9.08 14.66 8.6 15.14 8 15.14C7.4 15.14 6.92 14.66 6.92 14.06C6.92 13.46 7.4 12.98 8 12.98C8.6 12.98 9.08 13.46 9.08 14.06Z"/></svg>"##,
+    ),
+    // A wired network, in the icons' own line style (the extension ships none: GNOME's bar has its own).
+    (
+        "isle-ethernet-symbolic",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2" width="5" height="4" rx="1"/><rect x="1.5" y="10.5" width="4" height="3.5" rx="1"/><rect x="10.5" y="10.5" width="4" height="3.5" rx="1"/><path d="M8 6v2.25M3.5 10.5V8.25h9v2.25"/></svg>"##,
     ),
     (
         "isle-nav-pages",
@@ -148,27 +179,6 @@ static UNMASKED: &[(&str, &str)] = &[
         "isle-nav-about",
         r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FD3FF"/><stop offset="1" stop-color="#2468D6"/></linearGradient></defs><circle cx="24" cy="24" r="19" fill="url(#b)"/><circle cx="24" cy="15" r="3" fill="#FFFFFF"/><rect x="21.5" y="20.5" width="5" height="15" rx="2.5" fill="#FFFFFF"/></svg>"##,
     ),
-    (
-        "isle-timer-fill",
-        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#ffffff" fill-rule="evenodd" d="M8 3.1A6.1 6.1 0 1 0 8 15.3A6.1 6.1 0 1 0 8 3.1ZM7.2 6.4A.8.8 0 0 1 8.8 6.4V9.2A.8.8 0 0 1 7.2 9.2Z"/><path fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6.3 1.5h3.4M12.3 4.6l1-1"/></svg>"##,
-    ),
-    (
-        "isle-tasks-fill",
-        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#ffffff" fill-rule="evenodd" d="M5.6 1.8H10.4A3.8 3.8 0 0 1 14.2 5.6V10.4A3.8 3.8 0 0 1 10.4 14.2H5.6A3.8 3.8 0 0 1 1.8 10.4V5.6A3.8 3.8 0 0 1 5.6 1.8ZM4.7343 8.7657L6.6343 10.6657A.8.8 0 0 0 7.7804 10.6506L11.4804 6.7506A.8.8 0 0 0 10.3196 5.6494L7.1852 8.9532L5.8657 7.6343A.8.8 0 0 0 4.7343 8.7657Z"/></svg>"##,
-    ),
-    (
-        "isle-calendar-fill",
-        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="#ffffff" fill-rule="evenodd" d="M1.9 7.9V5A3.1 3.1 0 0 1 5 1.9H6.9V5A1.1 1.1 0 0 0 9.1 5V1.9H14.9V5A1.1 1.1 0 0 0 17.1 5V1.9H19A3.1 3.1 0 0 1 22.1 5V7.9ZM1.9 10.1H22.1V19A3.1 3.1 0 0 1 19 22.1H5A3.1 3.1 0 0 1 1.9 19ZM6.75 13A1.25 1.25 0 1 0 9.25 13A1.25 1.25 0 1 0 6.75 13ZM10.75 13A1.25 1.25 0 1 0 13.25 13A1.25 1.25 0 1 0 10.75 13ZM14.75 13A1.25 1.25 0 1 0 17.25 13A1.25 1.25 0 1 0 14.75 13ZM6.75 17A1.25 1.25 0 1 0 9.25 17A1.25 1.25 0 1 0 6.75 17ZM10.75 17A1.25 1.25 0 1 0 13.25 17A1.25 1.25 0 1 0 10.75 17ZM14.75 17A1.25 1.25 0 1 0 17.25 17A1.25 1.25 0 1 0 14.75 17Z"/></svg>"##,
-    ),
-    (
-        // "Volume and output" lit: a white disc with the output sign cut through (GNOME's draws it in black).
-        "isle-output-fill",
-        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#ffffff" fill-rule="evenodd" d="M8 0.4A7.6 7.6 0 1 1 8 15.6A7.6 7.6 0 1 1 8 0.4ZM4.864 10.45A4.1 4.1 0 1 1 11.136 10.45L10.066 9.549A2.7 2.7 0 1 0 5.934 9.549ZM8 8.6L10.3 12.4H5.7Z"/></svg>"##,
-    ),
-    (
-        "isle-gauge-fill",
-        r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path transform="translate(0 0.7)" fill="#ffffff" fill-rule="evenodd" d="M2.6 12.4H13.4A.8.8 0 0 0 14.12 11.9487A6.8 6.8 0 1 0 1.88 11.9487A.8.8 0 0 0 2.6 12.4ZM9.4477 9.1187L11.213 7.014A.8.8 0 0 0 9.987 5.986L8.1259 8.2049A1.6 1.6 0 1 0 9.4477 9.1187Z"/></svg>"##,
-    ),
 ];
 
 /// `name`'s SVG as Direct2D draws it.
@@ -181,7 +191,7 @@ fn file(name: &str) -> Option<&'static str> {
 }
 
 /// The AI plans' logos (pages/usage.js's LOGOS), drawn in their own colours, as GNOME shows them.
-const LOGOS: [&str; 4] = ["isle-claude", "isle-openai", "isle-grok", "isle-agy"];
+const LOGOS: [&str; 3] = ["isle-claude", "isle-openai", "isle-agy"];
 
 /// A logo as Direct2D's SVG can draw it: made 16 units square (its viewBox keeps it whole), and what it masks or
 /// blurs left out, Direct2D's SVG having neither: Antigravity's mark is then its shape in its own blue.

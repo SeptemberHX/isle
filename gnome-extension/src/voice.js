@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// The voice assistant's view: a little character with lively eyes that listens, thinks and answers,
-// beside what was heard and the answer. isled listens and asks the AI; the actions it answers with run here.
-
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
@@ -15,7 +12,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {TILES, answerIsLong, describeActions, failed, namesProject, outcomeOf, runnable, slotsFor, stoppable, streamedTurn, terminalLine} from './actionRules.js';
+import {TILES, answerIsLong, describeActions, failed, namesProject, outcomeOf, pictureRefusal, runnable, slotsFor, stoppable,
+    streamedTurn, terminalLine} from './actionRules.js';
 import {Bot} from './bot.js';
 import {ROOM, withRoom} from './botIcon.js';
 import {ChatView, CommandCard, answerMarkup, elapsed} from './chat.js';
@@ -25,7 +23,10 @@ import {answerPlain} from './format.js';
 import {VERTICAL, eventActor, iconSize, maximize, onUiScale, px, uiScale, unmaximize} from './compat.js';
 import {_, N_} from './i18n.js';
 import {plainBody} from './notifications.js';
-import {cornerClose, icon, iconButton, pillButton, revealClose, wrapLines} from './widgets.js';
+import {Surge} from './spring.js';
+import {screenshotAttachment} from './thumbnails.js';
+import {Reveal, glowMarkup, visibleLength} from './textGlow.js';
+import {cornerClose, icon, iconButton, pillButton, popIn, pressable, revealClose, wrapLines} from './widgets.js';
 
 
 /** Sizes in CSS pixels (see `px`). */
@@ -104,6 +105,8 @@ const MIC_FADE = 2;
 const LEVEL_RATE = 8;
 /** The glow's level when animations are off in GNOME: there, but still. */
 const STILL_LEVEL = 0.2;
+/** An answer whose first characters are these many of the last one's goes on from it; else it is another. */
+const ANSWER_SAME = 12;
 /** How much brighter the light is a moment as an answer arrives (see `_boost`). */
 const REPLY_BOOST = 0.7;
 /** Without the pointer moving for this long (s), the eyes wander on their own. */
@@ -219,8 +222,10 @@ export const VoiceView = GObject.registerClass({
         'type-requested': {},
         // A typed request, sent with Enter.
         'typed': {param_types: [GObject.TYPE_STRING]},
-        // Each frame: the animation's time (s) and level, to move the island's edge glow with.
-        'frame': {param_types: [GObject.TYPE_DOUBLE, GObject.TYPE_DOUBLE, GObject.TYPE_DOUBLE]},
+        // A typed request with pasted PNG images.
+        'typed-with-images': {param_types: [GObject.TYPE_STRING, GObject.TYPE_JSOBJECT]},
+        // Each frame: the animation's time (s), level, work and bloom, to move the island's edge glow with.
+        'frame': {param_types: [GObject.TYPE_DOUBLE, GObject.TYPE_DOUBLE, GObject.TYPE_DOUBLE, GObject.TYPE_DOUBLE]},
         // The + in the conversation, and Undo after it.
         'new-chat': {},
         'undo-new-chat': {},
@@ -252,12 +257,12 @@ export const VoiceView = GObject.registerClass({
 
         const row = new St.BoxLayout({style_class: 'isle-voice-row', x_expand: true, y_expand: true});
         this._face = new Face(look);
-        this._faceButton = new St.Button({
+        this._faceButton = pressable(new St.Button({
             style_class: 'isle-voice-orb',
             child: this._face,
             accessible_name: _('Speak'),
             y_align: Clutter.ActorAlign.CENTER,
-        });
+        }));
         this._faceButton.connect('clicked', () => this.emit(this.typing ? 'speak' : 'orb-clicked'));
         // Over an answer, under the pointer, a × on the face's corner puts it away, as an alert's does.
         this._pointerOn = false;
@@ -276,8 +281,8 @@ export const VoiceView = GObject.registerClass({
             y_align: Clutter.ActorAlign.CENTER, visible: false});
         heardRow.add_child(this._earlier);
         heardRow.add_child(this._heard);
-        this._heardButton = new St.Button({child: heardRow, style_class: 'isle-voice-heard-button', reactive: false,
-            x_align: Clutter.ActorAlign.START, accessible_name: _('Show the conversation')});
+        this._heardButton = pressable(new St.Button({child: heardRow, style_class: 'isle-voice-heard-button', reactive: false,
+            x_align: Clutter.ActorAlign.START, accessible_name: _('Show the conversation')}), {dims: true});
         this._heardButton.connect('clicked', () => this.openChat());
         // After +: the old conversation can come back for a moment.
         this._undo = new St.BoxLayout({style_class: 'isle-voice-undo', visible: false});
@@ -313,7 +318,7 @@ export const VoiceView = GObject.registerClass({
         // Ideas under an empty field, so what it can do is never a guess: one asks at once, one starts the words.
         this._ideas = new St.BoxLayout({style_class: 'isle-voice-ideas', visible: false});
         for (const [text, words, send] of IDEAS) {
-            const chip = new St.Button({label: _(text), style_class: 'isle-voice-idea', can_focus: true});
+            const chip = pressable(new St.Button({label: _(text), style_class: 'isle-voice-idea', can_focus: true}));
             chip.connect('clicked', () => {
                 this._entry.text = _(words);
                 this._entry.clutter_text.set_cursor_position(-1);
@@ -324,24 +329,29 @@ export const VoiceView = GObject.registerClass({
             this._ideas.add_child(chip);
         }
         // A typed request, instead of a spoken one (see `startTyping`).
+        /** The AI picked in Settings, as the field opened (the controller's): which pictures it takes. */
+        this.provider = '';
+        this._images = [];
+        this._attachments = new St.BoxLayout({style_class: 'isle-voice-attachments', x_align: Clutter.ActorAlign.START, visible: false});
         this._entry = new St.Entry({style_class: 'isle-voice-entry', hint_text: _('Ask anything…'), can_focus: true,
             x_expand: true, visible: false});
         const caret = this._entry.clutter_text;
         caret.connect('activate', () => this._send());
+        caret.connect('key-press-event', (_actor, event) => this._onEntryKeyPress(event));
         // Inside the field, as in Messages: a mic while it is empty (speak instead), Send once there are words.
         this._sendIcon = new St.Icon({gicon: icon('isle-mic-symbolic'), icon_size: iconSize(14)});
         this._sendButton = new St.Bin({style_class: 'isle-voice-send', reactive: true, child: this._sendIcon});
-        this._sendButton.set_pivot_point(0.5, 0.5);
         this._sendShows = null;
         this._entry.set_secondary_icon(this._sendButton);
         this._entry.connect('secondary-icon-clicked', () => {
-            if (this._entry.text.trim())
+            if (this._hasInput())
                 this._send();
             else
                 this.emit('speak');
         });
         caret.connect('text-changed', () => {
             this._micTarget = KEY_LEVEL;
+            this._showNote('');
             this._syncSend();
             this._syncIdeas();
         });
@@ -354,6 +364,7 @@ export const VoiceView = GObject.registerClass({
         };
         this._texts.add_child(this._undo);
         this._texts.add_child(this._heardButton);
+        this._texts.add_child(this._attachments);
         this._texts.add_child(this._entry);
         this._texts.add_child(this._ideas);
         this._texts.add_child(this._text);
@@ -371,10 +382,8 @@ export const VoiceView = GObject.registerClass({
             {accessibleName: _('Type instead')});
         this._stop = iconButton('isle-stop-symbolic', 'isle-voice-action isle-voice-stop', () => this.emit('stop'),
             {size: 12, accessibleName: _('Stop')});
-        for (const button of [this._typeButton, this._stop]) {
-            button.set_pivot_point(0.5, 0.5);
+        for (const button of [this._typeButton, this._stop])
             this._action.add_child(button);
-        }
         this._shownAction = null;
         row.add_child(this._action);
         // The conversation above the pill's row, when open; the row stays as it is below it.
@@ -410,6 +419,11 @@ export const VoiceView = GObject.registerClass({
         this._start = 0;
         this._lastTick = 0;
         this._flow = 0;
+        /** The answer in the pill ({text, turn, markup, shown}), or null, and how much of it still glows. */
+        this._answer = null;
+        this._reveal = new Reveal();
+        /** The light's burst as it opens (see `setActive`). */
+        this._bloom = new Surge();
         this.connect('destroy', () => this._timeline.stop());
         /** The parts shown at the last `fit`, so ones new since fade in. */
         this._shownParts = new Set();
@@ -449,7 +463,7 @@ export const VoiceView = GObject.registerClass({
         this._syncEarlier();
         // By the clock, not the animation's time: that starts over when the view opens again mid-request.
         if (WORKING.includes(state.phase) && !WORKING.includes(this._lastPhase ?? ''))
-            this._workingAt = Date.now() / 1000;
+            this._workingAt = this._stepAt = Date.now() / 1000;
         const newStep = step !== this._lastStep;
         if (newStep)
             this._stepAt = Date.now() / 1000;
@@ -457,8 +471,9 @@ export const VoiceView = GObject.registerClass({
         this._lastPhase = state.phase;
         // An answer's light Markdown shows as in the conversation; anything else as written.
         if (markdown) {
-            this._text.clutter_text.set_markup(answerMarkup(main));
+            this._showAnswer(main, state.turn ?? null);
         } else {
+            this._answer = null;
             this._text.clutter_text.use_markup = false;
             this._text.text = main;
         }
@@ -493,6 +508,29 @@ export const VoiceView = GObject.registerClass({
             this._text.visible && this.mapped && St.Settings.get().enable_animations)
             fadeIn(this._text);
         this._lastGroup = group;
+    }
+
+    // Its answer, as far as written: what is new since it last showed comes in its glow's colours, which the white
+    // then follows (see textGlow.js). Another answer starts over; one shown again, or with animations off, is white.
+    _showAnswer(text, turn) {
+        const before = this._answer;
+        const fresh = !before || turn !== before.turn || !text.startsWith(before.text.slice(0, ANSWER_SAME));
+        const markup = answerMarkup(text);
+        this._answer = {text, turn, markup};
+        this._reveal.extend(visibleLength(markup), fresh);
+        if (!this.mapped || !St.Settings.get().enable_animations)
+            this._reveal.finish();
+        this._paintAnswer();
+    }
+
+    /** Sets the answer's text, its newest words in colour while the white has not caught up. */
+    _paintAnswer() {
+        const {markup} = this._answer;
+        const shown = this._reveal.lit ? glowMarkup(markup, this._reveal.head, this._face.bot.palette?.glow) : markup;
+        if (shown === this._answer.shown)
+            return;
+        this._answer.shown = shown;
+        this._text.clutter_text.set_markup(shown);
     }
 
     // The command card as isled has it. Once over, it stays until the next request; in an open
@@ -587,8 +625,7 @@ export const VoiceView = GObject.registerClass({
     }
 
     /** Shows the conversation with nothing else of opening it (or hides it again), while the view is laid out ahead,
-     * out of sight (the controller's `_warmUp`): its rows' text is then made and placed before the assistant is
-     * opened on it, not in the frames it opens in. */
+     * out of sight (the controller's `_warmUp`). */
     warmChat(shown) {
         // Measured while still shown and styled, for `fit` to find when it opens.
         if (!shown && this._chat.visible)
@@ -670,28 +707,176 @@ export const VoiceView = GObject.registerClass({
         return Clutter.EVENT_PROPAGATE;
     }
 
-    /** Sends what was typed, unless it is blank. */
+    /** Whether there is text or at least one pasted image to send. */
+    _hasInput() {
+        return Boolean(this._entry.text.trim() || this._images.length > 0);
+    }
+
+    /** Intercepts Ctrl+V when the clipboard holds an image so it attaches instead of pasting nothing. */
+    _onEntryKeyPress(event) {
+        const state = event.get_state();
+        const ctrl = (state & Clutter.ModifierType.CONTROL_MASK) !== 0;
+        const other = (state & (Clutter.ModifierType.MOD1_MASK | Clutter.ModifierType.SUPER_MASK)) !== 0;
+        const keyval = event.get_key_symbol();
+        if (!ctrl || other || (keyval !== Clutter.KEY_v && keyval !== Clutter.KEY_V))
+            return Clutter.EVENT_PROPAGATE;
+        const clipboard = St.Clipboard.get_default();
+        const mimetypes = clipboard.get_mimetypes(St.ClipboardType.CLIPBOARD);
+        if (!mimetypes.includes('image/png'))
+            return Clutter.EVENT_PROPAGATE;
+        const textType = ['text/plain;charset=utf-8', 'text/plain'].find(type => mimetypes.includes(type));
+        this._pasteImageOrText(clipboard, textType);
+        return Clutter.EVENT_STOP;
+    }
+
+    async attachScreenshot(file) {
+        const refused = pictureRefusal(this.provider, this._images.length);
+        if (refused) {
+            this._showNote(refused);
+            return;
+        }
+        // Use the selected capture, never a later clipboard selection or a different draft.
+        const pending = this._captureRead = new Gio.Cancellable();
+        this._showNote(_('Attaching screenshot…'));
+        try {
+            const bytes = await screenshotAttachment(file, pending);
+            if (pending.is_cancelled() || !this.typing)
+                return;
+            const reason = pictureRefusal(this.provider, this._images.length, bytes.get_size());
+            if (reason)
+                this._showNote(reason);
+            else
+                this._addImage(bytes, bytes.get_data());
+        } catch {
+            if (!pending.is_cancelled() && this.typing)
+                this._showNote(_('Could not read the screenshot. Paste it with Ctrl+V instead.'));
+        } finally {
+            if (pending === this._captureRead)
+                this._captureRead = null;
+        }
+    }
+
+    _pasteImageOrText(clipboard, textType) {
+        const readImage = () => {
+            // An AI that can't read it, or a full field: said before the picture is even read.
+            const refused = pictureRefusal(this.provider, this._images.length);
+            if (refused) {
+                this._showNote(refused);
+                return;
+            }
+            clipboard.get_content(St.ClipboardType.CLIPBOARD, 'image/png', (_cb, bytes) => {
+                if (!this.typing || !bytes?.get_size())
+                    return;
+                const tooLarge = pictureRefusal(this.provider, this._images.length, bytes.get_size());
+                if (tooLarge) {
+                    this._showNote(tooLarge);
+                    return;
+                }
+                const data = bytes.get_data();
+                if (data)
+                    this._addImage(bytes, data);
+            });
+        };
+        if (!textType) {
+            readImage();
+            return;
+        }
+        clipboard.get_text(St.ClipboardType.CLIPBOARD, (_cb, text) => {
+            if (!this.typing)
+                return;
+            // Browser "Copy Image" puts the image URL in text/plain alongside image/png; prefer the image.
+            const address = !text || /^\s*(https?|data|file):\S*\s*$/.test(text);
+            if (address) {
+                readImage();
+            } else if (text) {
+                const caret = this._entry.clutter_text;
+                caret.delete_selection();
+                caret.insert_text(text, caret.get_cursor_position());
+            }
+        });
+    }
+
+    /** A line under the field about the last paste (why a picture can't go), until the next key or paste. */
+    _showNote(text) {
+        if (this._hint.text === text && this._hint.visible === Boolean(text))
+            return;
+        this._hint.text = text;
+        this._hint.visible = Boolean(text);
+        this.emit('size-changed');
+    }
+
+    _addImage(bytes, data) {
+        this._showNote('');
+        const entry = {bytes, data};
+        this._images.push(entry);
+        const card = new St.Widget({
+            style_class: 'isle-voice-attachment',
+            layout_manager: new Clutter.BinLayout(),
+            x_align: Clutter.ActorAlign.START,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        const thumb = new St.Icon({
+            gicon: Gio.BytesIcon.new(bytes),
+            icon_size: iconSize(44),
+            style_class: 'isle-voice-attachment-thumb',
+        });
+        card.add_child(thumb);
+        const remove = iconButton('isle-close-symbolic', 'isle-voice-attachment-remove', () => {
+            const idx = this._images.indexOf(entry);
+            if (idx >= 0)
+                this._images.splice(idx, 1);
+            card.destroy();
+            this._showNote('');
+            this._attachments.visible = this._images.length > 0;
+            this._syncSend();
+            this._syncIdeas();
+            this.emit('size-changed');
+            if (this.typing)
+                this._entry.grab_key_focus();
+        }, {size: 10, accessibleName: _('Remove image')});
+        onUiScale(remove, scale => remove.set_translation(16 * scale, -16 * scale, 0));
+        card.add_child(remove);
+        this._attachments.add_child(card);
+        this._attachments.visible = true;
+        this._syncSend();
+        this._syncIdeas();
+        this.emit('size-changed');
+    }
+
+    _clearImages() {
+        this._captureRead?.cancel();
+        this._captureRead = null;
+        this._images = [];
+        this._attachments.destroy_all_children();
+        this._attachments.visible = false;
+    }
+
+    /** Sends what was typed (and any pasted images), unless both are blank. */
     _send() {
+        if (this._captureRead)
+            return;
         const text = this._entry.text.trim();
-        if (text)
+        this._showNote('');
+        if (this._images.length > 0) {
+            const images = this._images.map(item => item.data);
+            this._clearImages();
+            this.emit('typed-with-images', text, images);
+        } else if (text) {
             this.emit('typed', text);
+        }
     }
 
     // Dim until there is something to send.
-    // The mic while the field is empty, Send once there are words; the new one pops in.
+    // The mic while the field is empty, Send once there are words or images; the new one pops in.
     _syncSend() {
-        const shows = this._entry.text.trim() ? 'send' : 'mic';
+        const shows = this._hasInput() ? 'send' : 'mic';
         if (shows === this._sendShows)
             return;
         this._sendShows = shows;
         this._sendIcon.gicon = icon(shows === 'send' ? 'isle-send-symbolic' : 'isle-mic-symbolic');
         this._sendButton.style_class = shows === 'send' ? 'isle-voice-send' : 'isle-voice-send isle-voice-send-mic';
         this._sendButton.accessible_name = shows === 'send' ? _('Send') : _('Speak instead');
-        if (!St.Settings.get().enable_animations || !this._sendButton.mapped)
-            return;
-        this._sendButton.remove_all_transitions();
-        this._sendButton.set({scale_x: 0.6, scale_y: 0.6});
-        this._sendButton.ease({scale_x: 1, scale_y: 1, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+        popIn(this._sendButton);
     }
 
     /** The steps done, a tick each; one just done fades in. */
@@ -766,15 +951,15 @@ export const VoiceView = GObject.registerClass({
     startTyping(initial = '', card = null) {
         this._dropEndedCard(card);
         this._phase = 'typing';
-        // As isled has it now: opened again by typing, a card left from before (closed while it ran, the island
-        // drew no more of it) showed "Running · 0:01" long after its command ended. One that waits or runs shows
-        // fresh, one that ended goes, as `_dropEndedCard` just marked it.
+        // As isled has it now: opened again by typing, a card left from before (closed while it ran, the island drew no
+        // more of it) showed "Running · 0:01" long after its command ended.
         this._syncCard(card);
         this._syncClose();
         // A new request: the steps and working time of one still at work when the field opened are not its.
         this._lastPhase = 'typing';
         this._lastStep = null;
         this._steps = [];
+        this._clearImages();
         this._entry.text = initial;
         this._entry.show();
         this._text.hide();
@@ -792,6 +977,7 @@ export const VoiceView = GObject.registerClass({
 
     /** Hides the field; the answer line comes back. */
     stopTyping() {
+        this._clearImages();
         this._entry.hide();
         this._text.show();
         this._syncIdeas();
@@ -799,7 +985,7 @@ export const VoiceView = GObject.registerClass({
 
     // The ideas show while the field is empty, until something is asked in this conversation.
     _syncIdeas() {
-        const shown = this.typing && !this._entry.text && !this._history.length;
+        const shown = this.typing && !this._entry.text && this._images.length === 0 && !this._history.length;
         if (shown === this._ideas.visible)
             return;
         this._ideas.visible = shown;
@@ -814,11 +1000,8 @@ export const VoiceView = GObject.registerClass({
         this._shownAction = button;
         for (const other of [this._typeButton, this._stop])
             other.visible = other === button;
-        if (!button || !St.Settings.get().enable_animations)
-            return;
-        button.remove_all_transitions();
-        button.set({opacity: 0, scale_x: 0.6, scale_y: 0.6});
-        button.ease({opacity: 255, scale_x: 1, scale_y: 1, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+        if (button)
+            popIn(button);
     }
 
     /** Keeps the steps of the request being worked on; a new request starts the list over. */
@@ -878,8 +1061,8 @@ export const VoiceView = GObject.registerClass({
         const scale = uiScale();
         const width = this.preferredWidth - (TEXT_INSET - (this._action.visible || this._card.visible ? 0 : ACTION_SIZE + 12)) * scale;
         // Measured per label: the box's own answer is the size set below.
-        const parts = [this._undo, this._heardButton, this._entry, this._ideas, this._text, this._card, this._stepsBox, this._still,
-            this._hint, this._signIn, this._setUp];
+        const parts = [this._undo, this._heardButton, this._attachments, this._entry, this._ideas, this._text, this._card,
+            this._stepsBox, this._still, this._hint, this._signIn, this._setUp];
         // Every step counted first: those a card hid last time may fit now (see `_fitCard`).
         this._stepsBox.get_children().forEach(step => step.show());
         let natural = parts.filter(part => part.visible).reduce((sum, part) => sum + part.get_preferred_height(width)[1], 0);
@@ -894,9 +1077,12 @@ export const VoiceView = GObject.registerClass({
             most = Math.max(most, Math.min(natural + ROW_PADDING * scale, CARD_TALLEST * scale));
         // Set outright: the row kept an earlier, shorter height for them.
         this._texts.set_size(width, Math.min(natural, most - ROW_PADDING * scale));
-        // Beside a line or two it sits in the middle; beside more, level with the first line.
+        // Beside a line or two it sits in the middle; beside more, level with the first line —
+        // or at the bottom beside the text field when pasted images sit above it.
         this._lead.y_align = this._action.y_align =
-            natural > (FACE_SIZE + 8) * scale ? Clutter.ActorAlign.START : Clutter.ActorAlign.CENTER;
+            this.typing && this._attachments.visible ? Clutter.ActorAlign.END
+            : natural > (FACE_SIZE + 8) * scale ? Clutter.ActorAlign.START
+            : Clutter.ActorAlign.CENTER;
         const row = Math.round(Math.min(most, Math.max(MIN_HEIGHT * scale, natural + ROW_PADDING * scale)));
         this._row.height = row;
         if (!this.chatOpen)
@@ -942,10 +1128,13 @@ export const VoiceView = GObject.registerClass({
             this._lastTick = 0;
             this._face.restart();
             if (St.Settings.get().enable_animations) {
+                // Opening: the light bursts up from the bottom edge, then settles round it.
+                this._bloom.reset();
+                this._bloom.kick();
                 this._timeline.start();
             } else {
                 this._face.queue_repaint();
-                this.emit('frame', 0, STILL_LEVEL, 0);
+                this.emit('frame', 0, STILL_LEVEL, 0, 0);
             }
         } else if (!active) {
             this._timeline.stop();
@@ -1008,13 +1197,15 @@ export const VoiceView = GObject.registerClass({
         this._face.step(t);
         this._face.queue_repaint();
         this._card.tick(t);
+        if (this._answer && this._reveal.step(dt))
+            this._paintAnswer();
         this._syncStill();
         // A little faster while it thinks; summed up, so a change of speed never makes the glow jump.
         const speed = WORKING.includes(this._phase) ? 1.6 : 1;
         this._flow += dt * speed;
         // While it works, the light's streaks shine brighter as they run round; eased, so it never jumps.
         this._work = (this._work ?? 0) + ((WORKING.includes(this._phase) ? 1 : 0) - (this._work ?? 0)) * (1 - Math.exp(-dt * 3));
-        this.emit('frame', this._flow, this._level, this._work);
+        this.emit('frame', this._flow, this._level, this._work, this._bloom.step(dt));
     }
 });
 

@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// Usage: how much of each AI plan's limits is used (Claude, ChatGPT as Codex saw it, Grok), a bar per
-// limit. One provider at a time, scrolled through like a widget stack, or all on the page at once (Settings), in
-// the order chosen there; no tab without any.
-
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -29,8 +25,7 @@ const own = id => id.split('-')[0];
 const FALLBACK = Palette.BLUE;
 
 /** With every plan on the page, Antigravity's pools as one plan: a limit for each pool, the one most used of its
- * windows, named short enough for a column ("Gemini 5h", "Claude/GPT wk"); one at a time, each pool keeps its own
- * card with every window. */
+ * windows, named short enough for a column ("Gemini 5h", "Claude/GPT wk"); one at a time. */
 function grouped(providers) {
     const pools = providers.filter(provider => own(provider.id) === 'agy' && provider.windows.length);
     if (pools.length < 2)
@@ -61,10 +56,11 @@ const FILL_MS = 500;
 const css = ([r, g, b], alpha = 1) => `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
 
 /** Each provider's logo (icons/), shown by its name. */
-const LOGOS = {claude: 'isle-claude', codex: 'isle-openai', grok: 'isle-grok', agy: 'isle-agy'};
+const LOGOS = {claude: 'isle-claude', codex: 'isle-openai', grok: 'isle-grok', agy: 'isle-agy',
+    opencode: 'isle-opencode', qwen: 'isle-qwen'};
 
-/** The provider's logo, or a dot of its colour for one without. */
-function mark(id, size = 18) {
+/** The provider's logo, or a dot of its colour for one without (Home's card shows them too). */
+export function mark(id, size = 18) {
     if (LOGOS[own(id)])
         return new St.Icon({gicon: icon(LOGOS[own(id)]), icon_size: iconSize(size), style_class: 'isle-usage-logo', y_align: Clutter.ActorAlign.CENTER});
     const dot = new St.Widget({style_class: 'isle-usage-mark', y_align: Clutter.ActorAlign.CENTER});
@@ -73,7 +69,7 @@ function mark(id, size = 18) {
 }
 
 // A limit's bar: the fill is `share` (0..1) of the width, times `sweep` as it grows in.
-const Bar = GObject.registerClass({
+export const Bar = GObject.registerClass({
     Properties: {
         'sweep': GObject.ParamSpec.double('sweep', null, null, GObject.ParamFlags.READWRITE, 0, 1, 1),
     },
@@ -119,7 +115,7 @@ const Bar = GObject.registerClass({
 export const UsagePage = GObject.registerClass(
 class UsagePage extends Page {
     /** `height` is the expanded island's page height. */
-    _init(daemon, {height}) {
+    _init(daemon, settings, {height}) {
         super._init(daemon, {
             style_class: 'isle-page isle-usage',
             layout_manager: new Clutter.BinLayout(),
@@ -127,6 +123,7 @@ class UsagePage extends Page {
             reactive: true,
         });
         this.name = 'usage';
+        this._settings = settings;
         this._marks = {...MARKS};
         this._order = PROVIDER_ORDER;
         this._layout = 'single';
@@ -151,9 +148,30 @@ class UsagePage extends Page {
 
     /** As isled last read them, in the order Settings gives (one it does not know goes last). */
     _providers() {
-        // Antigravity's pools ("agy-argon") go with it, in the order isled gives them.
+        if (!this._settings.get_boolean('usage-enabled'))
+            return [];
+        // Antigravity's pools ("agy-argon") go with it, in the order isled gives them. OpenCode and Qwen Code go as
+        // soon as their switch is off, before isled reads again.
         const place = id => (this._order.indexOf(own(id)) + 1) || this._order.length + 1;
-        return [...this.daemon.state.usage?.providers ?? []].sort((a, b) => place(a.id) - place(b.id));
+        return (this.daemon.state.usage?.providers ?? [])
+            .filter(({id}) => (id !== 'opencode' && id !== 'qwen') || this._settings.get_boolean(`usage-${id}`))
+            .sort((a, b) => place(a.id) - place(b.id));
+    }
+
+    /** For Home's card, each plan in this page's order with its most used limit: `{id, name, share, level, accent}`,
+     * coloured as this page colours it. */
+    summary() {
+        return grouped(this._providers()).filter(provider => provider.windows.length).map(provider => {
+            const most = provider.windows.reduce((a, b) => (b.percent > a.percent ? b : a));
+            const shown = Math.round(Math.max(0, Math.min(100, most.percent)));
+            return {id: provider.id, name: provider.name, share: shown / 100, percent: shown,
+                level: this._level(shown), accent: ACCENTS[own(provider.id)] ?? FALLBACK};
+        });
+    }
+
+    /** A limit's colour by the share shown: 'normal', 'warn' past Settings' warning, 'critical' near its end. */
+    _level(shown) {
+        return shown >= this._marks.critical ? 'critical' : shown >= this._marks.warn ? 'warn' : 'normal';
     }
 
     /** Whether every provider is on the page at once: asked for in Settings, and with more than one to show. */
@@ -239,8 +257,16 @@ class UsagePage extends Page {
 
     /** Each dot jumps to its provider. */
     _updateDots(count, index) {
-        this._dots.destroy_all_children();
         this._dots.visible = count > 1;
+        // The same ones: the lit one fades to its neighbour.
+        if (count > 1 && this._dots.get_n_children() === count) {
+            this._dots.get_children().forEach((dot, i) => {
+                dot.style_class = `isle-usage-dot${i === index ? ' shown' : ''}`;
+                dot.accessible_name = this._providers()[i].name;
+            });
+            return;
+        }
+        this._dots.destroy_all_children();
         if (count < 2)
             return;
         for (let i = 0; i < count; i++) {
@@ -338,7 +364,10 @@ class UsagePage extends Page {
     /** One provider's card: logo, name, plan and freshness, then up to three limits. */
     _content(provider) {
         const accent = ACCENTS[own(provider.id)] ?? FALLBACK;
-        const content = new St.BoxLayout({...VERTICAL, style_class: 'isle-usage-content', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        // At the top under the header, as every page's content, however little there is (a bin aligns only a child
+        // that expands).
+        const content = new St.BoxLayout({...VERTICAL, style_class: 'isle-usage-content', x_expand: true, y_expand: true,
+            y_align: Clutter.ActorAlign.START});
 
         // The provider, its plan, and how fresh the numbers are (or what is wrong).
         const head = new St.BoxLayout({style_class: 'isle-usage-head'});
@@ -358,8 +387,12 @@ class UsagePage extends Page {
         const limits = new St.BoxLayout({...VERTICAL, style_class: 'isle-usage-limits'});
         for (const window of provider.windows.slice(0, 3))
             limits.add_child(this._limit(window, accent));
-        if (provider.windows.length === 0)
-            limits.add_child(label(words(provider.empty) || _('No limits reported yet'), 'isle-usage-empty'));
+        if (provider.windows.length === 0) {
+            const empty = label(words(provider.empty) || _('No limits reported yet'), 'isle-usage-empty');
+            empty.clutter_text.line_wrap = true;
+            empty.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+            limits.add_child(empty);
+        }
         content.add_child(limits);
         return content;
     }
@@ -373,8 +406,10 @@ class UsagePage extends Page {
     _limitsOf(provider, where, accent) {
         const windows = provider.windows.slice(0, MAX_LIMITS);
         if (!windows.length) {
-            const empty = label(words(provider.empty) || _('No limits reported yet'), 'isle-usage-empty', {x_expand: true,
-                y_align: Clutter.ActorAlign.CENTER});
+            // Nothing read and a reason why ("Could not read the OpenCode quota"): the reason, as one card's stamp says.
+            const warning = !provider.empty && provider.note && !provider.note.startsWith('As of');
+            const empty = label(words(provider.empty) || (warning ? words(provider.note) : _('No limits reported yet')),
+                `isle-usage-empty${warning ? ' warning' : ''}`, {x_expand: true, y_align: Clutter.ActorAlign.CENTER});
             empty.clutter_text.ellipsize = Pango.EllipsizeMode.END;
             return [empty];
         }
@@ -385,7 +420,7 @@ class UsagePage extends Page {
     _rows(providers) {
         const roomy = this._roomy(providers.length);
         const rows = new St.BoxLayout({...VERTICAL, style_class: `isle-usage-rows${roomy ? ' roomy' : ''}`, x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER});
+            y_expand: true, y_align: Clutter.ActorAlign.START});
         for (const provider of providers) {
             const row = new St.BoxLayout({style_class: 'isle-usage-row', x_expand: true});
             const who = new St.BoxLayout({style_class: 'isle-usage-who', width: px(NAME_WIDTH), y_align: Clutter.ActorAlign.CENTER});
@@ -409,7 +444,8 @@ class UsagePage extends Page {
     /** Every provider a column, as wide as the others: its logo, name and plan, its limits below. */
     _columns(providers) {
         const roomy = this._roomy(providers.length);
-        const columns = new St.BoxLayout({style_class: 'isle-usage-columns', x_expand: true, y_align: Clutter.ActorAlign.START});
+        const columns = new St.BoxLayout({style_class: 'isle-usage-columns', x_expand: true, y_expand: true,
+            y_align: Clutter.ActorAlign.START});
         columns.layout_manager.homogeneous = true;
         for (const provider of providers) {
             const column = new St.BoxLayout({...VERTICAL, style_class: 'isle-usage-column', x_expand: true});
@@ -428,14 +464,12 @@ class UsagePage extends Page {
         return columns;
     }
 
-    // A limit: its name, then when it resets and its share; the bar below. With every provider on the page (`where`
-    // a 'row' or a 'column', '-roomy' with room to spare) it is smaller, and says when it resets only with room:
-    // in a row under its bar, in a column beside its share.
+    // A limit: its name, then when it resets and its share; the bar below.
     _limit({label: name, percent, resets_at_ms: resetsAt}, accent, where = 'single') {
         const used = Math.max(0, Math.min(100, percent));
         // Its colour from the number shown: "80%" is never left white for a 79.6.
         const shown = Math.round(used);
-        const level = shown >= this._marks.critical ? 'critical' : shown >= this._marks.warn ? 'warn' : 'normal';
+        const level = this._level(shown);
         const single = where === 'single';
         const limit = new St.BoxLayout({...VERTICAL, style_class: 'isle-usage-limit', x_expand: true});
         const line = new St.BoxLayout({style_class: 'isle-usage-line'});

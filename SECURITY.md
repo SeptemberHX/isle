@@ -7,8 +7,8 @@ reporting.
 
 | Version | Supported |
 |---|---|
-| 1.8.x | Yes |
-| 1.7.x and older | No |
+| 1.9.x | Yes |
+| 1.8.x and older | No |
 
 ## Reporting a vulnerability
 
@@ -45,13 +45,15 @@ connects to the network only for these:
 | What | Where to | What is sent |
 |---|---|---|
 | Synced lyrics | [LRCLIB](https://lrclib.net) (`lrclib.net/api`) | The playing song's title, artist, album and length, once per song (then cached) |
-| Synced lyrics, only with Settings → Alerts → Lyrics from NetEase too (off by default) | NetEase Cloud Music (`music.163.com/api`, its public web API) | The playing song's title and artist, and then the id NetEase gives the song, once per song LRCLIB has no lyrics for (then cached) |
+| Synced lyrics, only with Settings → Pages → Music → Lyrics from NetEase too (off by default) | NetEase Cloud Music (`music.163.com/api`, its public web API) | The playing song's title and artist, and then the id NetEase gives the song, once per song LRCLIB has no lyrics for (then cached) |
 | Cover art | The address the music player gives for the song's cover | A plain download of that picture, once per song (then cached) |
 | Claude plan usage | `api.anthropic.com/api/oauth/usage` | Claude Code's own sign-in token, read from Claude Code's credentials; Isle never signs in or refreshes it. Off when AI usage, or Claude in it, is turned off |
 | ChatGPT plan usage | `chatgpt.com/backend-api/wham/usage` | Codex's own sign-in token and account id, read from Codex's `auth.json`; Isle never signs in or refreshes it. Off when AI usage, or ChatGPT in it, is turned off |
 | Antigravity plan usage, only with Settings → AI Usage → Antigravity (off by default) | Google, by the official `agy` itself (`agy --print /usage`), run in Isle's own home for agy with your agy sign-in | Whatever agy sends to read its own quota; Isle reads only its answer and never your token. Asked only when the Usage page opens, at most every 30 minutes |
 | Grok plan usage | Grok's own billing (`cli-chat-proxy.grok.com/v1`, or the address set in Grok's own config; https only) | Grok's own sign-in token and user id, read from Grok's sign-in; Isle never signs in or refreshes it. Off when AI usage, or Grok in it, is turned off |
-| Voice assistant | The AI command-line app you picked (Claude Code, Codex, Antigravity, Grok, opencode or Pi), which sends it to its own service under your plan (opencode and Pi: to the provider of the model picked, under your own key or subscription) | The text of your request (speech is turned into text on this computer), the context it needs (time, open apps and windows, reminders and events, which Linux and package managers this is), the output of the checks and commands it runs for you (with keys, tokens and passwords blanked), the conversation so far and, only if you allow it, the selected text or your notifications |
+| OpenCode Go plan usage | OpenCode, by the official `opencode` itself (`opencode api experimental.usage.limits`, run without your project's config), or `opencode.ai/inference/go/v1/usage` with the Go API key opencode keeps | Whatever opencode sends to read its own limits; with the Go key, that key alone. Isle never signs in or refreshes it. Every 5 minutes at most while AI usage and OpenCode in it are on |
+| Qwen Code plan usage | Alibaba Cloud Model Studio, by the official Bailian CLI (`bl usage token-plan` or `bl usage coding-plan`), only when Qwen Code is set up for a Token Plan or Coding Plan | Whatever `bl` sends with its own sign-in to read the plan's quota; Isle reads only its answer and never the sign-in. Every 5 minutes at most while AI usage and Qwen Code in it are on |
+| Voice assistant | The AI command-line app you picked (Claude Code, Codex, Antigravity, Grok, opencode or Pi), which sends it to its own service under your plan (opencode and Pi: to the provider of the model picked, under your own key or subscription) | The text of your request (speech is turned into text on this computer), any PNG images you paste into it (Claude Code, Codex and opencode only), the context it needs (time, open apps and windows, reminders and events, which Linux and package managers this is), the output of the checks and commands it runs for you (with keys, tokens and passwords blanked), the conversation so far and, only if you allow it, the selected text or your notifications |
 | Web search by the assistant | Whatever the AI's own web search and page reading reach; opencode searches with [Exa](https://exa.ai) (`mcp.exa.ai`), as opencode does for its own models, and reads no pages itself | Search words and page addresses the AI chooses for your request |
 | Package checks by the assistant | Your package managers' own servers (npm's registry, Snap and Flatpak stores, dnf's mirrors) | Package names it looks up, when a check like `npm view codex` or `snap find vlc` asks them |
 | Song check | `open.spotify.com/oembed` | A Spotify link the AI suggested, to check it exists before playing it |
@@ -72,7 +74,9 @@ Codex's own logs on this computer, with no network at all.
   (readable by you only). The conversation is deleted, with the AI's own
   copy of it, at midnight at the latest (or after 30 minutes or 2 hours
   quiet, as set in Settings), on **+**, and on **Clear the conversation
-  now**. opencode keeps Isle's copy in `~/.local/share/isle/opencode`, apart
+  now**; pasted images, as sent (scaled down to 2576 px at most) and with a
+  small thumbnail, live in `~/.local/share/isle/chat-images` (readable by you
+  only) until no conversation refers to them, and are deleted with it. opencode keeps Isle's copy in `~/.local/share/isle/opencode`, apart
   from your own opencode's, and its models list in `~/.cache/isle/opencode`;
   Pi keeps Isle's in `~/.local/share/isle/pi/sessions`, apart from your own.
 - Logs of the commands the assistant ran for you, in
@@ -328,8 +332,8 @@ Areas where a report is especially welcome:
   hidden or private files, or gain root without GNOME's password dialog.
 - The AI agents' hooks: a way for another program to answer an agent's
   permission, or to read what the agents ask.
-- The AI usage page: a sign-in token (Claude Code's, Codex's or Grok's) sent
-  anywhere but its own service, or written anywhere.
+- The AI usage page: a sign-in token (Claude Code's, Codex's, Grok's or an
+  OpenCode Go key) sent anywhere but its own service, or written anywhere.
 - The calendar: an event sent to a calendar you didn't pick, or one you
   deleted in Isle left in your account's calendar.
 - The clipboard history in `~/.local/share/isle`: copies kept from apps on

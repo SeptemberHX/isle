@@ -122,7 +122,7 @@ is a file in `po/`, compiled into the extension's `locale/` by `install.sh` and 
 - When `main` moves on, rebase on it rather than merging it in.
 - For visual changes, include screenshots, and try them on GNOME 46 and the
   newest GNOME Shell (nested, or in a virtual machine). Pictures in the
-  README are webp, cropped to the island in its glass look, in `docs/images/`.
+  README are webp, cropped to the island in its Crystal look, in `docs/images/`.
 - Your commits keep your name. What ships is credited in the changelog
   ("Thanks to @you") and you are listed under
   [Contributors](README.md#contributors) in the README.

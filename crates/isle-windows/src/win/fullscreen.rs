@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! Whether an app or a game is full screen on the island's display: then the island goes, so nothing of Isle is
-//! ever over a game or a video. Asked of Windows itself, never by looking inside other programs: Isle registers as
-//! an app bar only to hear Windows say "full screen" (it reserves no room), and hears which window comes to the
-//! front from outside it (no hook in any other process, no DLL anywhere: nothing an anti-cheat minds).
-
-use windows::Win32::Foundation::{HWND, LPARAM, RECT};
+use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
 };
@@ -17,8 +12,8 @@ use windows::Win32::UI::Shell::{
     SHQueryUserNotificationState,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EVENT_SYSTEM_FOREGROUND, GWL_STYLE, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW,
-    GetWindowRect, IsZoomed, PostMessageW, WINEVENT_OUTOFCONTEXT, WS_CAPTION, WS_THICKFRAME,
+    EVENT_SYSTEM_FOREGROUND, GWL_STYLE, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect,
+    IsZoomed, PostMessageW, WINEVENT_OUTOFCONTEXT, WS_CAPTION, WS_THICKFRAME,
 };
 
 /// What Windows sends the island's window: app-bar news (full screen on or off) and a window come to the front.
@@ -101,9 +96,8 @@ impl Fullscreen {
         }
     }
 
-    /// Whether the window in front reaches the top of the island's display under it (maximized, snapped, or moved
-    /// up there), as GNOME's auto-hide "windows" asks; never a full-screen one (it hides the island anyway), the
-    /// desktop, the taskbar, or Isle's own.
+    /// Whether the window in front reaches the top of the island's display under it (maximized, snapped, or moved up
+    /// there), as GNOME's auto-hide "windows" asks; never a full-screen one (it hides the island anyway), the desktop.
     pub fn reaches_top(&self, left: i32, right: i32) -> bool {
         let front = unsafe { GetForegroundWindow() };
         if front.0.is_null() || front == self.hwnd || is_desktop(front) || self.now() {
@@ -137,9 +131,8 @@ impl Fullscreen {
         rect.top <= work.top + 8 && rect.left < right && rect.right > left && rect.bottom > work.top
     }
 
-    /// Whether what is full screen has the display to itself (a game in exclusive full screen, a presentation):
-    /// nothing of Isle's may then be on it at all, not even a strip waiting for the pointer, which Windows would
-    /// have to draw over the game.
+    /// Whether what is full screen has the display to itself (a game in exclusive full screen, a presentation): nothing
+    /// of Isle's may then be on it at all, not even a strip waiting for the pointer.
     pub fn exclusive(&self) -> bool {
         let state = unsafe { SHQueryUserNotificationState() };
         super::island::frames::event(&format!("Windows' notification state {state:?}"));
@@ -170,8 +163,7 @@ impl Fullscreen {
         let on_display =
             display_rect(unsafe { MonitorFromWindow(front, MONITOR_DEFAULTTONEAREST) }) == display;
         // A game in exclusive full screen, or Windows' "busy" (an app full screen): Windows says so for the whole
-        // computer, so only when the window in front is on the island's display (a video full screen on another
-        // display leaves the island where it is).
+        // computer, so only when the window in front is on the island's display.
         if known && matches!(state, QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_BUSY) && on_display {
             return true;
         }
@@ -243,22 +235,18 @@ fn display_rect(monitor: HMONITOR) -> RECT {
     info.rcMonitor
 }
 
-/// The desktop and the taskbar cover the display too, but are not full screen.
+/// The desktop, the taskbar and the shell's moments (the previews of an app's windows cover the display in a window
+/// of their own) cover the display too, but are not full screen.
 fn is_desktop(window: HWND) -> bool {
-    let mut name = [0u16; 64];
-    let length = unsafe { GetClassNameW(window, &mut name) } as usize;
-    let name = String::from_utf16_lossy(&name[..length.min(name.len())]);
-    matches!(
-        name.as_str(),
-        "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd"
-    )
+    super::apps::is_shell_window(window)
 }
 
 /// A window came to the front: the island looks again, on its own thread's turn.
+/// The window Windows says came is told along (`WPARAM`): asked later, the one in front may already be another.
 unsafe extern "system" fn foreground_changed(
     _hook: HWINEVENTHOOK,
     _event: u32,
-    _window: HWND,
+    window: HWND,
     _object: i32,
     _child: i32,
     _thread: u32,
@@ -268,7 +256,7 @@ unsafe extern "system" fn foreground_changed(
         let _ = PostMessageW(
             Some(ISLAND),
             FOREGROUND_MESSAGE,
-            Default::default(),
+            WPARAM(window.0 as usize),
             LPARAM(0),
         );
     }

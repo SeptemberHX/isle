@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// What the Timer page sets and how, and how much of a phase is left, kept apart so tests run it anywhere (tests/).
+import {N_, _} from './i18n.js';
 
-import {N_} from './i18n.js';
-
-/** The numbers the Timer page sets, in the order of its rows (isled's config keys), with their limits. `held`: a
- * phase's length, which holds still from Start until Reset; how many sessions make a round only counts once a session
- * ends, so it may change meanwhile. Isle for Windows has the same (crates/isle-windows/src/timer.rs, `Length`). */
+/** The numbers the Timer page sets, in the order of its rows (isled's config keys), with their limits. */
 export const LENGTHS = [
     {key: 'focus_minutes', label: N_('Work'), min: 1, max: 180, held: true,
         field: N_('Set work minutes'), less: N_('Shorter work'), more: N_('Longer work')},
@@ -24,6 +20,47 @@ export const SWITCHES = [
     {key: 'auto_start_breaks', label: N_('Auto-start breaks')},
     {key: 'auto_start_focus', label: N_('Auto-start focus')},
 ];
+
+/** One tap sets work and break together (minutes), as "More" lists them; any other pair is "Custom". */
+export const PRESETS = [
+    {focus_minutes: 25, short_break_minutes: 5},
+    {focus_minutes: 50, short_break_minutes: 10},
+    {focus_minutes: 90, short_break_minutes: 15},
+];
+
+/** A preset's name: "25 / 5". */
+export function presetName(preset) {
+    return `${preset.focus_minutes} / ${preset.short_break_minutes}`;
+}
+
+/** Which preset `config` holds, by its place in `PRESETS`; -1 for any other pair ("Custom") or none yet. */
+export function presetOf(config) {
+    return PRESETS.findIndex(preset => Object.keys(preset).every(key => config?.[key] === preset[key]));
+}
+
+/** Where the timer is among the work sessions before a long break (isled's State): `total` of them, `done`
+ * finished, and `now` the one it is in or just finished, from 1. `working` while that one is still to finish. */
+export function roundOf(state) {
+    const total = Math.max(1, state?.sessions_before_long_break ?? 4);
+    const done = Math.min(total, Math.max(0, state?.completed_sessions ?? 0));
+    const working = !state || state.phase === 'idle' || state.phase === 'focus';
+    return {total, done, working, now: Math.min(total, working ? done + 1 : Math.max(1, done))};
+}
+
+/** The line under the round: before a session, its lengths; in one, what comes and when this ends (`endsAt`, a
+ * time of day, while it runs). */
+export function roundNote(state, config, endsAt) {
+    const idle = !state || state.phase === 'idle';
+    if (idle) {
+        if (!config)
+            return '';
+        return _('{focus} min focus · {rest} min break', {focus: config.focus_minutes, rest: config.short_break_minutes});
+    }
+    const what = state.phase === 'focus'
+        ? config ? _('{minutes} min break next', {minutes: config.short_break_minutes}) : _('Focus')
+        : state.phase === 'long_break' ? _('Long break') : _('Break');
+    return `${what} · ${state.running && endsAt ? _('ends {time}', {time: endsAt}) : _('paused')}`;
+}
 
 /** The minutes typed in `text`, kept to `min`..`max`; null when it holds no number. */
 export function typedMinutes(text, min, max) {

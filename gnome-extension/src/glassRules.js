@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// Where the glass is blurred, kept apart so tests run it anywhere (tests/).
-
 /** While the island shrinks, its frame is let go of only once this much (stage pixels, on a side) has come free: each
  * new frame blurs again, and following the island every frame cost a closing a third more work. */
 const SHRINK_STEP = 16;
@@ -29,15 +27,8 @@ function near(a, b, slack) {
         Math.abs(a.x + a.width - (b.x + b.width)) <= slack && Math.abs(a.y + a.height - (b.y + b.height)) <= slack;
 }
 
-/**
- * The frame the glass is blurred over, in whole stage pixels: where the island will rest (`rest`), where it is now
- * (`now`), and, while it grows, as far as it may overshoot (`reach`); `slow` once its springs are slowing to rest. While it moves, the frame it had (`kept`) is held
- * while that reaches past those by less than `SHRINK_STEP`, so an opening blurs once at the size it opens to with room
- * for the overshoot, and a closing blurs again only every so often; it is let go of once the island is within a pixel
- * of where it rests. So the frame does not change as the springs settle: Shell's blur would be made again, at another
- * resolution past 256 px (`MIN_DOWNSCALE_SIZE`) and with other edges, and the whole glass would change once after the
- * island stopped.
- */
+/** The frame the glass is blurred over, in whole stage pixels: where the island will rest (`rest`), where it is now
+ * (`now`), and, while it grows, as far as it may overshoot (`reach`); `slow` once its springs are slowing to rest. */
 export function backdropFrame({rest, now, kept = null, moving, reach = rest, slow = true}) {
     const needed = union(rest, now);
     if (!moving)
@@ -61,4 +52,26 @@ export function lensShare(band, width, height) {
     if (!(band > 0))
         return 1;
     return Math.max(0, Math.min(1, LENS_SHARE * Math.min(width, height) / band));
+}
+
+/** How many times smaller than the screen the glass is blurred, by its blur's `radius`: what a blur that wide leaves
+ * is the same, for a fraction of the pixels. GNOME's blur halves its own only past 12 px and 256 px on both sides, which
+ * the island and the dock mostly are not. */
+export function blurShrink(radius) {
+    if (radius >= 24)
+        return 4;
+    return radius >= 12 ? 2 : 1;
+}
+
+/** `frame` out to whole steps of `shrink` stage pixels, so what is behind keeps to the same small pixels wherever the
+ * frame is, and does not shimmer as it moves. */
+export function shrunkFrame({x, y, width, height}, shrink) {
+    const left = Math.floor(x / shrink) * shrink, top = Math.floor(y / shrink) * shrink;
+    return {x: left, y: top, width: Math.ceil((x + width) / shrink) * shrink - left,
+        height: Math.ceil((y + height) / shrink) * shrink - top};
+}
+
+/** Whether `a` and `b` ({x, y, width, height}) share any pixel. */
+export function overlaps(a, b) {
+    return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }

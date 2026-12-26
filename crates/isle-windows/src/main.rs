@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! Isle for Windows 11. The island at the top of the screen, drawn by Windows' own compositor; Isle waits in the
-//! notification area (the tray). One small process: no web view, no runtime, nothing drawn while the island rests.
-
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 // On Linux only their tests use them.
@@ -15,6 +12,10 @@ mod ai;
 mod apps;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod aura;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod bar;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod battery;
 // Its gestures and forms beyond what the assistant's view and the alerts that ask use yet are kept with it, as
 // bot.js has them.
 #[allow(dead_code)]
@@ -44,6 +45,8 @@ mod focus;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod header;
 #[cfg_attr(not(windows), allow(dead_code))]
+mod home;
+#[cfg_attr(not(windows), allow(dead_code))]
 mod layout;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod look;
@@ -64,11 +67,17 @@ mod panel;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod privacy;
 #[cfg_attr(not(windows), allow(dead_code))]
+mod push;
+#[cfg_attr(not(windows), allow(dead_code))]
 mod questions;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod quick;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod reminders;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod report;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod rim;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod settings;
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -81,6 +90,10 @@ mod shelf;
 mod spring;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod swipe;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod system;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod text_glow;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod timer;
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -116,7 +129,7 @@ fn main() {
 #[cfg(not(windows))]
 fn main() {
     eprintln!(
-        "Isle for Windows runs on Windows 11. On Linux, Isle is the GNOME extension (see the README)."
+        "Isle for Windows runs on Windows 10 and 11. On Linux, Isle is the GNOME extension (see the README)."
     );
     std::process::exit(1);
 }

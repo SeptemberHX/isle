@@ -12,8 +12,8 @@ export const MIN_PAGE_HEIGHT = 150;
 export const MAX_PAGE_HEIGHT = 400;
 
 /** Every page, in tab order: each may have a height of its own. */
-export const PAGE_NAMES = ['call', 'music', 'notifications', 'focus', 'reminders', 'shelf', 'calendar', 'apps', 'devices',
-    'weather', 'usage'];
+export const PAGE_NAMES = ['call', 'home', 'music', 'notifications', 'focus', 'reminders', 'shelf', 'calendar', 'apps', 'devices',
+    'weather', 'usage', 'system'];
 
 /** The height of page `name` given the setting's `heights` (name → px): within bounds, `base` (the size's) if unset. */
 export function heightOf(heights, name, base = PAGE_HEIGHT) {

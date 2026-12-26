@@ -1,33 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! Windows' own switches, as far as Windows lets a program flip them: the dark mode (the user's own setting, and
-//! the word Windows itself sends round when it changes), the Wi-Fi and Bluetooth radios (which Windows may refuse an
-//! app, said so then), a known Wi-Fi network joined, a laptop screen's brightness, the power plan, which device
-//! plays sound, the microphone, and how a second display is used. Where Windows has no way for an app (the power
-//! mode of a PC without plans), its Settings page is opened and that is said: nothing here reaches for a private
-//! door.
-
 use windows::Devices::Radios::{Radio as WindowsRadio, RadioAccessStatus, RadioKind, RadioState};
 use windows::Win32::Devices::Display::{
     SDC_APPLY, SDC_TOPOLOGY_CLONE, SDC_TOPOLOGY_EXTEND, SDC_TOPOLOGY_EXTERNAL,
     SDC_TOPOLOGY_INTERNAL, SetDisplayConfig,
 };
-use windows::Win32::Foundation::{ERROR_SUCCESS, HANDLE, LPARAM, WPARAM};
+use windows::Win32::Foundation::{ERROR_SUCCESS, FreeLibrary, HANDLE, HMODULE, LPARAM, WPARAM};
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{IMMDeviceEnumerator, MMDeviceEnumerator, eCapture, eConsole};
 use windows::Win32::NetworkManagement::WiFi::{
-    WLAN_CONNECTION_PARAMETERS, WLAN_INTERFACE_INFO_LIST, WLAN_PROFILE_INFO_LIST, WlanCloseHandle,
-    WlanConnect, WlanEnumInterfaces, WlanFreeMemory, WlanGetProfileList, WlanOpenHandle,
-    dot11_BSS_type_any, wlan_connection_mode_profile,
+    DOT11_SSID, WLAN_AVAILABLE_NETWORK_CONNECTED, WLAN_AVAILABLE_NETWORK_HAS_PROFILE,
+    WLAN_AVAILABLE_NETWORK_LIST, WLAN_CONNECTION_PARAMETERS, WLAN_INTERFACE_INFO_LIST,
+    WLAN_PROFILE_INFO_LIST, dot11_BSS_type_any, dot11_BSS_type_infrastructure,
+    wlan_connection_mode_discovery_unsecure, wlan_connection_mode_profile,
 };
 use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance};
+use windows::Win32::System::LibraryLoader::{
+    GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
+};
 use windows::Win32::System::Power::{ACCESS_SCHEME, PowerEnumerate, PowerSetActiveScheme};
 use windows::Win32::System::Registry::HKEY_CURRENT_USER;
 use windows::Win32::UI::WindowsAndMessaging::{
     HWND_BROADCAST, SMTO_ABORTIFHUNG, SendMessageTimeoutW, WM_SETTINGCHANGE,
 };
-use windows::core::{GUID, w};
+use windows::core::{GUID, s, w};
 
 use super::wmi::{self, Wmi};
 use super::{pcwstr, reg, wide};
@@ -161,18 +158,241 @@ pub fn radio(which: Radio, on: bool) -> Outcome {
     ))
 }
 
-/// Joins the Wi-Fi network called `wanted`, one this PC already knows (its password kept by Windows).
+type WlanOpenFn =
+    unsafe extern "system" fn(u32, *const std::ffi::c_void, *mut u32, *mut HANDLE) -> u32;
+type WlanCloseFn = unsafe extern "system" fn(HANDLE, *const std::ffi::c_void) -> u32;
+type WlanEnumFn = unsafe extern "system" fn(
+    HANDLE,
+    *const std::ffi::c_void,
+    *mut *mut WLAN_INTERFACE_INFO_LIST,
+) -> u32;
+type WlanProfilesFn = unsafe extern "system" fn(
+    HANDLE,
+    *const GUID,
+    *const std::ffi::c_void,
+    *mut *mut WLAN_PROFILE_INFO_LIST,
+) -> u32;
+type WlanConnectFn = unsafe extern "system" fn(
+    HANDLE,
+    *const GUID,
+    *const WLAN_CONNECTION_PARAMETERS,
+    *const std::ffi::c_void,
+) -> u32;
+type WlanFreeFn = unsafe extern "system" fn(*mut std::ffi::c_void);
+type WlanAvailableFn = unsafe extern "system" fn(
+    HANDLE,
+    *const GUID,
+    u32,
+    *const std::ffi::c_void,
+    *mut *mut WLAN_AVAILABLE_NETWORK_LIST,
+) -> u32;
+type WlanScanFn = unsafe extern "system" fn(
+    HANDLE,
+    *const GUID,
+    *const DOT11_SSID,
+    *const std::ffi::c_void,
+    *const std::ffi::c_void,
+) -> u32;
+
+struct WlanApi {
+    module: HMODULE,
+    open: WlanOpenFn,
+    close: WlanCloseFn,
+    enum_ifaces: WlanEnumFn,
+    get_profiles: WlanProfilesFn,
+    connect: WlanConnectFn,
+    free: WlanFreeFn,
+    available: WlanAvailableFn,
+    scan: WlanScanFn,
+}
+
+impl WlanApi {
+    unsafe fn load() -> Option<Self> {
+        // Only Windows' own copy, never one beside isle.exe (as theme.rs and toasts.rs load theirs).
+        let module =
+            unsafe { LoadLibraryExW(w!("wlanapi.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32) }
+                .ok()?;
+        let load = |name| unsafe { GetProcAddress(module, name) };
+        let (
+            Some(open),
+            Some(close),
+            Some(enum_ifaces),
+            Some(get_profiles),
+            Some(connect),
+            Some(free),
+            Some(available),
+            Some(scan),
+        ) = (
+            load(s!("WlanOpenHandle")),
+            load(s!("WlanCloseHandle")),
+            load(s!("WlanEnumInterfaces")),
+            load(s!("WlanGetProfileList")),
+            load(s!("WlanConnect")),
+            load(s!("WlanFreeMemory")),
+            load(s!("WlanGetAvailableNetworkList")),
+            load(s!("WlanScan")),
+        )
+        else {
+            let _ = unsafe { FreeLibrary(module) };
+            return None;
+        };
+        type RawProc = unsafe extern "system" fn() -> isize;
+        Some(unsafe {
+            Self {
+                module,
+                open: std::mem::transmute::<RawProc, WlanOpenFn>(open),
+                close: std::mem::transmute::<RawProc, WlanCloseFn>(close),
+                enum_ifaces: std::mem::transmute::<RawProc, WlanEnumFn>(enum_ifaces),
+                get_profiles: std::mem::transmute::<RawProc, WlanProfilesFn>(get_profiles),
+                connect: std::mem::transmute::<RawProc, WlanConnectFn>(connect),
+                free: std::mem::transmute::<RawProc, WlanFreeFn>(free),
+                available: std::mem::transmute::<RawProc, WlanAvailableFn>(available),
+                scan: std::mem::transmute::<RawProc, WlanScanFn>(scan),
+            }
+        })
+    }
+}
+
+impl Drop for WlanApi {
+    fn drop(&mut self) {
+        let _ = unsafe { FreeLibrary(self.module) };
+    }
+}
+
+/// Windows' WLAN service opened, its Wi-Fi adapters handed to `with`, closed after.
+fn with_wlan<T>(with: impl FnOnce(&WlanApi, HANDLE, &[GUID]) -> Option<T>) -> Option<T> {
+    unsafe {
+        let wlan = WlanApi::load()?;
+        let mut version = 0u32;
+        let mut handle = HANDLE::default();
+        if (wlan.open)(2, std::ptr::null(), &mut version, &mut handle) != ERROR_SUCCESS.0 {
+            return None;
+        }
+        let mut list: *mut WLAN_INTERFACE_INFO_LIST = std::ptr::null_mut();
+        let interfaces: Vec<GUID> = if (wlan.enum_ifaces)(handle, std::ptr::null(), &mut list)
+            == ERROR_SUCCESS.0
+            && !list.is_null()
+        {
+            let count = (*list).dwNumberOfItems as usize;
+            let found = std::slice::from_raw_parts((*list).InterfaceInfo.as_ptr(), count)
+                .iter()
+                .map(|interface| interface.InterfaceGuid)
+                .collect();
+            (wlan.free)(list.cast());
+            found
+        } else {
+            Vec::new()
+        };
+        let result = with(&wlan, handle, &interfaces);
+        let _ = (wlan.close)(handle, std::ptr::null());
+        result
+    }
+}
+
+/// Asks each Wi-Fi adapter to look for networks again (it answers in a few seconds; `nearby` reads what it has).
+pub fn scan() {
+    with_wlan(|wlan, handle, interfaces| {
+        for interface in interfaces {
+            unsafe {
+                (wlan.scan)(
+                    handle,
+                    interface,
+                    std::ptr::null(),
+                    std::ptr::null(),
+                    std::ptr::null(),
+                );
+            }
+        }
+        Some(())
+    });
+}
+
+/// The Wi-Fi networks nearby as Windows last saw them; none where there is no Wi-Fi, or Windows does not let Isle
+/// see them (Windows 11 shows them only to apps it lets use the location).
+pub fn nearby() -> Option<Vec<crate::quick::Nearby>> {
+    with_wlan(|wlan, handle, interfaces| {
+        let mut found = Vec::new();
+        let mut any = false;
+        for interface in interfaces {
+            let mut list: *mut WLAN_AVAILABLE_NETWORK_LIST = std::ptr::null_mut();
+            let read =
+                unsafe { (wlan.available)(handle, interface, 0, std::ptr::null(), &mut list) };
+            if read != ERROR_SUCCESS.0 || list.is_null() {
+                continue;
+            }
+            any = true;
+            unsafe {
+                let count = (*list).dwNumberOfItems as usize;
+                for network in std::slice::from_raw_parts((*list).Network.as_ptr(), count) {
+                    let ssid = &network.dot11Ssid;
+                    let length = (ssid.uSSIDLength as usize).min(ssid.ucSSID.len());
+                    let name = String::from_utf8_lossy(&ssid.ucSSID[..length]).into_owned();
+                    // A network that hides its name has none to show or join by.
+                    if name.trim().is_empty() {
+                        continue;
+                    }
+                    found.push(crate::quick::Nearby {
+                        name,
+                        quality: network.wlanSignalQuality.min(100) as u8,
+                        secured: network.bSecurityEnabled.as_bool(),
+                        known: network.dwFlags & WLAN_AVAILABLE_NETWORK_HAS_PROFILE != 0,
+                        connected: network.dwFlags & WLAN_AVAILABLE_NETWORK_CONNECTED != 0,
+                    });
+                }
+                (wlan.free)(list.cast());
+            }
+        }
+        any.then_some(found)
+    })
+}
+
+/// Joins the open network `name` nearby, Windows knowing nothing of it yet (it keeps it as known after).
+pub fn join_open(name: &str) -> bool {
+    let bytes = name.as_bytes();
+    if bytes.is_empty() || bytes.len() > 32 {
+        return false;
+    }
+    let mut ssid = DOT11_SSID {
+        uSSIDLength: bytes.len() as u32,
+        ..Default::default()
+    };
+    ssid.ucSSID[..bytes.len()].copy_from_slice(bytes);
+    with_wlan(|wlan, handle, interfaces| {
+        let parameters = WLAN_CONNECTION_PARAMETERS {
+            wlanConnectionMode: wlan_connection_mode_discovery_unsecure,
+            strProfile: windows::core::PCWSTR::null(),
+            pDot11Ssid: &mut ssid,
+            pDesiredBssidList: std::ptr::null_mut(),
+            dot11BssType: dot11_BSS_type_infrastructure,
+            dwFlags: 0,
+        };
+        interfaces
+            .iter()
+            .any(|interface| unsafe {
+                (wlan.connect)(handle, interface, &parameters, std::ptr::null()) == ERROR_SUCCESS.0
+            })
+            .then_some(())
+    })
+    .is_some()
+}
+
+/// Joins a known Wi-Fi network by name.
 pub fn join(wanted: &str) -> Outcome {
     let none = || Outcome::failed("This PC has no Wi-Fi to join a network with.");
     unsafe {
+        let Some(wlan) = WlanApi::load() else {
+            return none();
+        };
         let mut version = 0u32;
         let mut handle = HANDLE::default();
-        if WlanOpenHandle(2, None, &mut version, &mut handle) != ERROR_SUCCESS.0 {
+        if (wlan.open)(2, std::ptr::null(), &mut version, &mut handle) != ERROR_SUCCESS.0 {
             return none();
         }
         let outcome = (|| {
             let mut list: *mut WLAN_INTERFACE_INFO_LIST = std::ptr::null_mut();
-            if WlanEnumInterfaces(handle, None, &mut list) != ERROR_SUCCESS.0 || list.is_null() {
+            if (wlan.enum_ifaces)(handle, std::ptr::null(), &mut list) != ERROR_SUCCESS.0
+                || list.is_null()
+            {
                 return none();
             }
             let count = (*list).dwNumberOfItems as usize;
@@ -181,14 +401,15 @@ pub fn join(wanted: &str) -> Outcome {
                     .iter()
                     .map(|interface| interface.InterfaceGuid)
                     .collect();
-            WlanFreeMemory(list.cast());
+            (wlan.free)(list.cast());
             if interfaces.is_empty() {
                 return none();
             }
             let mut known: Vec<String> = Vec::new();
             for interface in &interfaces {
                 let mut profiles: *mut WLAN_PROFILE_INFO_LIST = std::ptr::null_mut();
-                if WlanGetProfileList(handle, interface, None, &mut profiles) != ERROR_SUCCESS.0
+                if (wlan.get_profiles)(handle, interface, std::ptr::null(), &mut profiles)
+                    != ERROR_SUCCESS.0
                     || profiles.is_null()
                 {
                     continue;
@@ -203,7 +424,7 @@ pub fn join(wanted: &str) -> Outcome {
                             String::from_utf16_lossy(&name[..end])
                         })
                         .collect();
-                WlanFreeMemory(profiles.cast());
+                (wlan.free)(profiles.cast());
                 let things: Vec<Vec<&str>> = names.iter().map(|name| vec![name.as_str()]).collect();
                 if let Some(index) = desk::pick(wanted, &things) {
                     let profile = wide(&names[index]);
@@ -215,7 +436,9 @@ pub fn join(wanted: &str) -> Outcome {
                         dot11BssType: dot11_BSS_type_any,
                         dwFlags: 0,
                     };
-                    return if WlanConnect(handle, interface, &parameters, None) == ERROR_SUCCESS.0 {
+                    return if (wlan.connect)(handle, interface, &parameters, std::ptr::null())
+                        == ERROR_SUCCESS.0
+                    {
                         Outcome::done(format!("Asked Windows to join {}.", names[index]))
                     } else {
                         Outcome::failed(format!(
@@ -243,7 +466,7 @@ pub fn join(wanted: &str) -> Outcome {
                 )
             })
         })();
-        let _ = WlanCloseHandle(handle, None);
+        let _ = (wlan.close)(handle, std::ptr::null());
         outcome
     }
 }
@@ -324,9 +547,7 @@ fn plans() -> Vec<GUID> {
     found
 }
 
-/// Makes `mode` the power plan where this PC has Windows' plans to choose from. Most of today's PCs keep only
-/// Balanced and set their power mode in Settings, which Windows gives apps no way to switch: then that page is opened
-/// and what is true said, never that it was switched.
+/// Makes `mode` the power plan where this PC has Windows' plans to choose from.
 pub fn power_mode(mode: &str) -> Outcome {
     let Some(mode) = PowerMode::parse(mode) else {
         return Outcome::failed("power_mode takes power-saver, balanced or performance.");

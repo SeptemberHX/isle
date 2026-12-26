@@ -1,16 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// Damped springs drive every island animation: unlike fixed-duration easing, a spring can be
-// retargeted mid-flight and keeps its velocity, so the island never jolts.
-
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
-/** The island's size spring: ~3.5% overshoot, peaking at ~0.37 s and at rest by ~0.57 s. */
-export const ISLAND = {stiffness: 155, damping: 18};
-/** Same speed without overshoot, for corner and shoulder radii. */
-export const GENTLE = {stiffness: 155, damping: 25};
+import {GENTLE} from './motion.js';
 
 const MAX_STEP = 1 / 240;
 const MAX_FRAME = 0.25;
@@ -22,16 +16,19 @@ const REST_SPEED = 2;
 /** One animated value pulled toward its target by a damped spring. */
 export class Spring {
     /** Starts at rest on `value`; `config` sets stiffness and damping. */
-    constructor(value, config = ISLAND) {
+    constructor(value, config = GENTLE) {
         this.value = value;
         this.target = value;
         this.velocity = 0;
         this.config = config;
+        this._pace = config.pace;
     }
 
     /** Retargets mid-flight, keeping the current velocity. */
     setTarget(target, config = this.config) {
         this.target = target;
+        if (config !== this.config)
+            this._pace = config.pace;
         this.config = config;
     }
 
@@ -50,6 +47,11 @@ export class Spring {
     /** Advances by `dt` seconds; returns whether the spring is at rest. */
     step(dt) {
         let remaining = Math.min(Math.max(dt, 0), MAX_FRAME);
+        // The speed was changed on the way: it goes on at the new one, or slowed down it would run past its target.
+        if (this.config.pace !== this._pace) {
+            this.velocity *= this.config.pace / this._pace;
+            this._pace = this.config.pace;
+        }
         while (remaining > 0 && !this.settled) {
             const h = Math.min(remaining, MAX_STEP);
             const {stiffness, damping} = this.config;
@@ -111,5 +113,38 @@ export class SpringDriver {
         this._timeline.stop();
         this._timeline.run_dispose();
         this._timeline = null;
+    }
+}
+
+/** A burst of light: it rises fast to the strength it was kicked with, then sinks slowly. Stepped by its owner's
+ * frame clock; at rest it is 0 and costs nothing. */
+export class Surge {
+    /** `attack` and `release`: how fast (per second) it rises and sinks. */
+    constructor({attack = 16, release = 2.6} = {}) {
+        this._attack = attack;
+        this._release = release;
+        this._kick = 0;
+        this.value = 0;
+    }
+
+    /** Starts a burst `strength` (0..1) high, never lower than one still rising. */
+    kick(strength = 1) {
+        this._kick = Math.max(this._kick, Math.min(1, Math.max(0, strength)));
+    }
+
+    /** Puts it out at once. */
+    reset() {
+        this._kick = 0;
+        this.value = 0;
+    }
+
+    /** Advances by `dt` seconds; returns its value (0..1). */
+    step(dt) {
+        const seconds = Math.min(Math.max(dt, 0), MAX_FRAME);
+        this.value += (this._kick - this.value) * (1 - Math.exp(-seconds * this._attack));
+        this._kick *= Math.exp(-seconds * this._release);
+        if (this._kick < 0.002 && this.value < 0.002)
+            this.reset();
+        return this.value;
     }
 }

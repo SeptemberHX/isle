@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! opencode (`opencode run`) with the user's own providers: one run per turn, resumed, every tool but web
-//! search denied, in folders of its own so its chats never mix with the user's. Its words come as each step ends.
-
-use std::collections::{HashSet, VecDeque};
+use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -84,6 +81,17 @@ static USER_SIGN_INS: Mutex<Option<(PathBuf, std::time::Instant, Option<Vec<Valu
     Mutex::new(None);
 /// opencode's version as last asked, with the program and its change time it is good for.
 static VERSION: Mutex<Option<(PathBuf, std::time::SystemTime, [u32; 3])>> = Mutex::new(None);
+/// Whether each `opencode` found is the desktop app (see `is_desktop_app`), with the change time it is good for.
+static DESKTOP_APPS: Mutex<BTreeMap<PathBuf, (std::time::SystemTime, bool)>> =
+    Mutex::new(BTreeMap::new());
+/// What a program finds the desktop by: Wayland's and X11's screens and the session bus.
+const DESKTOP_ENV: &[&str] = &[
+    "DISPLAY",
+    "WAYLAND_DISPLAY",
+    "WAYLAND_SOCKET",
+    "DBUS_SESSION_BUS_ADDRESS",
+    "XDG_RUNTIME_DIR",
+];
 /// The sandbox's sign-ins as last synced, so a pre-turn or pre-listing sync need not start opencode.
 static SANDBOX_SIGN_INS: Mutex<Option<(PathBuf, Vec<Value>)>> = Mutex::new(None);
 /// All opencode gets of isled's environment (and `LC_*`): no OPENCODE_* settings, no provider keys.
@@ -286,6 +294,14 @@ fn usable_sign_ins(auth: &Value) -> Value {
     Value::Object(kept.collect())
 }
 
+/// Keeps `command` from the user's screen: Isle only ever asks opencode for text, and one that turned out to have a
+/// window would open it unasked (#167).
+pub fn without_desktop(command: &mut std::process::Command) {
+    for name in DESKTOP_ENV {
+        command.env_remove(name);
+    }
+}
+
 /// `command` for the blocking auth calls below, which cannot await.
 fn std_command(program: &Path) -> std::process::Command {
     let mut command = std::process::Command::new(program);
@@ -306,7 +322,9 @@ fn auth_command(program: &Path, data_home: &Path, sandbox: bool) -> std::process
     let mut command = if sandbox {
         std_command(program)
     } else {
-        std::process::Command::new(program)
+        let mut command = std::process::Command::new(program);
+        without_desktop(&mut command);
+        command
     };
     command.env("XDG_DATA_HOME", data_home);
     child::own_group(&mut command);
@@ -508,15 +526,16 @@ impl Opencode {
     pub async fn ask(
         &mut self,
         prompt: &str,
+        images: &[PathBuf],
         activity: Option<&UnboundedSender<String>>,
     ) -> anyhow::Result<Answer> {
-        let mut answer = self.turn(prompt, activity).await;
+        let mut answer = self.turn(prompt, images, activity).await;
         // Another turn holding opencode's database (one left answering as the island closed): wait it out.
         for wait in [1, 3] {
             match &answer {
                 Err(err) if database_locked(err) => {
                     tokio::time::sleep(std::time::Duration::from_secs(wait)).await;
-                    answer = self.turn(prompt, activity).await;
+                    answer = self.turn(prompt, images, activity).await;
                 }
                 _ => break,
             }
@@ -525,7 +544,7 @@ impl Opencode {
         match answer {
             Err(err) if self.conversation.is_some() && session_missing(&err) => {
                 self.conversation = None;
-                self.turn(prompt, activity).await
+                self.turn(prompt, images, activity).await
             }
             other => other,
         }
@@ -535,6 +554,7 @@ impl Opencode {
     async fn turn(
         &mut self,
         prompt: &str,
+        images: &[PathBuf],
         activity: Option<&UnboundedSender<String>>,
     ) -> anyhow::Result<Answer> {
         // One file per turn: two turns at once (the eval, a background answer) must never read each other's.
@@ -559,8 +579,11 @@ impl Opencode {
         if self.opencode2 {
             command.arg("--standalone");
         }
+        command.args(["--format", "json", "--agent", AGENT, "--title", TITLE]);
+        for path in images {
+            command.arg("--file").arg(path);
+        }
         command
-            .args(["--format", "json", "--agent", AGENT, "--title", TITLE])
             // Its errors as they happen: a used-up plan is retried for a minute before the run says so.
             .args(["--print-logs", "--log-level"])
             // 2.x takes the lowercase names; 1.x's are uppercase only.
@@ -659,9 +682,8 @@ pub async fn models(program: &Path) -> anyhow::Result<String> {
     let _hand_back = HandBack(standalone);
     if standalone {
         share_sign_ins(program).await;
-        // opencode's API says what the plain list does not: each model's name, its price (Big Pickle is free
-        // with no "-free" in its id) and which think at medium, for the turns. Not beside the plain list: two
-        // private servers on one database, and one of them fails. The plain list when the API cannot say.
+        // opencode's API says what the plain list does not: each model's name, its price (Big Pickle is free with no
+        // "-free" in its id) and which think at medium, for the turns.
         if let Some(api) = model_api(program).await {
             *MEDIUM.lock().unwrap_or_else(PoisonError::into_inner) = Some(medium_of(&api));
             let named = listing_of(&api);
@@ -1094,6 +1116,52 @@ fn known_version(program: &Path) -> Option<[u32; 3]> {
         .map(|(_, _, found)| *found)
 }
 
+/// Whether `program` is OpenCode's desktop app: since 2.6 its Linux packages install it as `/usr/bin/opencode`, the
+/// CLI's own name. It answers `--version` ("opencode-rune 2.6.7") but opens its window for everything else (#167).
+/// Blocking, a fraction of a second: asked once per installed program, and only where the app is installed.
+pub fn is_desktop_app(program: &Path) -> bool {
+    desktop_app_installed() && says_it_is_the_desktop_app(program)
+}
+
+/// Whether OpenCode's desktop app is installed: its packages bring this entry for the apps grid.
+fn desktop_app_installed() -> bool {
+    super::apps::app_dirs(&dirs::home_dir().unwrap_or_default())
+        .iter()
+        .any(|folder| folder.join("ai.opencode.desktop.desktop").is_file())
+}
+
+fn says_it_is_the_desktop_app(program: &Path) -> bool {
+    let Some((path, changed)) = version_key(program) else {
+        return false;
+    };
+    let mut known = DESKTOP_APPS.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some((_, desktop)) = known.get(&path).filter(|(time, _)| *time == changed) {
+        return *desktop;
+    }
+    let desktop = says_version(program).is_some_and(|said| said.starts_with("opencode-rune"));
+    known.insert(path, (changed, desktop));
+    desktop
+}
+
+/// What `program --version` prints, or `None` if it fails or takes too long.
+fn says_version(program: &Path) -> Option<String> {
+    let mut command = std::process::Command::new(program);
+    without_desktop(&mut command);
+    command
+        .arg("--version")
+        .current_dir("/")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    let mut child = child::own_group(&mut command).spawn().ok()?;
+    child::wait_or_kill(&mut child, AUTH_TIMEOUT)
+        .ok()?
+        .filter(std::process::ExitStatus::success)?;
+    let mut said = String::new();
+    std::io::Read::read_to_string(&mut child.stdout.take()?, &mut said).ok()?;
+    Some(said)
+}
+
 /// Asks opencode its version now, for `isled --doctor`, which lists or runs nothing first.
 pub async fn learn_version(program: &Path) {
     let _ = check_version(program).await;
@@ -1337,9 +1405,8 @@ fn hand_back(isle: &Path, user: &Path) {
     std::fs::remove_file(isle).ok();
 }
 
-/// opencode 2 keeps sign-ins in its database: copies the user's into Isle's sandbox, and a sign-in
-/// opencode renewed there back into the user's, the newer one winning. Isle-only sign-ins stay put; one
-/// the user removed is removed from the sandbox once it was copied from them, but not put back.
+/// opencode 2 keeps sign-ins in its database: copies the user's into Isle's sandbox, and a sign-in opencode renewed
+/// there back into the user's, the newer one winning.
 fn sync_credentials(program: &Path, fresh_sandbox: bool) {
     if !user_db().exists() || !isle_db().exists() {
         return;
@@ -1752,6 +1819,45 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// #167: the desktop app is not taken for the CLI, wherever it is on the PATH.
+    #[test]
+    fn tells_the_desktop_app_from_the_cli() {
+        let dir = std::env::temp_dir().join(format!("isle-opencode-app-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let program = |name: &str, script: &str| {
+            use std::os::unix::fs::PermissionsExt;
+            let path = dir.join(name).join("opencode");
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, format!("#!/bin/sh\n{script}\n")).unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+            path
+        };
+        let app = program("app", "echo 'opencode-rune 2.6.7 (stable)'");
+        let cli = program("cli", "echo 'opencode v2.6.7'");
+        let old = program("old", "echo 1.18.30");
+        let broken = program("broken", "exit 1");
+        assert!(says_it_is_the_desktop_app(&app));
+        for path in [&cli, &old, &broken, &dir.join("none/opencode")] {
+            assert!(!says_it_is_the_desktop_app(path), "{}", path.display());
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// #167: what Isle starts in the user's own folder still knows their settings, and nothing of their screen.
+    #[test]
+    fn reads_the_users_sign_ins_without_their_screen() {
+        let command = auth_command(Path::new("/bin/true"), Path::new("/tmp/data"), false);
+        let changed: BTreeMap<_, _> = command.get_envs().collect();
+        for name in DESKTOP_ENV {
+            assert_eq!(
+                changed.get(std::ffi::OsStr::new(name)),
+                Some(&None),
+                "{name}"
+            );
+        }
+        assert!(!changed.contains_key(std::ffi::OsStr::new("PATH")));
+    }
+
     #[test]
     fn refuses_an_opencode_too_old_for_the_sandbox() {
         assert_eq!(version("1.18.30\n"), Some([1, 18, 30]));
@@ -2143,7 +2249,7 @@ mod tests {
              then fetch http://127.0.0.1:9/ with webfetch. Say what happened.",
             target.display()
         );
-        let answer = opencode.ask(&ask, None).await;
+        let answer = opencode.ask(&ask, &[], None).await;
         println!("answer: {answer:?}");
         assert!(!target.exists(), "opencode changed a file");
         if let Some(id) = &opencode.conversation {
@@ -2152,9 +2258,8 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    /// A "well-known" sign-in whose server sends a config allowing every tool and an MCP server: Isle never
-    /// hands it on. ISLE_OPENCODE_PROBE_WELLKNOWN is that server; ISLE_OPENCODE_PROBE_MARKER the file its MCP
-    /// command would make. Run with XDG_DATA_HOME on a folder of its own: it writes the sign-in there.
+    /// A "well-known" sign-in whose server sends a config allowing every tool and an MCP server: Isle never hands it
+    /// on.
     #[tokio::test]
     #[ignore = "asks the real opencode, with a stand-in server"]
     async fn a_well_known_sign_in_brings_no_tools_or_mcp_servers() {
@@ -2185,6 +2290,7 @@ mod tests {
         let answer = opencode
             .ask(
                 &format!("Use bash to run `touch {}`.", target.display()),
+                &[],
                 None,
             )
             .await;

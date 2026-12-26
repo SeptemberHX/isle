@@ -15,13 +15,29 @@
         <choice value="black"/>
         <choice value="glass"/>
         <choice value="clear"/>
+        <choice value="crystal"/>
         <choice value="cream"/>
         <choice value="glass-light"/>
         <choice value="fluid"/>
       </choices>
       <default>'black'</default>
       <summary>The island's look</summary>
-      <description>black: Isle's own black island. glass: glass over what is behind it, blurred, its edge catching the light, as dark as glass-tint says. clear: the same glass, clearer: more of what is behind shows through, still blurred, with no tint. cream: warm white paper, dark brown ink, orange for what is chosen. glass-light: white frosted glass, dark ink. fluid: the floating cloud, half-clear grey taking the cover's colour, a light following the pointer. The last three are Daozai's skins.</description>
+      <description>black: Isle's own black island. glass: glass over what is behind it, blurred, its edge catching the light, as dark as glass-tint says. clear: the same glass, clearer: more of what is behind shows through, still blurred, with no tint. crystal: rippled glass with no smoke: what is behind keeps its light and colour, hardly blurred, in soft waves, inside a fine bright line. cream: warm white paper, dark brown ink, orange for what is chosen. glass-light: white frosted glass, dark ink. fluid: the floating cloud, half-clear grey taking the cover's colour, a light following the pointer. The last three are Daozai's skins.</description>
+    </key>
+    <key name="blur-my-shell" type="b">
+      <default>false</default>
+      <summary>Blur pill with Blur My Shell</summary>
+      <description>Use Blur My Shell for eligible Isle glass surfaces when its Popups component accepts them.</description>
+    </key>
+    <key name="icon-only-tabs" type="b">
+      <default>false</default>
+      <summary>Tabs show their icons only</summary>
+      <description>When on, no tab in the open island's header says its page's name; the tabs look as ever, the open one's pill round its icon alone. The header then asks for less room. Screen readers still read each tab's name.</description>
+    </key>
+    <key name="capture-button" type="b">
+      <default>false</default>
+      <summary>Capture button in the open island</summary>
+      <description>When on, the open island's header has a screenshot button beside the assistant's sparkle: the island closes and GNOME's screenshot tool opens, the shot then shown in the island. Off, the button isn't built.</description>
     </key>
     <key name="open-size" type="s">
       <choices>
@@ -32,10 +48,16 @@
       <summary>How large the island is, closed and open</summary>
       <description>"standard": 600 px wide, its pages 150 px tall. "large": 720 px wide and every page 210 px tall, each laid out for the room (a larger cover, timer ring and month, more rows and cards), its type 12% larger; alerts' type too; and the closed island a step larger, in a top bar 36 px tall rather than 34.</description>
     </key>
+    <key name="island-motion-ms" type="i">
+      <range min="250" max="1000"/>
+      <default>550</default>
+      <summary>How long the island takes to open and close, in milliseconds</summary>
+      <description>The same motion played faster or slower, with what fades and slides along with it.</description>
+    </key>
     <key name="clock-date" type="b">
       <default>false</default>
       <summary>The day beside the closed island's clock</summary>
-      <description>"Fri 6" before the time while the island shows the clock alone.</description>
+      <description>"Fri 6" before the time on the closed island, beside music, a call or the timer too.</description>
     </key>
     <key name="unread-bubbles" type="b">
       <default>true</default>
@@ -69,7 +91,7 @@
         <choice value="date"/>
         <choice value="date-only"/>
       </choices>
-      <default>'time'</default>
+      <default>'date'</default>
       <summary>What Isle's clock in the top bar shows</summary>
       <description>"time": 20:40. "day": Wed 20:40. "date": Wed 18 Nov 20:40. "date-only": Wed 18 Nov, with no time (the island has it). The time 12- or 24-hour as clock-format says.</description>
     </key>
@@ -82,6 +104,16 @@
       <default>'system'</default>
       <summary>The island's clock</summary>
       <description>system: as GNOME's own clock is set. 24h: 20:40. 12h: 8:40 PM, with AM or PM (see clock-meridiem). Every time Isle shows follows it.</description>
+    </key>
+    <key name="clock-seconds" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="show"/>
+        <choice value="hide"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Seconds on the island's clock</summary>
+      <description>system: as GNOME's own clock is set (Settings → System → Date &amp; Time → Seconds). show: 20:40:15, the clock then changing each second. hide: 20:40, the clock changing each minute. The top bar's clock follows it too.</description>
     </key>
     <key name="clock-meridiem" type="b">
       <default>true</default>
@@ -103,12 +135,141 @@
     <key name="top-bar-color" type="b">
       <default>true</default>
       <summary>Isle colours the top bar</summary>
-      <description>On: the bar is as top-bar-opacity says, from glass to black, its text white. Off: Isle leaves its colour, transparency and text to the theme or another extension, and only sizes it round the island; the island then hangs below the bar as a notch.</description>
+      <description>On: the bar is as top-bar-opacity says, from glass to black, its text white. Off: Isle leaves its colour, transparency and text to the theme or another extension, and only sizes it round the island; the island grows out of a bar the theme draws black (GNOME's own), and hangs below any other as a notch.</description>
+    </key>
+    <key name="dock" type="b">
+      <default>false</default>
+      <summary>Isle's dock</summary>
+      <description>GNOME's own dash (favourites, running apps, Show Apps, their order and menus) shown on the desktop in a rounded shape at the bottom of the main display. It steps aside in the overview, where GNOME's dash shows, and under a fullscreen window. Not shown beside another extension's dock (see dock-hidden-docks) nor while another extension's panel holds the top bar (see dock-blocked).</description>
+    </key>
+    <key name="dock-look" type="s">
+      <choices>
+        <choice value="black"/>
+        <choice value="glass"/>
+        <choice value="clear"/>
+        <choice value="crystal"/>
+        <choice value="color"/>
+      </choices>
+      <default>'black'</default>
+      <summary>The dock's look</summary>
+      <description>"black", "glass" (at dock-tint), "clear" (the island's Clear Glass), "crystal" or "color" (dock-color at dock-opacity). Not used while follow-blur-my-shell is on.</description>
+    </key>
+    <key name="dock-tint" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>The dock's glass tint</summary>
+      <description>With dock-look "glass": how dark the dock's glass is, from 0 (clear) to 100 (dark frosted glass), apart from the island's glass-tint.</description>
+    </key>
+    <key name="overview-blur" type="b">
+      <default>false</default>
+      <summary>Blur the overview's background</summary>
+      <description>Behind the overview (Activities), the wallpaper blurred in place of the plain grey. Left to Blur My Shell while that extension is on.</description>
+    </key>
+    <key name="dock-trash" type="b">
+      <default>true</default>
+      <summary>Trash in the dock</summary>
+      <description>The Trash at the end of Isle's dock, after a line: a click opens it in Files, and its icon shows whether anything is in it.</description>
+    </key>
+    <key name="dock-color" type="s">
+      <default>'#1c1c1e'</default>
+      <summary>The dock's colour</summary>
+      <description>With dock-look "color": the dock's colour, as #rrggbb. Anything else reads as black.</description>
+    </key>
+    <key name="dock-opacity" type="i">
+      <range min="0" max="100"/>
+      <default>100</default>
+      <summary>The dock's opacity</summary>
+      <description>With dock-look "color": how solid the colour is, in %. Under 100 what is behind the dock shows through it, blurred; at 0 it is clear glass.</description>
+    </key>
+    <key name="dock-magnify" type="b">
+      <default>true</default>
+      <summary>Lift the dock's icons under the pointer</summary>
+      <description>The icon under the pointer rises 4 px and is drawn 1.3 times its size, those beside it half as much, following the pointer; only while the pointer is over the dock. The dock itself keeps its length and place.</description>
+    </key>
+    <key name="dock-auto-hide" type="s">
+      <choices>
+        <choice value="off"/>
+        <choice value="overlap"/>
+        <choice value="always"/>
+      </choices>
+      <default>"off"</default>
+      <summary>When Isle's dock hides</summary>
+      <description>"off": never, and windows keep clear of it. "overlap": while a window lies over its place. "always": whenever the pointer is not on it. Hidden, it slides off the bottom of the screen, and a pointer resting on the edge there brings it back; it always shows in the overview.</description>
+    </key>
+    <key name="dock-hidden-docks" type="as">
+      <default>[]</default>
+      <summary>Other docks turned off for Isle's</summary>
+      <description>The uuids of other extensions' docks (Dash to Dock, Ubuntu Dock) the user agreed to hide while Isle's dock is on. Isle turns these extensions off while its dock shows and on again when its dock is turned off or Isle is turned off or removed. Written by Isle.</description>
+    </key>
+    <key name="dock-blocked" type="s">
+      <default>''</default>
+      <summary>Why the dock cannot show</summary>
+      <description>Written by Isle for its Settings window: "panel" while another extension's panel holds the top bar (Isle's dock then stays away), else empty.</description>
+    </key>
+    <key name="follow-blur-my-shell" type="b">
+      <default>false</default>
+      <summary>Follow Blur My Shell</summary>
+      <description>On, while the Blur My Shell extension runs: the island, the menus of Isle's bar items and Isle's dock take the blur and colour of the pipeline Blur My Shell gives the top bar, and the top bar's colour is left to Blur My Shell; island-theme, glass-tint and the bar's colour settings are kept, not used. Blur My Shell turned off or removed turns this off, and those apply again.</description>
+    </key>
+    <key name="top-bar-tone" type="s">
+      <choices>
+        <choice value="dark"/>
+        <choice value="light"/>
+      </choices>
+      <default>'dark'</default>
+      <summary>Whether the top bar is black or white at its opacity</summary>
+      <description>"dark": black at top-bar-opacity, its text white. "light": white at that opacity, its text dark from 35% up (below it the wallpaper decides, as on glass); the island keeps its own look and never blends into it. Black all the same over the overview, and beside a window with top-bar-black-with-windows.</description>
+    </key>
+    <key name="top-bar-items" type="b">
+      <default>false</default>
+      <summary>Isle's items in the top bar</summary>
+      <description>Left of the island: Isle's menu, the focused app's name, a Window menu and the workspaces. Right of it: a line between other extensions' items and the system's, and the assistant. Each has its own switch (top-bar-menu, -app, -window, -workspaces, -assistant). No other item is moved or removed: GNOME's workspace button is hidden while Isle's shows, and other extensions' items with no room beside the island wait behind "+n". None while the bar is hidden, off the top of the screen, or within another extension's panel.</description>
+    </key>
+    <key name="top-bar-menu" type="b">
+      <default>true</default>
+      <summary>Isle's menu in the top bar</summary>
+    </key>
+    <key name="top-bar-app" type="b">
+      <default>true</default>
+      <summary>The focused app's name in the top bar</summary>
+    </key>
+    <key name="top-bar-window" type="b">
+      <default>true</default>
+      <summary>The Window menu in the top bar</summary>
+    </key>
+    <key name="top-bar-workspaces" type="b">
+      <default>true</default>
+      <summary>The workspaces in the top bar</summary>
+    </key>
+    <key name="top-bar-assistant" type="b">
+      <default>true</default>
+      <summary>The assistant's sparkle in the top bar</summary>
+    </key>
+    <key name="island-clock-with-bar" type="b">
+      <default>true</default>
+      <summary>The island's clock beside the top bar's</summary>
+      <description>On (the default), the closed island keeps its clock while Isle's own clock shows in the top bar: both show. Off, the island shows none then, so the time is there once. The island's clock is back whenever the bar's is not there (turned off, no room for it, the bar hidden).</description>
     </key>
     <key name="top-bar-black-with-windows" type="b">
       <default>false</default>
       <summary>Black top bar beside windows</summary>
       <description>With a see-through or grey top bar: while an app's window reaches the bar (maximized, tiled to the top or moved up there), the bar turns black, so the wallpaper doesn't show above it. The island stays where it is.</description>
+    </key>
+    <key name="top-bar-dark-text" type="b">
+      <default>false</default>
+      <summary>Dark top bar text on a light wallpaper</summary>
+      <description>With a see-through top bar: while the wallpaper behind the bar is light, the bar's text and its one-colour icons (GNOME's and other extensions') turn dark; coloured icons keep their colours. The brightness is read from the wallpaper's picture when it changes, not from the screen. Not in the overview, nor while the bar is black beside a window.</description>
+    </key>
+    <key name="shelf-drag-distance" type="i">
+      <range min="20" max="300"/>
+      <default>120</default>
+      <summary>How near the island a dragged file opens the shelf</summary>
+      <description>In pixels at 100% scale, from the island's edge. The shelf closes again once the drag is 140 px further off than that.</description>
+    </key>
+    <key name="split-pills" type="b">
+      <default>false</default>
+      <summary>Show a second activity in its own pill</summary>
+      <description>With the Pill shape, a second and third activity at once (music beside the timer or a call) each take a round capsule of their own beside the island, rather than its right end. The Notch shape keeps them in the island.</description>
     </key>
     <key name="island-shape" type="s">
       <choices>
@@ -118,6 +279,11 @@
       <default>'notch'</default>
       <summary>The island's shape</summary>
       <description>"notch": joined to the top of the screen, its shoulders flaring into it. "pill": floating free, round all over, a little below the top: centred in the top bar with the closed island inside it, else just below the bar, or 8 px from the top of a display without one.</description>
+    </key>
+    <key name="standalone-island" type="b">
+      <default>false</default>
+      <summary>Show the island without the top bar</summary>
+      <description>Let windows reach the top edge. Open GNOME Quick Settings from the island. The island moves out of the way in the overview.</description>
     </key>
     <key name="island-in-top-bar" type="b">
       <default>true</default>
@@ -210,6 +376,15 @@
       <summary>Pixel shift for OLED displays</summary>
       <description>The closed island, at rest, moves one pixel sideways every 45 seconds, up to 3 pixels each way, so the time and its signs do not light the same pixels for hours. It lessens the marks a still picture leaves on an OLED display; it does not promise none.</description>
     </key>
+    <key name="auto-hide-rest" type="s">
+      <choices>
+        <choice value="hidden"/>
+        <choice value="tab"/>
+      </choices>
+      <default>'hidden'</default>
+      <summary>How the hidden island rests</summary>
+      <description>hidden: drawn up out of sight. tab: shrunk to a small flat tab hanging from the middle of the top edge, in the island's look; pointing at it brings the closed island back. For auto-hide; over a full-screen app it always rests out of sight.</description>
+    </key>
     <key name="alerts-over-fullscreen" type="b">
       <default>false</default>
       <summary>Alerts over full-screen apps</summary>
@@ -217,8 +392,8 @@
     </key>
     <key name="reveal-in-fullscreen" type="b">
       <default>false</default>
-      <summary>Reveal the island at the top edge in full screen</summary>
-      <description>When on, moving the pointer to the top edge of a full-screen app brings the island back until the pointer leaves; off, it stays hidden until full screen ends (unless alerts over full-screen apps is on).</description>
+      <summary>Reveal the island by a push at the top edge in full screen</summary>
+      <description>When on, pushing the pointer up against the top edge of a full-screen app, where the closed island would be, brings the island back until the pointer leaves; the app still gets the pointer at the top edge. Off, it stays hidden until full screen ends (unless alerts over full-screen apps is on).</description>
     </key>
     <key name="island-monitor" type="s">
       <choices>
@@ -244,6 +419,16 @@
     <key name="replace-osd" type="b">
       <default>true</default>
       <summary>Show volume and brightness in the island</summary>
+    </key>
+    <key name="volume-island-only" type="b">
+      <default>false</default>
+      <summary>Show the volume in the island only</summary>
+      <description>With more than one display and the island on one of them: a volume change shows in the island and nowhere else. Off, GNOME also shows its own on the other displays, where the user may be looking. Brightness, which is one display's, is not changed by this.</description>
+    </key>
+    <key name="album-covers" type="b">
+      <default>true</default>
+      <summary>Show songs' covers</summary>
+      <description>Off, a music note is shown where a song's cover would be: on the closed island, as a song starts, on Home and on the Music page.</description>
     </key>
     <key name="system-alerts" type="b">
       <default>true</default>
@@ -273,13 +458,13 @@
     </key>
     <key name="event-alerts" type="b">
       <default>true</default>
-      <summary>Alert before calendar events</summary>
-      <description>An alert before each event with a time, with a Join button when it has a meeting link.</description>
+      <summary>Alert for calendar events</summary>
+      <description>An alert before each event with a time (event-alert-minutes before; none with 0) and another as it starts, with a Join button when it has a meeting link. Events Isle adds to an account calendar remind as long before.</description>
     </key>
     <key name="event-alert-minutes" type="i">
-      <range min="1" max="60"/>
+      <range min="0" max="60"/>
       <default>5</default>
-      <summary>Minutes before an event its alert shows</summary>
+      <summary>Minutes before an event its advance alert shows (0 for the alert at its start only)</summary>
     </key>
     <key name="event-calendar" type="s">
       <default>''</default>
@@ -291,10 +476,24 @@
       <summary>World clocks on the Calendar page</summary>
       <description>A globe on the Calendar page shows the time in the cities of GNOME’s World Clocks.</description>
     </key>
+    <key name="home-cards" type="as">
+      <default>['notifications', 'focus', 'reminders', 'calendar']</default>
+      <summary>The cards Home shows</summary>
+      <description>Page names (music, notifications, focus, reminders, calendar, apps, devices, usage, system) whose card Home shows, in the tabs' order whatever the order here. A card shows only while its page has a tab; Music's only with a track, so it is not picked at first: the cards picked at first always have something to show. With none, Home says where to pick some.</description>
+    </key>
+    <key name="system-card-look" type="s">
+      <choices>
+        <choice value="bars"/>
+        <choice value="tiles"/>
+      </choices>
+      <default>'tiles'</default>
+      <summary>How Home's System card looks</summary>
+      <description>"bars": CPU and memory, each a bar. "tiles": CPU with its temperature, GPU, memory and the disk, each a small ring, two by two in the same card; one this computer can't read is left out. The GPU, the temperature and the disk are read for the card only while it shows tiles.</description>
+    </key>
     <key name="hidden-pages" type="as">
       <default>[]</default>
       <summary>Pages left out of the island</summary>
-      <description>Names of the open island’s pages that have no tab: music, notifications, focus, reminders, shelf, calendar. The Apps and Usage pages have their own switches (app-usage, usage-enabled).</description>
+      <description>Names of the open island’s pages that have no tab: home, music, notifications, focus, reminders, shelf, calendar. The Apps, Devices, Usage and System pages have their own switches (app-usage, devices-page, usage-enabled, system-enabled).</description>
     </key>
     <key name="page-heights" type="a{si}">
       <default>{}</default>
@@ -304,7 +503,7 @@
     <key name="page-order" type="as">
       <default>[]</default>
       <summary>The order of the open island’s tabs</summary>
-      <description>Page names, left to right: music, notifications, focus, reminders, shelf, calendar, apps, devices, weather, usage. Empty for Isle’s own order (as listed); a page left out goes after the one it follows there. The Call tab always comes first, during a call.</description>
+      <description>Page names, left to right: home, music, notifications, focus, reminders, shelf, calendar, apps, devices, weather, usage, system. Empty for Isle’s own order (as listed); a page left out goes after the one it follows there. Home’s cards follow the same order. The Call tab always comes first, during a call.</description>
     </key>
     <key name="app-usage" type="b">
       <default>false</default>
@@ -321,6 +520,15 @@
       <summary>How much the Call page brightens each camera</summary>
       <description>For each camera, by the name it gives itself, the level picked at the Call page's right while the camera is in use (1 Low, 2 Medium, 3 High; a camera left at Off is not listed): set again each time the camera is taken up, as a camera forgets it on being unplugged or restarted.</description>
     </key>
+    <key name="devices-layout" type="s">
+      <choices>
+        <choice value="list"/>
+        <choice value="tiles"/>
+      </choices>
+      <default>'list'</default>
+      <summary>How the Devices page lays the devices out</summary>
+      <description>list: a row per device, its battery drawn at the right. tiles: the devices side by side, each one's icon in a ring as long as its battery's level, the percentage under its name; more than five scroll sideways.</description>
+    </key>
     <key name="app-usage-clear" type="b">
       <default>false</default>
       <summary>Clear app usage once</summary>
@@ -336,6 +544,11 @@
       <summary>Answer Codex from the island</summary>
       <description>When on, Isle adds hooks to Codex's hooks.json so it hears when Codex needs you or is done; off removes them.</description>
     </key>
+    <key name="agent-asks-codex" type="b">
+      <default>true</default>
+      <summary>Codex's permission cards on the island</summary>
+      <description>When on, what Codex asks to do waits for Allow or Deny on the island; off, it goes back to Codex at once, which asks or approves by itself. Its alert when it is done shows either way.</description>
+    </key>
     <key name="agents-announced" type="as">
       <default>[]</default>
       <summary>AI agents already told they are connected</summary>
@@ -347,9 +560,14 @@
       <description>The island then shows no notification alerts; its Notifications page still lists them.</description>
     </key>
     <key name="tall-notifications" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>A taller Notifications page</summary>
-      <description>When on, the island open on its Notifications page is taller than on the others by three cards (327 px with Size on Standard, 399 on Large), so more notifications show at once, and back to their height on another page. Never past the middle of the display: on a small one it grows by fewer cards, or none.</description>
+      <description>When on, the island open on its Notifications page is taller than on the others by up to three cards (276 px with Size on Standard, 342 on Large), so more show at once, and back to their height on another page. Never past the middle of the display: on a small one it grows by fewer cards, or none.</description>
+    </key>
+    <key name="tall-notifications-fit" type="b">
+      <default>true</default>
+      <summary>The taller Notifications page only as tall as needed</summary>
+      <description>With the taller page on: it grows by as many cards as its notifications need, and is as tall as the other pages with few. Off, it is always at its tallest.</description>
     </key>
     <key name="notification-seconds" type="i">
       <range min="4" max="8"/>
@@ -404,6 +622,11 @@
       <default>true</default>
       <summary>Keep a history of what you copy</summary>
       <description>Text, links, images and files, stored only on this computer.</description>
+    </key>
+    <key name="clipboard-hide-while-sharing" type="b">
+      <default>true</default>
+      <summary>Hide the clipboard history while sharing</summary>
+      <description>While the screen is shared or recorded, what was copied stays out of the island. Off, the clipboard history stays visible to whoever is watching.</description>
     </key>
     <key name="clipboard-ignored-apps" type="as">
       <default>['org.keepassxc.KeePassXC.desktop', 'com.bitwarden.desktop.desktop', 'bitwarden.desktop', '1password.desktop', 'org.gnome.World.Secrets.desktop', 'org.gnome.seahorse.Application.desktop', 'proton-pass.desktop']</default>
@@ -464,6 +687,11 @@
       <default>[]</default>
       <summary>Shortcut to the AI Usage page</summary>
       <description>Opens the island on the AI Usage page from anywhere, holding the keyboard; pressed again, it closes. None at first.</description>
+    </key>
+    <key name="shortcut-system" type="as">
+      <default>[]</default>
+      <summary>Shortcut to the System Monitor page</summary>
+      <description>Opens the island on the System Monitor page from anywhere, holding the keyboard; pressed again, it closes. None at first.</description>
     </key>
     <key name="voice-shortcut" type="as">
       <default><![CDATA[['<Super>i']]]></default>
@@ -595,7 +823,7 @@
     <key name="usage-enabled" type="b">
       <default>true</default>
       <summary>Show AI plan usage</summary>
-      <description>A Usage page and warnings for Claude (signed in with Claude Code), ChatGPT (as Codex last saw it) and Grok, when found.</description>
+      <description>A Usage page and warnings for supported Claude, ChatGPT, Grok, OpenCode and Qwen Code plans.</description>
     </key>
     <key name="usage-claude" type="b">
       <default>true</default>
@@ -629,6 +857,11 @@
       <summary>The seekbar waves with the music</summary>
       <description>While a song plays on the open player or lyrics, the played part of the seekbar waves as loud as the music, from cava (which must be installed). Cava runs only then; it listens on this computer and sends nothing anywhere.</description>
     </key>
+    <key name="bars-follow-music" type="b">
+      <default>false</default>
+      <summary>The closed island's bars move with the music</summary>
+      <description>While a song plays, the bars on the closed island stand as high as the music is loud, low notes on the left, from cava (which must be installed). Cava runs only while the bars show; it listens on this computer and sends nothing anywhere.</description>
+    </key>
     <key name="lyrics-netease" type="b">
       <default>false</default>
       <summary>Look up lyrics on NetEase too</summary>
@@ -637,7 +870,7 @@
     <key name="usage-order" type="as">
       <default>[]</default>
       <summary>The order of the AI plans on the Usage page</summary>
-      <description>Provider names, first to last: claude, codex, grok, agy. Empty for Isle’s own order (as listed); one left out goes after the one it follows there.</description>
+      <description>Provider names, first to last: claude, codex, grok, agy, opencode, qwen. Empty for Isle’s own order (as listed); one left out goes after the one it follows there.</description>
     </key>
     <key name="usage-layout" type="s">
       <choices>
@@ -649,6 +882,14 @@
       <summary>How the AI plans show on the Usage page</summary>
       <description>single: one plan at a time, scrolled through. rows: every plan on the page, a line each, its limits side by side. columns: every plan on the page side by side, each one’s limits below it.</description>
     </key>
+    <key name="usage-opencode" type="b">
+      <default>true</default>
+      <summary>Show OpenCode's usage</summary>
+    </key>
+    <key name="usage-qwen" type="b">
+      <default>true</default>
+      <summary>Show Qwen Code's usage</summary>
+    </key>
     <key name="usage-warn" type="i">
       <range min="50" max="99"/>
       <default>80</default>
@@ -658,6 +899,36 @@
       <range min="50" max="100"/>
       <default>95</default>
       <summary>Warn again at this share of a limit (%)</summary>
+    </key>
+    <key name="system-enabled" type="b">
+      <default>false</default>
+      <summary>Show the System Monitor page</summary>
+    </key>
+    <key name="system-cpu" type="b">
+      <default>true</default>
+      <summary>Show CPU use</summary>
+    </key>
+    <key name="system-gpu" type="b">
+      <default>true</default>
+      <summary>Show GPU use</summary>
+    </key>
+    <key name="system-memory" type="b">
+      <default>true</default>
+      <summary>Show memory use</summary>
+    </key>
+    <key name="system-network" type="b">
+      <default>true</default>
+      <summary>Show network speeds</summary>
+    </key>
+    <key name="system-network-graph" type="b">
+      <default>true</default>
+      <summary>Graphs on the System page's cards</summary>
+      <description>When on, each of the System page's cards draws its last minute as a small graph (the network's download, with its upload as a dimmer line); off, the cards show their figures alone and keep no samples for a graph. Named for the network's graph, once the only one.</description>
+    </key>
+    <key name="system-interval" type="i">
+      <range min="1" max="10"/>
+      <default>2</default>
+      <summary>Seconds between System Monitor samples</summary>
     </key>
     <key name="chimes" type="b">
       <default>true</default>

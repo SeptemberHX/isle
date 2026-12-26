@@ -1,12 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// When the closed island auto-hides: `node --experimental-default-type=module --test tests/extension/*.test.js`.
-
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
-import {autoHide, revealBand} from '../../gnome-extension/src/visibilityRules.js';
+import {atIslandEdge, autoHide, fullscreenTakes, revealBand} from '../../gnome-extension/src/visibilityRules.js';
+
+test('a full-screen app takes the display from the island, unless a top bar shows over it there (#83, #116)', () => {
+    const app = {windowsShown: true, inFullscreen: true, onBar: true, barHidden: true};
+    assert.equal(fullscreenTakes(app), true);
+    // Another extension brings the top bar back over the app: the island is in it, as on any desktop.
+    assert.equal(fullscreenTakes({...app, barHidden: false}), false);
+    // A display without the top bar: the app takes it whatever the main bar does.
+    assert.equal(fullscreenTakes({...app, onBar: false, barHidden: false}), true);
+    // The overview, or no app in full screen there.
+    assert.equal(fullscreenTakes({...app, windowsShown: false}), false);
+    assert.equal(fullscreenTakes({...app, inFullscreen: false}), false);
+});
 
 const closed = {mode: 'always', presentation: 'compact', visible: true, hovered: false, fullscreen: false,
     barHidden: false, windowAtTop: false};
@@ -43,12 +53,16 @@ test('over a full-screen app it hides at once, whatever the mode, and alerts sti
     }
 });
 
-test('in full screen with revealInFullscreen, top-edge hover brings it back and keeps it shown while hovered', () => {
+test('in full screen with revealInFullscreen, a push brings it back and it stays shown while hovered', () => {
     for (const mode of ['off', 'always', 'top-bar', 'windows']) {
         assert.equal(autoHide({...closed, mode, fullscreen: true, revealInFullscreen: true}), 'now');
         assert.equal(autoHide({...closed, mode, fullscreen: true, revealInFullscreen: true, hovered: true}), false);
-        assert.equal(revealBand({mode, fullscreen: true, revealInFullscreen: true, barHeight: 32, edge: 2}), 2);
     }
+});
+
+test('over a full-screen app the hidden island leaves the whole top edge to the app (#128)', () => {
+    for (const mode of ['off', 'always', 'top-bar', 'windows'])
+        assert.equal(revealBand({mode, fullscreen: true, barHeight: 32, edge: 2}), 0);
 });
 
 test('the hidden island takes the pointer only where it can come back from', () => {
@@ -56,4 +70,23 @@ test('the hidden island takes the pointer only where it can come back from', () 
     assert.equal(revealBand({mode: 'windows', fullscreen: false, barHeight: 0, edge: 2}), 2);
     assert.equal(revealBand({mode: 'always', fullscreen: true, barHeight: 32, edge: 2}), 0);
     assert.equal(revealBand({mode: 'top-bar', fullscreen: false, barHeight: 32, edge: 2}), 0);
+});
+
+test('standalone reveal stays within the closed island on its own display', () => {
+    const monitor = {x: -1920, y: 200, width: 1920};
+    const hit = (x, y) => atIslandEdge(monitor, 140, 12, x, y);
+    assert.equal(hit(-960, 200), true);
+    assert.equal(hit(-891, 211), true);
+    assert.equal(hit(-960, 199), false);
+    assert.equal(hit(-960, 212), false);
+    assert.equal(hit(-1031, 205), false);
+    assert.equal(hit(960, 205), false);
+});
+
+test('the hover target follows changed content and scale and is empty before layout', () => {
+    const monitor = {x: 0, y: 0, width: 1280};
+    assert.equal(atIslandEdge(monitor, 0, 12, 640, 0), false);
+    assert.equal(atIslandEdge(monitor, 140, 12, 730, 8), false);
+    assert.equal(atIslandEdge(monitor, 240, 12, 730, 8), true);
+    assert.equal(atIslandEdge(monitor, 280, 24, 730, 20), true);
 });

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// Turns events into alerts for the peek view (see peek.js for the format).
-
 import GLib from 'gi://GLib';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {deviceName, words} from './daemonWords.js';
 import * as Format from './format.js';
@@ -12,7 +11,8 @@ import * as Playback from './playback.js';
 import {shownText} from './notificationRules.js';
 import {notificationIcon, plainBody} from './notifications.js';
 import * as Theme from './theme.js';
-import {LOW_BATTERY, deviceIcon} from './widgets.js';
+import {LOW_BATTERY} from './batteryRules.js';
+import {deviceIcon} from './widgets.js';
 
 const OSD_DURATION = 1500;
 const STATUS_DURATION = 2600;
@@ -30,7 +30,7 @@ const ANSWER_MAX_DURATION = 8000;
 /** A critical notification stays this long once someone is there to see it. */
 const CRITICAL_DURATION = 20000;
 
-/** A battery on its side; the ring around it shows the level. */
+/** A battery on its side. */
 function batteryIcon(percent) {
     return percent <= LOW_BATTERY ? 'isle-battery-low-symbolic' : 'isle-battery-symbolic';
 }
@@ -112,15 +112,11 @@ export function capsLock(on) {
 /** A `SystemEvent` from the daemon, or null if it is not worth showing. */
 export function system(event) {
     switch (event.kind) {
-    // Charging and battery alerts: a ring that sweeps up to the
-    // charge level around a bolt, with the percentage large on the right.
+    // Charging and battery alerts: a bolt or a battery in its colour, with the percentage large on the right.
     case 'power':
         return {
             key: 'power',
             icon: event.plugged ? 'isle-bolt' : batteryIcon(event.percent),
-            motion: event.plugged ? 'pulse' : undefined,
-            ringIconSize: event.plugged ? undefined : 14,
-            ring: event.percent / 100,
             title: event.plugged ? _('Charging') : _('On battery'),
             subtitle: event.plugged ? _('Charger connected') : _('Charger disconnected'),
             value: percentText(event.percent),
@@ -131,8 +127,6 @@ export function system(event) {
         return {
             key: 'power',
             icon: batteryIcon(event.percent),
-            ringIconSize: 14,
-            ring: event.percent / 100,
             title: _('Low battery'),
             subtitle: _('Plug in your charger soon'),
             value: percentText(event.percent),
@@ -143,8 +137,6 @@ export function system(event) {
         return {
             key: 'power',
             icon: 'isle-bolt',
-            motion: 'pulse',
-            ring: 1,
             title: _('Fully charged'),
             subtitle: _('You can unplug your charger'),
             value: '100%',
@@ -170,7 +162,6 @@ export function system(event) {
         return {
             key: `bluetooth:${device.path}`,
             icon: deviceIcon(device.icon),
-            ring: battery !== null ? battery / 100 : null,
             title: deviceName(device.name),
             subtitle: event.connected ? _('Connected') : _('Disconnected'),
             value: battery !== null ? percentText(battery) : null,
@@ -178,13 +169,12 @@ export function system(event) {
             duration: STATUS_DURATION,
         };
     }
-    // As the laptop's low battery, its level in a red ring round the device.
+    // As the laptop's low battery: the device in red, its level beside it.
     case 'bluetooth_low': {
         const {device} = event;
         return {
             key: `bluetooth:${device.path}`,
             icon: deviceIcon(device.icon),
-            ring: device.battery / 100,
             title: deviceName(device.name),
             subtitle: _('Low battery'),
             value: percentText(device.battery),
@@ -233,6 +223,8 @@ export function pomodoroFinished(finished, next, state, daemon) {
 export function track(nowPlaying) {
     return {
         key: 'track',
+        // Never a stub round a short title ("20 Min"): at least peek.js's SONG_WIDTH.
+        wide: true,
         art: nowPlaying.art_path,
         badge: Playback.playerApp(nowPlaying)?.get_icon() ?? null,
         title: nowPlaying.title,
@@ -287,8 +279,7 @@ function bannersOn(item) {
 }
 
 /** A GNOME notification, in place of GNOME's own banner, for `seconds` unless critical or passing; `onShown` once on
- * screen, `onSeen` once someone is there to see it, `onWithdrawn(key)` once its app takes it back. While the screen
- * is `shared`, only who it is from shows. */
+ * screen, `onSeen` once someone is there to see it, `onWithdrawn(key)` once its app takes it back. */
 export function notification(item, urgent, seconds, {onShown, onSeen, onWithdrawn}, shared = false) {
     if (!numbers.has(item))
         numbers.set(item, ++lastNumber);
@@ -332,6 +323,11 @@ export function notification(item, urgent, seconds, {onShown, onSeen, onWithdraw
         onSeen: () => {
             if (!withdrawn.has(item))
                 onSeen();
+        },
+        // A transient one goes with its alert, as with GNOME's banner: it was not to be kept in the list.
+        onGone: () => {
+            if (item.isTransient && !withdrawn.has(item))
+                item.destroy(MessageTray.NotificationDestroyedReason.EXPIRED);
         },
         appIcon: true,
         gicon: notificationIcon(item),
@@ -383,7 +379,7 @@ function limitName(window) {
  * reads; a white mark (OpenAI's, Grok's) stands on a badge of its AI's colour. */
 const COLOURED_MARKS = ['isle-claude', 'isle-agy'];
 
-/** An AI plan limit nears its end: the provider's logo in a ring of the share, "86%" beside it. */
+/** An AI plan limit nears its end: the provider's logo, "86%" beside it. */
 export function usage(provider, window, percent, resetsAt, critical) {
     const at = GLib.DateTime.new_from_unix_local(Math.floor(resetsAt / 1000));
     // Within the next 20 hours (later today or tomorrow morning), the time alone; later, with the day.
@@ -398,7 +394,6 @@ export function usage(provider, window, percent, resetsAt, critical) {
         key: `usage:${provider}:${window}`,
         icon: mark,
         plainBadge: COLOURED_MARKS.includes(mark),
-        ring: Math.min(1, percent / 100),
         title: provider,
         subtitle: resetsAt > 0 ? _('{limit} · resets {time}', {limit: limitName(window), time: when}) : limitName(window),
         value: percentText(percent),
@@ -450,12 +445,15 @@ function meetingService(link) {
  * `onShown` once it is on screen. */
 export function meeting(event, link, join, onShown) {
     const start = new Date(event.start_ms);
-    const minutes = Math.max(0, Math.round((event.start_ms - Date.now()) / 60000));
-    const at = date => Format.timeOfDay(GLib.DateTime.new_from_unix_local(Math.floor(date.getTime() / 1000)));
+    const minutes = event.phase === 'advance' ? Math.max(1, Math.round((event.start_ms - Date.now()) / 60000)) : 0;
+    const at = date => Format.timeOfDay(Format.localDateTime(date));
     const span = event.end_ms ? `${at(start)} – ${at(new Date(event.end_ms))}` : at(start);
     const service = link ? meetingService(link) : null;
+    const expires = event.phase === 'advance' ? event.start_ms
+        : event.end_ms > event.start_ms ? event.end_ms : event.start_ms + 3600e3;
     const alert = {
-        key: `meeting:${event.id ?? event.title}:${event.start_ms}`,
+        // One key for both alarms: the one at the start takes the place of the one before, on screen or waiting.
+        key: `meeting:${event.ownId ?? event.id ?? event.title}:${event.start_ms}`,
         icon: link ? 'isle-video-symbolic' : 'isle-calendar',
         motion: 'bounce',
         title: minutes > 0 ? ngettext('{title} in {count} min', '{title} in {count} min', minutes, {title: event.title})
@@ -469,7 +467,7 @@ export function meeting(event, link, join, onShown) {
         onShown,
         // When its turn comes: the minutes left then, and gone once the event is over (an hour without an end).
         fresh: () => {
-            if (Date.now() >= (event.end_ms || event.start_ms + 3600e3))
+            if (Date.now() >= expires)
                 return null;
             const redone = meeting(event, link, join, onShown);
             if (redone.title === alert.title)
@@ -816,6 +814,19 @@ export function assistant(state, open) {
         // Long enough to read, as the open island gives it.
         duration: Math.min(ANSWER_MAX_DURATION, STATUS_DURATION + 45 * text.length),
         onActivate: open,
+    };
+}
+
+/** The screenshot tool would not open (another dialog holds the screen). */
+export function captureFailed() {
+    return {
+        key: 'capture',
+        icon: 'isle-capture',
+        motion: 'shake',
+        title: _('Couldn’t take a screenshot'),
+        subtitle: _('Close other dialogs, then try again'),
+        tone: 'bad',
+        duration: STATUS_DURATION,
     };
 }
 

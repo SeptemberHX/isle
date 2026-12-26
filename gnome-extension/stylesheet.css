@@ -1,11 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Copyright (C) 2026 zickrian */
 
-/* Isle. island.js draws the island black; this styles what sits on it (see docs/product-spec.md).
- * A dark palette: surfaces #1c1c1e #2c2c2e #3a3a3c; accents #30d158 #ff453a #0a84ff #ff9f0a #5e5ce6. */
-
-/* ── Shared ───────────────────────────────────────────── */
-
 /* Inter, installed with Isle. St takes a single quoted family only: a list stops it reading the
  * rules that follow. */
 #isleIsland {
@@ -13,9 +8,19 @@
   font-family: "Inter Variable";
 }
 
+/* The level on the lock screen, where there is no island (lockLevel.js): the alert's own look in a black pill. */
+.isle-lock-level {
+  color: #ffffff;
+  font-family: "Inter Variable";
+  background-color: #000000;
+  border-radius: 28px;
+  /* The black pill's own hairline, on a dark wallpaper. */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
 /* Tabular figures for numbers that change or line up, so they hold still; prose keeps proportional
  * ones ("11:10" and "isle-0.9.1" would space out). */
-.isle-compact-clock, .isle-compact-date, .isle-header-time, .isle-recording-time,
+.isle-compact-clock, .isle-compact-date, .isle-compact-countdown, .isle-header-time, .isle-recording-time,
 .isle-timer-time, .isle-stepper-value, .isle-time, .isle-volume-text, .isle-peek-value,
 .isle-call-duration, .isle-reminders-count, .isle-cal-event-time, .isle-cal-day, .isle-usage-percent {
   font-feature-settings: "tnum";
@@ -107,12 +112,9 @@
 
 /* ── Top bar ──────────────────────────────────────────── */
 
-/* The bar keeps the type and spacing GNOME and its theme give it, for its own items and other extensions' alike.
- * With the island inside it, it is a little taller than GNOME's 2.2em (32 px at the usual text size), so the
- * closed island and its clock read at a glance: 2.34em (34 px), and 2.47em (36 px) with Settings → Size on Large.
- * The closed island is as tall, or with space below it (Settings) a little shorter. */
-#panel.isle-notch-bar { height: 2.34em; }
-#panel.isle-notch-bar.isle-large-bar { height: 2.47em; }
+/* The bar keeps the type and spacing GNOME and its theme give it, for its own items and other extensions' alike. */
+#panel.isle-notch-bar { height: 2.2em; }
+#panel.isle-notch-bar.isle-large-bar { height: 2.34em; }
 
 /* Isle's bar is black or see-through in light and dark style alike: its text and icons stay white,
  * as GNOME's light style has them over the overview (it makes them near-black otherwise). */
@@ -121,6 +123,13 @@
 #panel.isle-panel .panel-button:active, #panel.isle-panel .panel-button:checked { box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.28); }
 #panel.isle-panel .panel-button:active:hover, #panel.isle-panel .panel-button:checked:hover { box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.32); }
 #panel.isle-panel .panel-button#panelActivities .workspace-dot { background-color: #ffffff; }
+/* Over a light wallpaper (Settings): dark text and one-colour icons, plain, with no shadow. */
+#panel.isle-light-bar .panel-button { color: #1d1d1f; }
+#panel.isle-light-bar .panel-button:focus, #panel.isle-light-bar .panel-button:hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.1); }
+#panel.isle-light-bar .panel-button:active, #panel.isle-light-bar .panel-button:checked { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.18); }
+#panel.isle-light-bar .panel-button#panelActivities .workspace-dot { background-color: #1d1d1f; }
+#panel.isle-light-bar .panel-button.screen-recording-indicator,
+#panel.isle-light-bar .panel-button.screen-sharing-indicator { color: #ffffff; }
 /* Screen recording and sharing keep GNOME's own red and orange (its dark style's, as the bar is). */
 #panel.isle-panel .panel-button.screen-recording-indicator:focus,
 #panel.isle-panel .panel-button.screen-recording-indicator:hover { box-shadow: inset 0 0 0 100px #d61f2d; }
@@ -138,35 +147,56 @@
 /* Isle's own clock in the bar (Settings → Clock in the top bar): figures that keep their width as minutes turn. */
 #panel .isle-bar-clock-label { font-feature-settings: "tnum"; }
 
-/* The glass bar has no colour, so its text and icons carry a soft shadow to
- * stay readable on a light wallpaper. */
-#panel.isle-glass-bar .panel-button {
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-  icon-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-}
+/* Isle's own items in the bar (Settings → Bar and Dock): 12 px type and 13 px icons, centred on the island. */
+#panel .isle-bar-item { -natural-hpadding: 7px; -minimum-hpadding: 4px; }
+#panel .isle-bar-pill { width: 15px; height: 8px; border-radius: 4px; background-color: #ffffff; }
+#panel .isle-bar-app { font-size: 12px; font-weight: 700; max-width: 180px; }
+#panel .isle-bar-window { font-size: 12px; font-weight: 500; }
+#panel .isle-bar-more { font-size: 11px; font-weight: 600; font-feature-settings: "tnum"; }
+#panel .isle-bar-dots { spacing: 5px; }
+#panel .isle-bar-dot { width: 6px; height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.5); }
+#panel .isle-bar-dot.active { width: 14px; background-color: #ffffff; }
+#panel .isle-bar-line { width: 1px; height: 12px; background-color: rgba(255, 255, 255, 0.28); }
+#panel.isle-light-bar .isle-bar-pill, #panel.isle-light-bar .isle-bar-dot.active { background-color: #1d1d1f; }
+#panel.isle-light-bar .isle-bar-dot { background-color: rgba(29, 29, 31, 0.45); }
+#panel.isle-light-bar .isle-bar-line { background-color: rgba(29, 29, 31, 0.3); }
 
+/* Their menus, in the island's look: black, or its glass (menuGlass.js draws the glass under them). */
+.isle-bar-menu .popup-menu-content {
+  font-family: "Inter Variable";
+  font-size: 13px;
+  color: #ffffff;
+  padding: 6px;
+  margin: 4px 0 0 0;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background-color: #111215;
+  box-shadow: none;
+}
+.isle-bar-menu .popup-menu-content.isle-menu-glass { background-color: rgba(6, 8, 10, 0.26); }
+.isle-bar-menu .popup-menu-item { padding: 6px 10px; border-radius: 8px; color: #ffffff; }
+.isle-bar-menu .popup-menu-item:hover, .isle-bar-menu .popup-menu-item:focus, .isle-bar-menu .popup-menu-item:selected { background-color: rgba(255, 255, 255, 0.12); }
+.isle-bar-menu .popup-menu-item:active { background-color: rgba(255, 255, 255, 0.2); }
+.isle-bar-menu .popup-separator-menu-item { padding: 0; }
+.isle-bar-menu .popup-separator-menu-item-separator { height: 1px; margin: 5px 10px; background-color: rgba(255, 255, 255, 0.14); }
+.isle-bar-menu .popup-sub-menu { background-color: transparent; border-radius: 8px; box-shadow: none; }
+.isle-bar-menu .popup-menu-arrow { -arrow-rise: 0; }
 
 /* ── Compact ──────────────────────────────────────────── */
 
-/* Each side's padding toward the clock is its gap to it; compact.js makes both sides as wide, and sets
- * the room at the ends from the island's height. */
-.isle-compact-start { padding-right: 30px; }
-.isle-compact-end { padding-left: 30px; }
-
+/* compact.js sets each side's gap to the time and the room at the ends. */
 .isle-compact-clock { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
 .isle-compact-clock-box { spacing: 6px; }
 /* AM or PM after the time with a 12-hour clock: 80% of its size, a little dimmer, a space's width from it. */
 .isle-compact-clock-row { spacing: 4px; }
-.isle-compact-meridiem { font-size: 13.6px; font-weight: 600; color: rgba(255, 255, 255, 0.72); }
+.isle-compact-meridiem { font-size: 13.6px; font-weight: 600; color: rgba(255, 255, 255, 0.72); padding-bottom: 1px; }
 /* The day before the time (Settings): as large, quieter, a little further from it than AM or PM. */
 .isle-compact-date { font-size: 17px; font-weight: 500; letter-spacing: -0.2px; margin-right: 2px; color: rgba(255, 255, 255, 0.7); }
 
 /* Inside the top bar: a step smaller than hanging, a little over half the island's height. */
-.isle-compact-in-bar .isle-compact-start { padding-right: 28px; }
-.isle-compact-in-bar .isle-compact-end { padding-left: 28px; }
 .isle-compact-in-bar .isle-compact-clock { font-size: 16px; letter-spacing: -0.15px; }
 .isle-compact-in-bar .isle-compact-clock-row { spacing: 3px; }
-.isle-compact-in-bar .isle-compact-meridiem { font-size: 12.8px; }
+.isle-compact-in-bar .isle-compact-meridiem { font-size: 12.8px; padding-bottom: 0; }
 .isle-compact-in-bar .isle-compact-date { font-size: 16px; letter-spacing: -0.15px; }
 /* The line sung, in place of the clock. */
 .isle-compact-lyric { font-size: 15px; font-weight: 600; letter-spacing: -0.1px; text-align: center; }
@@ -184,16 +214,12 @@
 .isle-compact-in-bar .isle-compact-weather-icon { icon-size: 14px; }
 .isle-compact-in-bar .isle-compact-weather-temp { font-size: 16px; letter-spacing: -0.15px; }
 
-/* Settings → Size → Large: the type larger and its sides wider, hanging and in the bar (which is taller for it). */
-.isle-compact-large .isle-compact-start { padding-right: 34px; }
-.isle-compact-large .isle-compact-end { padding-left: 34px; }
+/* Settings → Size → Large: the type larger, hanging and in the bar (which is taller for it). */
 .isle-compact-large .isle-compact-clock, .isle-compact-large .isle-compact-date { font-size: 18.5px; letter-spacing: -0.25px; }
 .isle-compact-large .isle-compact-meridiem { font-size: 14.8px; }
 .isle-compact-large .isle-compact-song { font-size: 15px; }
-.isle-compact-large.isle-compact-in-bar .isle-compact-start { padding-right: 30px; }
-.isle-compact-large.isle-compact-in-bar .isle-compact-end { padding-left: 30px; }
 .isle-compact-large.isle-compact-in-bar .isle-compact-clock, .isle-compact-large.isle-compact-in-bar .isle-compact-date { font-size: 17.5px; letter-spacing: -0.2px; }
-.isle-compact-large.isle-compact-in-bar .isle-compact-meridiem { font-size: 14px; }
+.isle-compact-large.isle-compact-in-bar .isle-compact-meridiem { font-size: 14px; padding-bottom: 1px; }
 .isle-compact-large.isle-compact-in-bar .isle-compact-song { font-size: 14.5px; }
 
 /* Unread notifications: the Notifications tab's bell, red dot on its corner (as the tab's own badge). */
@@ -233,8 +259,10 @@
 /* A call, in green; a red microphone while muted. */
 .isle-call-icon { color: #30d158; }
 .isle-call-muted { color: #ff453a; }
-/* The closed island's right side: its sign, then the privacy dots. */
+/* The closed island's right side: its signs, then the privacy dots. */
 .isle-compact-trail { spacing: 6px; }
+/* A call: its phone, then how long it has lasted. */
+.isle-compact-call { spacing: 5px; }
 /* The song's title and artist in the clock's place (Settings): a step smaller than the time, the artist quieter. */
 .isle-compact-song { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
 .isle-compact-in-bar .isle-compact-song { font-size: 13.5px; }
@@ -258,13 +286,6 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Inside a level ring: a smaller badge, lit like the others (peek.js). */
-.isle-peek-ring-badge {
-  width: 24px;
-  height: 24px;
-  border-radius: 12px;
-}
-
 /* A short state on the right, e.g. Caps Lock "On", in the alert's colour. */
 .isle-peek-status {
   font-size: 13px;
@@ -273,7 +294,7 @@
   border-radius: 999px;
 }
 .isle-peek-title { font-size: 15.5px; font-weight: 600; }
-.isle-peek-subtitle { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
+.isle-peek-subtitle { font-size: 13px; color: rgba(255, 255, 255, 0.75); }
 .isle-peek-code {
     font-family: monospace;
     font-size: 12px;
@@ -386,7 +407,7 @@
 
 /* The conversation, above the pill. */
 .isle-chat { padding: 10px 16px 0 16px; spacing: 8px; }
-.isle-chat-header { spacing: 6px; }
+.isle-chat-header { spacing: 8px; }
 .isle-chat-title { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.46); }
 .isle-chat-copied, .isle-card-copied { color: #30d158; }
 .isle-chat-new { padding: 5px; color: rgba(255, 255, 255, 0.75); background-color: rgba(255, 255, 255, 0.08); }
@@ -394,6 +415,9 @@
 .isle-chat-list { spacing: 10px; padding-top: 6px; padding-bottom: 4px; }
 .isle-chat-scroll { -st-vfade-offset: 28px; }
 .isle-chat-user { padding: 6px 12px; spacing: 5px; border-radius: 15px; background-color: rgba(255, 255, 255, 0.12); }
+.isle-chat-user-body { spacing: 6px; }
+.isle-chat-images { spacing: 6px; }
+.isle-chat-image { width: 96px; height: 72px; border-radius: 9px; overflow: hidden; background-color: rgba(255, 255, 255, 0.08); }
 .isle-chat-user-text { font-size: 13px; }
 .isle-chat-reply { font-size: 13px; color: rgba(255, 255, 255, 0.9); }
 .isle-chat-reply-row { spacing: 8px; }
@@ -414,6 +438,22 @@
 .isle-voice-send-mic:hover { background-color: rgba(255, 255, 255, 0.24); }
 
 /* The typed request: a quiet field, no accent ring (GNOME's and Blur my Shell's, with !important). */
+.isle-voice-attachments { spacing: 8px; margin-bottom: 6px; }
+.isle-voice-attachment { width: 48px; height: 48px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.12); padding: 2px; }
+.isle-voice-attachment-thumb { border-radius: 8px; }
+.isle-voice-attachment-remove {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.78);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.isle-voice-attachment-remove:hover { background-color: rgba(0, 0, 0, 0.94); color: #ffffff; }
+
 #isleIsland .isle-voice-entry,
 #isleIsland .isle-voice-entry:hover,
 #isleIsland .isle-voice-entry:focus,
@@ -434,6 +474,11 @@
 #isleIsland .isle-voice-entry:focus,
 #isleIsland .isle-voice-entry:focus:hover { border: 1px solid rgba(255, 255, 255, 0.16) !important; }
 #isleIsland .isle-voice-entry StLabel.hint-text { color: rgba(255, 255, 255, 0.45) !important; }
+/* The timer alone: the time left at the right end, in the timer's colour, opposite its ring. Sizes whose line is an
+ * even number of pixels tall, as the island is, so the figures are centred to the pixel. */
+.isle-compact-countdown { font-size: 13.5px; font-weight: 700; letter-spacing: -0.2px; }
+.isle-compact-large .isle-compact-countdown { font-size: 14px; }
+
 .isle-compact-warning { color: #ff453a; }
 .isle-header-mic { padding: 4px; color: rgba(255, 255, 255, 0.6); }
 .isle-header-mic:hover { color: #ffffff; }
@@ -457,7 +502,9 @@
 /* The open tab sits on a dark grey pill; no outlines. */
 .isle-tab:hover,
 .isle-tab:focus { background-color: rgba(255, 255, 255, 0.05); color: #ffffff; }
-.isle-tab:checked { background-color: rgba(255, 255, 255, 0.09); }
+.isle-tab-lit { border-radius: 999px; background-color: rgba(255, 255, 255, 0.09); }
+/* The chosen one's ground is a widget of its own, which slides (choices.js). */
+.isle-tab:checked, .isle-segment:checked { background-color: transparent !important; }
 .isle-tab-box { spacing: 0; min-height: 18px; }
 /* The gap from the icon is the name's own margin, so a closed name takes no room (expanded.js). Its 17 px
  * line plus 1: every tab an even 26 px, centred to the pixel in the bar, the name on the clock's line. */
@@ -473,7 +520,7 @@
 .isle-header-date { font-size: 13px; color: rgba(255, 255, 255, 0.9); }
 .isle-header-time { font-size: 13px; font-weight: 600; }
 .isle-header-time-box { spacing: 3px; }
-.isle-header-meridiem { font-size: 10.4px; font-weight: 600; color: rgba(255, 255, 255, 0.72); }
+.isle-header-meridiem { font-size: 10.4px; font-weight: 600; color: rgba(255, 255, 255, 0.72); padding-bottom: 1px; }
 .isle-header-settings { padding: 4px; color: rgba(255, 255, 255, 0.6); }
 .isle-header-settings:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.1); }
 .isle-header-status { spacing: 10px; }
@@ -496,7 +543,7 @@
 .isle-player { spacing: 20px; }
 .isle-player-column { spacing: 4px; }
 .isle-player-head { spacing: 8px; }
-.isle-player-modes { spacing: 2px; }
+.isle-player-modes { spacing: 8px; }
 .isle-player-modes .isle-button { padding: 5px; color: rgba(255, 255, 255, 0.75); }
 .isle-player-top { spacing: 14px; }
 .isle-player-texts { spacing: 1px; }
@@ -611,7 +658,9 @@
 .isle-call-preview { background-color: #1c1c1e; border-radius: 14px; }
 .isle-call-preview-button { border-radius: 14px; }
 .isle-call-preview-button:focus { color: #ffffff; }
-.isle-call-placeholder { spacing: 8px; }
+.isle-call-frame-bar { height: 16px; padding: 0 9px; spacing: 4px; background-color: rgba(255, 255, 255, 0.08); }
+.isle-call-frame-dot { width: 5px; height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.4); }
+.isle-call-frame-body { spacing: 8px; }
 .isle-call-hint { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.5); }
 
 /* Over the preview under the pointer: where a click goes. */
@@ -623,45 +672,47 @@
 }
 
 .isle-call-side { spacing: 2px; }
-.isle-call-head { spacing: 8px; }
-.isle-call-name { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
-.isle-call-status { spacing: 5px; padding-left: 1px; }
-.isle-call-kind { font-size: 13px; color: rgba(255, 255, 255, 0.55); }
-.isle-call-duration { font-size: 13px; font-weight: 600; color: #30d158; }
+.isle-call-head { spacing: 12px; }
+.isle-call-name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+.isle-call-kind { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.isle-call-duration { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; color: #30d158; }
 
-/* Round buttons with captions; mute turns white while on. */
-.isle-call-controls { spacing: 18px; padding-top: 14px; }
-.isle-call-control-box { spacing: 5px; }
+/* Pill buttons, a sign and a caption each; mute turns white while on, going to the call is green. */
+.isle-call-controls { spacing: 8px; padding-top: 16px; }
+.isle-call-control-box { spacing: 6px; }
 
 .isle-call-control {
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 13px;
   color: #ffffff;
   background-color: #2c2c2e;
   transition-duration: 120ms;
 }
 
-.isle-call-control:hover { background-color: #3a3a3c; }
 .isle-call-control:focus { color: #ffffff; }
+.isle-call-control:hover { background-color: #3a3a3c; }
 .isle-call-control:checked { color: #000000; background-color: #ffffff; }
 .isle-call-control:checked:hover { background-color: #e6e6e6; }
-.isle-call-control-label { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+.isle-call-control-label { font-size: 12px; font-weight: 600; }
+.isle-call-control.isle-call-open, .isle-call-control.isle-call-open:focus { color: #000000; background-color: #30d158; }
+.isle-call-control.isle-call-open:hover { background-color: #5cdb7a; }
+.isle-call-control.isle-call-open:insensitive { color: rgba(255, 255, 255, 0.4); background-color: #2c2c2e; }
 
 /* The Call tab's phone is green, like the call itself. */
 .isle-tab-call StIcon { color: #30d158; }
 
 /* ── Focus ────────────────────────────────────────────── */
 
-/* The Focus page (timer.js): a ring with the time and the phase, steppers for the lengths, and Start. */
+/* The Focus page (timer.js): a ring with the time and the phase; beside it the round, a line on it, and Reset,
+ * Start and More in a row. */
 .isle-timer-time { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
 .isle-timer-phase { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
 
 /* "Work  25  −  +", as a pill. */
 .isle-steppers { spacing: 8px; }
-.isle-stepper { padding: 3px 4px 3px 12px; spacing: 4px; border-radius: 999px; background-color: #1c1c1e; }
-/* At least as wide as "Break"; a longer name (another language's) widens both rows alike (timer.js). */
-.isle-stepper-name { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.55); min-width: 40px; }
+.isle-stepper { padding: 3px 4px 3px 12px; spacing: 8px; border-radius: 999px; background-color: #1c1c1e; }
+.isle-stepper-name { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
 .isle-stepper-value { font-size: 15px; font-weight: 600; letter-spacing: -0.1px; width: 26px; text-align: right; padding-right: 6px; }
 /* The length is a field as well: quiet until the pointer is on it or it is being typed in. */
 #isleIsland .isle-stepper-entry,
@@ -689,22 +740,40 @@
 /* While a session runs the lengths are locked (timer.js): each reads on in grey, its − / + faint. */
 #isleIsland .isle-stepper-locked .isle-stepper-entry { color: rgba(255, 255, 255, 0.6) !important; }
 
-/* Reset as tall as Start beside it. */
+/* The round, its dots (lit, a ring, or grey; their colour is the ring's, set in timer.js), and what it holds. */
+.isle-timer-front { spacing: 4px; padding-left: 22px; }
+.isle-timer-round-row { spacing: 10px; }
+.isle-timer-round { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+.isle-timer-dots { spacing: 5px; }
+.isle-timer-dot { width: 7px; height: 7px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.24); }
+/* The one under way: a ring as large, 2 px round a 3 px hole. */
+.isle-timer-dot.now { width: 3px; height: 3px; border: 2px solid #ffffff; border-radius: 4px; background-color: transparent; }
+.isle-timer-note { font-size: 12px; color: rgba(255, 255, 255, 0.55); padding-bottom: 12px; }
+/* Reset, Start and More, each as wide. Start in the timer's colour on Black, green on a break. */
 .isle-timer-controls { spacing: 8px; }
-.isle-timer-controls .isle-button-round { padding: 10px; }
-.isle-start-pill { padding: 8px 18px; border-radius: 999px; color: #ffffff; background-color: #2c2c2e; }
-.isle-start-pill:hover { background-color: #3a3a3c; }
-/* Start and Resume, waiting to be pressed, in the accent (timer.js); Pause is grey as the rest. */
-.isle-start-pill.isle-pill-accent { background-color: #0a84ff; }
-.isle-start-pill.isle-pill-accent:hover { background-color: #2b95ff; }
-.isle-start-pill.isle-pill-accent:active { background-color: #0071e3; }
+.isle-start-pill { padding: 8px 10px; border-radius: 999px; color: #ffffff; background-color: #2c2c2e; }
+.isle-start-pill:hover, .isle-start-pill:focus { background-color: #3a3a3c; }
 .isle-start-pill-box { spacing: 7px; }
 .isle-start-pill-label { font-size: 14px; font-weight: 600; }
+.isle-start-pill.isle-timer-go, .isle-start-pill.isle-timer-go:focus { color: #000000; background-color: #ff9f0a; }
+.isle-start-pill.isle-timer-go:hover { background-color: #ffb340; }
+.isle-start-pill.isle-timer-go.break, .isle-start-pill.isle-timer-go.break:focus { background-color: #30d158; }
+.isle-start-pill.isle-timer-go.break:hover { background-color: #5ddc7c; }
 
-/* "More" turns the right side over: every length in two columns between the ring and ✓, with room for the longest
- * name ("Long break"), and the switches for what starts on its own. */
+/* "More" takes the page: Back and Done either side of its title, the presets as wide as each other (the one picked
+ * white), then every length and the switches for what starts on its own, in two columns. */
+.isle-timer-more-side { spacing: 6px; }
+.isle-timer-more-title { font-size: 14px; font-weight: 600; }
+.isle-timer-small { padding: 4px 14px; font-size: 12px; font-weight: 600; }
+.isle-timer-presets { spacing: 6px; }
+/* Each one's grey is drawn under the lit ground, which slides over it (choices.js): these are only their words. */
+.isle-timer-preset { background-color: transparent !important; box-shadow: none !important; }
+.isle-timer-preset:hover { background-color: rgba(255, 255, 255, 0.066) !important; }
+.isle-timer-preset:active { background-color: rgba(255, 255, 255, 0.13) !important; }
+.isle-timer-preset:checked, .isle-timer-preset:checked:hover { color: #000000; background-color: transparent !important; }
+.isle-timer-preset-lit { border-radius: 999px; background-color: #ffffff; }
 .isle-timer-columns { spacing: 8px; }
-.isle-stepper-name-wide { width: 5.7em; }
+.isle-timer-more-side .isle-steppers { spacing: 6px; }
 /* A row pressed as a whole ("More ›", a switch's): as tall as a stepper, lighter under the pointer or the keys. */
 .isle-timer-row { transition-duration: 120ms; }
 .isle-timer-row:hover, .isle-timer-row:focus { background-color: #2c2c2e; }
@@ -725,13 +794,12 @@
 .isle-switch-knob { width: 14px; height: 14px; border-radius: 7px; background-color: rgba(255, 255, 255, 0.55); }
 .isle-timer-switch:checked .isle-switch { background-color: #30d158; }
 .isle-timer-switch:checked .isle-switch-knob { background-color: #ffffff; }
-/* Done as tall as Reset and Start, whose place it takes. */
-.isle-timer-done { padding: 10px; }
 
 /* ── Lists (notifications, calendar) ──────────────────── */
 
-/* Lists fade out at an edge that scrolls on, instead of being cut. */
-.isle-task-scroll { padding: 6px 0; -st-vfade-offset: 18px; }
+/* Lists fade out at an edge that scrolls on, instead of being cut. The notifications' list ends after its last whole
+ * card (see `_snapToRows`): the fade as tall as the room left there (the gap under it and this padding). */
+.isle-task-scroll { padding: 6px 0; -st-vfade-offset: 12px; }
 .isle-task-add-icon { color: rgba(255, 255, 255, 0.5); padding-right: 4px; }
 .isle-task-remove { padding: 3px; color: rgba(255, 255, 255, 0.7); }
 
@@ -739,7 +807,7 @@
 
 /* Reminders: an orange title and count (as large as the timer's caption beside it), rows of a ring and a title
  * over a hairline. A 24 px header and 24 px rows fit five whole rows in the 144 px page. */
-.isle-reminders-header { height: 25px; padding: 0; spacing: 8px; }
+.isle-reminders-header { height: 24px; padding: 0; spacing: 8px; }
 .isle-reminders-title { font-size: 14px; font-weight: 600; color: #ff9f0a; letter-spacing: -0.1px; }
 .isle-reminders-count { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; color: #ff9f0a; padding-right: 2px; }
 
@@ -747,7 +815,7 @@
 .isle-reminder-scroll { -st-vfade-offset: 14px; }
 .isle-reminder { min-height: 24px; spacing: 10px; }
 /* The ring by the first line; a wrapped title gets a little air above and below. */
-.isle-reminder .isle-reminder-check { margin-top: 3px; }
+.isle-reminder .isle-reminder-check { margin-top: 2px; }
 .isle-reminder-new .isle-reminder-check { margin-top: 0; }
 .isle-reminder-title-box { padding: 3px 0; }
 
@@ -804,7 +872,7 @@
 
 /* The month, as a calendar widget shows it. */
 .isle-cal-month { width: 196px; spacing: 2px; }
-.isle-cal-month-header { spacing: 0; padding-bottom: 2px; }
+.isle-cal-month-header { spacing: 8px; padding-bottom: 2px; }
 .isle-cal-month-title { padding: 1px 4px; border-radius: 6px; }
 .isle-cal-month-title:hover { background-color: rgba(255, 255, 255, 0.06); }
 .isle-cal-month-title-box { spacing: 5px; }
@@ -841,6 +909,7 @@
 .isle-cal-day:focus { background-color: rgba(255, 255, 255, 0.1); color: #ffffff; }
 .isle-cal-day.weekend { color: rgba(255, 255, 255, 0.55); }
 .isle-cal-day.selected { background-color: rgba(255, 255, 255, 0.22); }
+.isle-cal-day.current-day { color: #ff6961; font-weight: 700; }
 .isle-cal-day.today { background-color: #ff453a; font-weight: 700; }
 .isle-cal-day.today:hover { background-color: #ff5f55; }
 /* Six weeks in a month have 17 px rows: smaller days, still round. */
@@ -849,11 +918,8 @@
 .isle-cal-weekdays.tall .isle-cal-weekday { font-size: 12px; }
 .isle-cal-tall .isle-cal-day { width: 24px; height: 24px; border-radius: 12px; font-size: 13px; }
 .isle-cal-tall.isle-cal-six-weeks .isle-cal-day { width: 22px; height: 22px; border-radius: 11px; font-size: 12px; }
-/* Its dot kept in the circle's bottom edge, the rows taller than the days: (row − day) / 2 above the row's bottom. */
-.isle-cal-tall .isle-cal-dot { margin-bottom: 5px; }
-.isle-cal-tall.isle-cal-six-weeks .isle-cal-dot { margin-bottom: 3px; }
 
-/* A day with events: a dot just under its number. */
+/* A day with events: a dot inside its circle, at the bottom, under the number; white on today's red. */
 .isle-cal-dot {
   width: 3px;
   height: 3px;
@@ -861,7 +927,7 @@
   border-radius: 2px;
   background-color: rgba(255, 255, 255, 0.55);
 }
-.isle-cal-dot.on-today { background-color: #ffffff; }
+.isle-cal-day.today .isle-cal-dot { background-color: #ffffff; }
 
 /* The day's events. */
 .isle-cal-agenda { spacing: 5px; }
@@ -878,13 +944,54 @@
 }
 
 .isle-cal-today:hover { background-color: #3a3a3c; }
-/* Its + over the rows' dots and icons, its text where their titles start (.isle-cal-event-dot). */
+
 /* 30 px however its text measures, its text centred in it (as the Shelf's search field). */
 .isle-cal-add { height: 30px; min-height: 0; padding: 0 12px 0 11px; font-size: 13px; }
+/* A title on several lines: a rounded box, its corners as the one-line pill's. */
+.isle-cal-add.isle-cal-add-tall { border-radius: 15px; }
+.isle-cal-controls { spacing: 8px; }
+.isle-cal-form { spacing: 4px; }
+.isle-cal-action {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  background-color: rgba(255, 255, 255, 0.09);
+}
+.isle-cal-action-content { spacing: 5px; }
+.isle-cal-action:hover, .isle-cal-action:focus, .isle-cal-action:checked {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+.isle-cal-primary {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background-color: #1657a1;
+  color: #ffffff;
+}
+.isle-cal-primary:hover, .isle-cal-primary:focus { background-color: #226fc5; }
+.isle-cal-field { spacing: 4px; }
+.isle-cal-field-label { font-size: 11px; color: rgba(255, 255, 255, 0.72); }
+/* A field's label over it starts where its text does (the field's 10 px inset). */
+.isle-cal-field .isle-cal-field-label { padding-left: 10px; }
+/* The buttons beside the fields (Time, Add, All day, Cancel, Save) as tall as them and the add field. */
+.isle-cal-controls .isle-cal-action { height: 30px; padding: 0 8px; }
+.isle-cal-time-editor {
+  spacing: 4px;
+  padding: 2px 7px;
+  border-radius: 15px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+/* Compact: its fields and All day 26 px tall, so the row is as tall as the add field. */
+.isle-cal-time-editor .isle-cal-action, .isle-cal-time-editor .isle-cal-time-entry { height: 26px; }
+.isle-cal-form-entry, .isle-cal-time-entry { height: 30px; min-height: 0; padding: 0 10px; font-size: 12px; }
+/* The edit form's Starts and Ends, as wide as each other, room for "Optional". */
+.isle-cal-form-time { width: 66px; }
+.isle-cal-time-entry { width: 76px; font-weight: 600; font-feature-settings: "tnum"; }
+.isle-cal-time-error { font-size: 11px; color: #ff9f92; }
 /* Where a new event goes, inside the field: the calendar's colour, its name and a chevron. */
 /* The end of the add field: when the line takes place, then the calendar chip. */
 .isle-cal-field-end { spacing: 8px; }
-.isle-cal-preview { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.55); font-feature-settings: "tnum"; }
 .isle-cal-target { spacing: 5px; padding: 2px 7px 2px 6px; border-radius: 999px; background-color: rgba(255, 255, 255, 0.08); }
 .isle-cal-target:hover, .isle-cal-target:checked { background-color: rgba(255, 255, 255, 0.16); }
 .isle-cal-target-dot { width: 7px; height: 7px; border-radius: 4px; }
@@ -898,24 +1005,38 @@
 .isle-cal-target-row-account { font-size: 12px; color: rgba(255, 255, 255, 0.46); max-width: 190px; }
 .isle-cal-target-tick { color: #ffffff; }
 .isle-cal-scroll { -st-vfade-offset: 14px; }
+/* Its padding-bottom is LIST_PADDING in calendar.js, which adds to it. */
 .isle-cal-events { spacing: 3px; padding-bottom: 2px; }
 
-/* An event: its calendar's colour as a dot (set in
- * calendar.js), on a row like the world clocks'. */
+/* An event, on a row like the world clocks'. */
 .isle-cal-event {
   spacing: 8px;
-  padding: 0 8px 0 10px;
-  min-height: 26px;
+  padding: 4px 8px 4px 10px;
+  /* 26 px on one line; a title on 2 grows it, its text 6 px or more from the edges. */
+  min-height: 18px;
   border-radius: 7px;
   background-color: rgba(255, 255, 255, 0.07);
 }
 
-/* In a 16 px slot, as the world clocks' icons, so every row's title starts at the same place. */
-.isle-cal-event-dot, .isle-cal-target-row .isle-cal-target-dot { width: 7px; height: 7px; border-radius: 4px; margin: 0 5px 0 4px; }
-/* Kept in Isle until its calendar is in reach: a ring of that one's colour. */
-.isle-cal-event-dot.waiting { width: 4px; height: 4px; border: 1.5px solid transparent; background-color: transparent; }
+.isle-cal-target-row .isle-cal-target-dot { width: 7px; height: 7px; border-radius: 4px; margin: 0 5px 0 4px; }
+/* When it starts, the times in one column: as wide as "All day", or a time with AM / PM. */
+.isle-cal-event-at { font-size: 12px; font-weight: 500; font-feature-settings: "tnum"; color: rgba(255, 255, 255, 0.65); width: 3.6em; }
+.isle-cal-12h .isle-cal-event-at { width: 4.9em; }
+/* Its calendar's colour (set in calendar.js); kept in Isle until its calendar is in reach, only its outline. */
+/* As tall as the title beside it, from its first line to its last. */
+.isle-cal-event-bar { width: 3px; min-height: 14px; margin: 1px 0; border-radius: 2px; }
+.isle-cal-event-bar.waiting { width: 1px; min-height: 12px; border: 1px solid transparent; background-color: transparent; }
+/* The time it is now, between the events: in the times' column, then a line to the list's edge. */
+/* Its dot sits on the events' bars, the line running on from it. */
+.isle-cal-now { padding: 0 0 0 10px; }
+.isle-cal-now-time { font-size: 11px; font-weight: 700; color: #ff453a; margin-right: 7px; }
+.isle-cal-now-dot { width: 5px; height: 5px; border-radius: 3px; background-color: #ff453a; }
+.isle-cal-now-rule { height: 1px; background-color: #ff453a; }
+.isle-cal-hidden { font-size: 10.5px; font-weight: 500; color: rgba(255, 255, 255, 0.45); }
 .isle-cal-event-title { font-size: 13px; font-weight: 600; }
 .isle-cal-event-time { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.65); }
+/* On now. */
+.isle-cal-event-time.isle-cal-event-now { color: #30d158; font-weight: 600; }
 /* World clocks, in place of the events: as their rows, untinted. */
 .isle-cal-world-toggle { padding: 4px; border-radius: 999px; transition-duration: 120ms; }
 .isle-cal-world-toggle:hover { background-color: rgba(255, 255, 255, 0.1); }
@@ -941,7 +1062,7 @@
 .isle-cal-world-chip { spacing: 5px; }
 .isle-cal-world-chip-city { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
 .isle-cal-world-chip-time { font-size: 11px; font-weight: 600; font-feature-settings: "tnum"; }
-.isle-cal-empty { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
+.isle-cal-empty { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
 .isle-cal-accounts { font-size: 12px; color: rgba(10, 132, 255, 1); padding: 4px 8px; border-radius: 8px; }
 .isle-cal-accounts:hover { background-color: rgba(255, 255, 255, 0.08); }
 .isle-cal-accounts:focus { color: #ffffff; }
@@ -950,16 +1071,26 @@
 
 /* As the rows' insides: the heading over their icons, Clear over their times. */
 /* On the page's own edges, as every page's title and its last button (under the header's gear). */
-.isle-notifications-bar { spacing: 6px; padding: 0 0 6px 0; }
+.isle-notifications-bar { spacing: 8px; padding: 0 0 6px 0; }
 .isle-notifications-heading { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
 .isle-notifications-clear { font-size: 12px; font-weight: 600; padding: 5px 12px; }
-.isle-dnd-toggle:checked { color: #ffffff; background-color: #5e5ce6; }
-.isle-dnd-toggle:checked:hover { background-color: #6e6cf0; }
+.isle-dnd-toggle:checked { color: #000000; background-color: #ffffff; }
+.isle-dnd-toggle:checked:hover { background-color: #e6e6e6; }
 .isle-notifications-dnd-note { spacing: 6px; padding: 0 0 8px 0; }
 .isle-notifications-dnd-text { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
-.isle-notification-list { spacing: 6px; padding-bottom: 8px; }
+/* Each card sits in a slot with the gap under it (6 px, 8 under the last); the list has no spacing of its own, so
+ * a clearing card folds away with its gap and those below rise without a step when it is gone. */
+.isle-notification-list { spacing: 0; }
+.isle-notification-gap { height: 6px; }
+.isle-notification-slot:last-child .isle-notification-gap { height: 8px; }
 
-/* A card each, apart from the next: the app's icon, who in white and what in grey under it, then when;
+/* The word over the first card of a kind ("NOW", "EARLIER"), when the list holds more than one kind. */
+.isle-notification-caption { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; color: rgba(255, 255, 255, 0.4); padding: 4px 10px 5px 10px; }
+/* "Delete", behind a card dragged aside to clear it: where the card's icon and title were. */
+.isle-notification-delete { spacing: 6px; padding: 0 12px; color: #ff453a; }
+.isle-notification-delete-label { font-size: 12px; font-weight: 600; }
+
+/* A card each, apart from the next: the app's icon, who in white and what in grey on one line, then when;
  * its buttons under them. */
 .isle-notification-row {
   border-radius: 12px;
@@ -968,9 +1099,17 @@
 }
 
 .isle-notification-row:hover { background-color: rgba(255, 255, 255, 0.09); }
+/* Its urgency (#156): a low one quieter, a critical one on red, its time in red; a normal one as it is. */
+.isle-notification-row.low .isle-notification-title { color: rgba(255, 255, 255, 0.62); font-weight: 500; }
+.isle-notification-row.low .isle-notification-body { color: rgba(255, 255, 255, 0.42); }
+.isle-notification-row.critical { background-color: rgba(255, 69, 58, 0.16); }
+.isle-notification-row.critical:hover { background-color: rgba(255, 69, 58, 0.22); }
+.isle-notification-row.critical .isle-notification-time { color: #ff6961; font-weight: 600; }
 .isle-notification { spacing: 10px; padding: 8px 10px; }
 .isle-notification-texts { spacing: 2px; }
-.isle-notification-title { font-size: 13px; font-weight: 600; }
+.isle-notification-line { spacing: 8px; }
+/* The title gives way to the text after it past this width. */
+.isle-notification-title { font-size: 13px; font-weight: 600; max-width: 17em; }
 .isle-notification-body { font-size: 13px; color: rgba(255, 255, 255, 0.55); }
 .isle-notification-tools { spacing: 6px; }
 /* A notification's buttons, under its line, from where the title starts. */
@@ -1001,10 +1140,10 @@
  * lit from above with a soft shadow beneath (no outline). */
 .isle-segmented {
   padding: 3px;
-  spacing: 2px;
   border-radius: 999px;
   background-color: #1c1c1e;
 }
+.isle-segments { spacing: 2px; }
 
 .isle-segment {
   font-size: 12px;
@@ -1016,8 +1155,9 @@
 }
 
 .isle-segment:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.05); }
-.isle-segment:checked {
-  color: #ffffff;
+.isle-segment:checked { color: #ffffff; }
+.isle-segment-lit {
+  border-radius: 999px;
   background-gradient-direction: vertical;
   background-gradient-start: #4a4a4d;
   background-gradient-end: #3a3a3c;
@@ -1048,9 +1188,8 @@
   color: #ffffff;
 }
 
-/* Large (Settings → Size): as tall as its taller page leaves the row (166 with its border), as Standard's is, and as
- * wide as three whole and the start of a fourth under the fade fill its wider island, as on Standard. isled makes its
- * pictures for it (LARGE_PICTURE in clipRules.js). */
+/* Large (Settings → Size): as tall as its taller page leaves the row (166 with its border), as Standard's is, and
+ * as wide as three whole and the start of a fourth under the fade fill its wider island. */
 .isle-page.isle-large .isle-clip { width: 166px; height: 162px; }
 
 .isle-clip:hover { background-color: #242426; }
@@ -1059,6 +1198,8 @@
 
 .isle-clip-header { padding: 7px 9px; spacing: 5px; }
 .isle-clip-age { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+/* The app it was copied from, beside its icon. */
+.isle-clip-app { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
 .isle-clip-body { padding: 28px 10px 8px 10px; spacing: 2px; }
 .isle-clip-text { font-size: 12px; }
 .isle-clip-code { font-family: monospace; font-size: 12px; }
@@ -1191,7 +1332,7 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 .isle-usage-stamp { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
-.isle-usage-stamp.warning { color: rgba(255, 255, 255, 0.8); }
+.isle-usage-stamp.warning, .isle-usage-empty.warning { color: rgba(255, 255, 255, 0.8); }
 .isle-usage-limits { spacing: 11px; }
 .isle-usage-limit { spacing: 5px; }
 .isle-usage-line { spacing: 10px; }
@@ -1233,18 +1374,55 @@
 .isle-apps-list { spacing: 8px; }
 .isle-apps-row { spacing: 10px; }
 .isle-apps-name { font-size: 13px; color: rgba(255, 255, 255, 0.92); }
-.isle-apps-track { width: 120px; height: 4px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.1); }
+.isle-apps-track { width: 250px; height: 4px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.1); }
+.isle-page.isle-large .isle-apps-track { width: 320px; }
 .isle-apps-fill { height: 4px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.8); }
 .isle-apps-time { font-size: 12px; color: rgba(255, 255, 255, 0.6); min-width: 44px; text-align: right; }
+
+/* ── System ───────────────────────────────────────────── */
+
+/* Four steady lines (system.js): a name, a meter and a value — the figure itself in white, any quieter detail (an
+ * amount, a temperature) dimmer beside it. */
+/* Four cards side by side, each a metric: its name, its figure, a quieter line, and its last minute as a graph. */
+.isle-system-cards { spacing: 8px; }
+.isle-system-card { padding: 8px 10px 7px 10px; spacing: 1px; border-radius: 12px; background-color: #1c1c1e; }
+.isle-page.isle-large .isle-system-card { padding: 11px 12px 9px 12px; }
+.isle-system-card.unavailable { background-color: rgba(28, 28, 30, 0.6); }
+.isle-system-card.unavailable .isle-system-name,
+.isle-system-card.unavailable .isle-system-value,
+.isle-system-card.unavailable .isle-system-detail { color: rgba(255, 255, 255, 0.35); }
+.isle-system-name { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+.isle-system-value { font-size: 16px; font-weight: 700; color: #ffffff; font-feature-settings: "tnum"; }
+.isle-system-detail { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.55); font-feature-settings: "tnum"; }
+.isle-system-detail.warm { color: #ffd60a; }
+.isle-system-detail.hot { color: #ff453a; }
+.isle-system-graph { margin-top: 4px; }
+/* Home's System card: a meter beside each figure. */
+.isle-system-track { height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.1); }
+.isle-system-fill { height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.8); }
+.isle-system-fill.warm { background-color: #ffd60a; }
+.isle-system-fill.hot { background-color: #ff453a; }
+.isle-system-empty { spacing: 4px; padding: 0 12px; }
+.isle-system-empty-title { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.isle-system-empty-hint { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+
+#isleIsland.isle-translucent .isle-system-empty-title { color: rgba(255, 255, 255, 0.92); }
+#isleIsland.isle-translucent .isle-system-card { padding: 7px 9px 6px 9px; border: 1px solid rgba(255, 255, 255, 0.1); background-color: rgba(255, 255, 255, 0.08); }
+#isleIsland.isle-translucent .isle-system-card.unavailable { border-color: rgba(255, 255, 255, 0.06); background-color: rgba(255, 255, 255, 0.04); }
+#isleIsland.isle-translucent .isle-system-name,
+#isleIsland.isle-translucent .isle-system-detail,
+#isleIsland.isle-translucent .isle-system-empty-hint { color: rgba(255, 255, 255, 0.72); }
+#isleIsland.isle-translucent .isle-system-card.unavailable .isle-system-name,
+#isleIsland.isle-translucent .isle-system-card.unavailable .isle-system-value,
+#isleIsland.isle-translucent .isle-system-card.unavailable .isle-system-detail { color: rgba(255, 255, 255, 0.45); }
+#isleIsland.isle-translucent .isle-system-detail.warm { color: #ffd60a; }
+#isleIsland.isle-translucent .isle-system-detail.hot { color: #ff453a; }
+#isleIsland.isle-translucent .isle-system-track { background-color: rgba(255, 255, 255, 0.16); }
 
 /* ── Devices ──────────────────────────────────────────── */
 
 /* A card per connected device, every one alike, a shade lighter than the island: the device's icon in white on a
- * grey tile, its name in white and "Connected" in grey under it (a green dot first; "Low battery" in red), then its
- * battery on its side, filled from the left to the level in green, and the level, right-aligned in a fixed width so
- * the batteries line up; both red when low. The battery and the level keep their width, the name gives way. 52 px
- * tall, the tile 10 px from the card's edge (its 8 px corners within the card's 12); three rows to the page take
- * 42 px, a touch denser (`isle-devices-dense`). How the cards sit is devices.js's. */
+ * grey tile, its name in white and "Connected" in grey under it (a green dot first; "Low battery" in red). */
 .isle-device-card { spacing: 12px; padding: 0 14px 0 10px; border-radius: 12px; background-color: rgba(255, 255, 255, 0.07); }
 .isle-device-tile { width: 32px; height: 32px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.14); }
 .isle-device-icon { icon-size: 16px; color: #ffffff; }
@@ -1255,20 +1433,7 @@
 .isle-device-connected, .isle-device-none { color: rgba(255, 255, 255, 0.55); }
 .isle-device-none { font-size: 12px; }
 .isle-device-power { spacing: 8px; }
-.isle-device-battery { spacing: 1px; }
-.isle-device-battery-body {
-  width: 22px;
-  height: 11px;
-  padding: 1px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 4px;
-}
-.isle-device-battery-fill { border-radius: 2px; background-color: #30d158; }
-.isle-device-battery-nub { width: 2px; height: 4px; border-radius: 0 1px 1px 0; background-color: rgba(255, 255, 255, 0.45); }
-.isle-device-level { min-width: 34px; font-size: 13px; font-weight: 600; color: #ffffff; text-align: right; font-feature-settings: "tnum"; }
-.isle-device-card.low .isle-device-battery-fill,
 .isle-device-card.low .isle-device-dot { background-color: #ff453a; }
-.isle-device-card.low .isle-device-level,
 .isle-device-card.low .isle-device-connected { color: #ff453a; }
 
 /* ── Unread bubbles, beside the open island ───────────── */
@@ -1329,8 +1494,117 @@
 .isle-devices-dense .isle-device-texts { spacing: 0; }
 .isle-devices-dense .isle-device-name { font-size: 13px; }
 .isle-devices-dense .isle-device-status, .isle-devices-dense .isle-device-none { font-size: 11px; }
-.isle-devices-dense .isle-device-level { min-width: 32px; font-size: 12px; }
 .isle-devices-scroll { -st-vfade-offset: 16px; }
+.isle-devices-scroll-tiles { -st-vfade-offset: 0px; -st-hfade-offset: 16px; }
+/* The title, on the page's own edges as every page's; Bluetooth's sign in its blue, under the header's gear. */
+.isle-devices-bar { height: 26px; padding: 0 0 6px 0; }
+.isle-devices-heading { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
+.isle-button-round.isle-devices-bluetooth, .isle-button-round.isle-devices-bluetooth:focus { color: #ffffff; background-color: #0a84ff; }
+.isle-button-round.isle-devices-bluetooth:hover { background-color: #3b9dff; }
+/* Side by side: everything centred, the percentage under the name. */
+.isle-device-tile-card { padding: 0 6px; }
+.isle-device-tile-box { spacing: 2px; }
+.isle-device-tile-card .isle-device-name { font-size: 12px; padding-top: 8px; }
+.isle-device-level { font-size: 12px; color: rgba(255, 255, 255, 0.55); font-feature-settings: "tnum"; }
+
+/* ── Home ─────────────────────────────────────────────── */
+
+/* A card per page with a tab, in the tabs' order (homeRules.js sizes and places them): one step lighter than the
+ * island, the device cards' tone, its 12 px corners concentric with the island's 32 at 20 px in, 10 px inside. */
+.isle-home-card { padding: 10px; border-radius: 12px; background-color: #1c1c1e; transition-duration: 150ms; }
+.isle-home-card:hover { background-color: #242426; }
+.isle-home-card:focus { background-color: #2c2c2e; }
+.isle-home-card-music { padding: 0; }
+.isle-home-content { spacing: 6px; }
+.isle-home-caption { height: 24px; spacing: 6px; }
+.isle-home-caption-icon { margin-top: 1px; }
+.isle-home-caption-label { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.68); }
+/* What waits: unseen notifications on a red pill, open reminders in the Reminders page's orange. */
+.isle-home-count { font-size: 12px; font-weight: 700; font-feature-settings: "tnum"; }
+.isle-home-count-news { padding: 0 6px; border-radius: 99px; color: #ffffff; background-color: #ff453a; }
+.isle-home-count-reminders { color: #ff9f0a; }
+.isle-home-quiet-box { spacing: 6px; }
+.isle-home-quiet { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.isle-home-rows { spacing: 6px; }
+.isle-home-row-title { font-size: 12px; font-weight: 600; color: #ffffff; transition-duration: 200ms; }
+.isle-home-row-title.done { color: rgba(255, 255, 255, 0.38); }
+.isle-home-row-detail { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.isle-home-row-figure { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.75); font-feature-settings: "tnum"; }
+.isle-home-row-figure.critical { color: #ff453a; }
+.isle-home-figure { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: #ffffff; font-feature-settings: "tnum"; }
+.isle-home-more { padding-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+
+/* Music: a cover large enough fills the card (cropped to fill) under a light even shade; its words, times and
+ * buttons are plain white on it, with no shadow. */
+.isle-home-music { border-radius: 12px; }
+.isle-home-music-shade { border-radius: 12px; background-color: rgba(0, 0, 0, 0.2); }
+.isle-home-music .isle-time { color: rgba(255, 255, 255, 0.85); }
+.isle-home-music-player { padding: 10px 10px 8px 10px; }
+.isle-home-music-caption { height: 28px; spacing: 8px; }
+.isle-home-music-artist { font-size: 12px; font-weight: 600; color: #ffffff; }
+.isle-home-music-album { font-size: 11px; color: rgba(255, 255, 255, 0.86); }
+.isle-home-music-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; color: #ffffff; }
+.isle-home-music .isle-player-progress { padding-top: 2px; }
+.isle-home-music-transport { spacing: 16px; }
+.isle-home-music .isle-play { padding: 4px; }
+
+/* Timer: the ring (the time in its middle) over its buttons, each named under it; the stack centred in the card. */
+.isle-home-timer { spacing: 8px; }
+.isle-home-timer-time { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; font-feature-settings: "tnum"; }
+.isle-home-timer-controls { spacing: 20px; }
+.isle-home-timer-control { min-width: 40px; spacing: 3px; }
+.isle-home-timer-button { padding: 6px; }
+.isle-home-timer-label { font-size: 10px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+
+.isle-home-card-calendar { padding: 10px 10px 7px; }
+.isle-home-card-calendar .isle-home-content { spacing: 0; }
+.isle-home-card-calendar .isle-home-caption { height: 20px; }
+.isle-home-month-title { spacing: 5px; }
+/* Its seven columns share the card's width alike (MonthGrid `fill`); 20 px each at least (22 on Large). */
+.isle-home-card-calendar .isle-cal-weekday, .isle-home-card-calendar .isle-cal-cell { width: 0; min-width: 20px; }
+.isle-page.isle-large .isle-home-card-calendar .isle-cal-weekday, .isle-page.isle-large .isle-home-card-calendar .isle-cal-cell { min-width: 22px; }
+.isle-page.isle-large .isle-home-card-calendar .isle-cal-weekdays { padding-bottom: 5px; }
+.isle-home-card-calendar .isle-cal-grid .isle-cal-dot { width: 2px; height: 2px; border-radius: 1px; }
+.isle-home-card-calendar .isle-cal-day { width: 18px; height: 18px; }
+.isle-home-card-calendar .isle-cal-six-weeks .isle-cal-day { width: 15px; height: 15px; font-size: 10px; }
+.isle-page.isle-large .isle-home-card-calendar .isle-cal-day { width: 22px; height: 22px; }
+
+/* Reminders keep the Reminders page's 18 px ring and orange tick. */
+.isle-home-reminder { min-height: 20px; spacing: 6px; }
+.isle-home-news { spacing: 6px; }
+.isle-home-news-rows { spacing: 2px; }
+
+.isle-home-usage { spacing: 8px; }
+.isle-home-usage-limit { spacing: 4px; }
+.isle-home-usage-line { spacing: 6px; }
+.isle-home-usage .isle-usage-track, .isle-home-usage .isle-usage-fill { height: 4px; border-radius: 2px; }
+
+.isle-home-system { spacing: 10px; }
+.isle-home-system-meter { spacing: 5px; }
+.isle-home-apps { spacing: 2px; }
+.isle-home-app { spacing: 6px; }
+.isle-home-device { height: 20px; spacing: 6px; }
+
+/* The System card as tiles (Settings → Pages → Home): each a step lighter than its card, sharing the card's room
+ * (systemTiles.js, which lays them out); the name over its figure beside the ring. */
+.isle-home-tile { border-radius: 8px; background-color: rgba(255, 255, 255, 0.06); }
+.isle-home-tile-figure { font-size: 13px; font-weight: 700; color: #ffffff; font-feature-settings: "tnum"; }
+.isle-home-tile-name { font-size: 10px; font-weight: 500; color: rgba(255, 255, 255, 0.6); font-feature-settings: "tnum"; }
+.isle-home-tile-name.warm { color: #ffd60a; }
+.isle-home-tile-name.hot { color: #ff453a; }
+
+/* Large: a taller caption line for the larger type, the picture strip as much taller. */
+.isle-page.isle-large .isle-home-caption { height: 27px; }
+.isle-page.isle-large .isle-home-music-caption { height: 32px; }
+.isle-page.isle-large .isle-home-reminder { min-height: 23px; }
+.isle-page.isle-large .isle-home-device { height: 23px; }
+.isle-page.isle-large .isle-home-timer { spacing: 10px; }
+.isle-page.isle-large .isle-home-timer-controls { spacing: 26px; }
+.isle-page.isle-large .isle-home-timer-control { min-width: 48px; spacing: 4px; }
+.isle-page.isle-large .isle-home-timer-button { padding: 8px; }
+.isle-page.isle-large .isle-home-rows { spacing: 10px; }
+.isle-page.isle-large .isle-home-usage { spacing: 14px; }
+.isle-page.isle-large .isle-home-usage-limit, .isle-page.isle-large .isle-home-system-meter { spacing: 7px; }
 
 /* Focused (from the keyboard), a button lights up: no ring around it. */
 .isle-pill:focus, .isle-pill-small:focus, .isle-notification-row:focus, .isle-output-button:focus,
@@ -1358,14 +1632,18 @@
 .isle-page.isle-large .isle-lyrics-state-hint { font-size: 13.5px; }
 .isle-page.isle-large .isle-call-hint { font-size: 12.5px; }
 .isle-page.isle-large .isle-call-name { font-size: 19px; }
-.isle-page.isle-large .isle-call-kind { font-size: 14.5px; }
-.isle-page.isle-large .isle-call-duration { font-size: 14.5px; }
-.isle-page.isle-large .isle-call-control-label { font-size: 12.5px; }
+.isle-page.isle-large .isle-call-kind { font-size: 12.5px; }
+.isle-page.isle-large .isle-call-duration { font-size: 19px; }
+.isle-page.isle-large .isle-call-control-label { font-size: 13.5px; }
 .isle-page.isle-large .isle-timer-time { font-size: 27px; }
 .isle-page.isle-large .isle-timer-phase { font-size: 13.5px; }
 .isle-page.isle-large .isle-stepper-name { font-size: 13.5px; }
 .isle-page.isle-large .isle-stepper-value { font-size: 17px; }
+.isle-page.isle-large .isle-timer-round { font-size: 19px; }
+.isle-page.isle-large .isle-timer-note { font-size: 13.5px; }
 .isle-page.isle-large .isle-start-pill-label { font-size: 15.5px; }
+.isle-page.isle-large .isle-timer-more-title { font-size: 15.5px; }
+.isle-page.isle-large .isle-timer-small { font-size: 13.5px; }
 .isle-page.isle-large .isle-timer-switch-name { font-size: 13.5px; }
 .isle-page.isle-large .isle-reminders-title { font-size: 15.5px; }
 .isle-page.isle-large .isle-reminders-count { font-size: 15.5px; }
@@ -1383,10 +1661,16 @@
 .isle-page.isle-large .isle-cal-day-name { font-size: 15.5px; }
 .isle-page.isle-large .isle-cal-today { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-add { font-size: 14.5px; }
-.isle-page.isle-large .isle-cal-preview { font-size: 13.5px; }
+.isle-page.isle-large .isle-cal-action { font-size: 12.5px; }
+.isle-page.isle-large .isle-cal-field-label { font-size: 12.5px; }
+.isle-page.isle-large .isle-cal-form-entry, .isle-page.isle-large .isle-cal-time-entry { font-size: 13.5px; }
+.isle-page.isle-large .isle-cal-time-error { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-target-name { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-target-row-name { font-size: 14.5px; }
 .isle-page.isle-large .isle-cal-target-row-account { font-size: 13.5px; }
+.isle-page.isle-large .isle-cal-event-at { font-size: 13.5px; }
+.isle-page.isle-large .isle-cal-now-time { font-size: 12.5px; }
+.isle-page.isle-large .isle-cal-hidden { font-size: 12px; }
 .isle-page.isle-large .isle-cal-event-title { font-size: 14.5px; }
 .isle-page.isle-large .isle-cal-event-time { font-size: 12.5px; }
 .isle-page.isle-large .isle-cal-world-city { font-size: 14.5px; }
@@ -1399,6 +1683,8 @@
 .isle-page.isle-large .isle-notifications-heading { font-size: 15.5px; }
 .isle-page.isle-large .isle-notifications-clear { font-size: 13.5px; }
 .isle-page.isle-large .isle-notifications-dnd-text { font-size: 13.5px; }
+.isle-page.isle-large .isle-notification-caption { font-size: 11px; }
+.isle-page.isle-large .isle-notification-delete-label { font-size: 13.5px; }
 .isle-page.isle-large .isle-notification-title { font-size: 14.5px; }
 .isle-page.isle-large .isle-notification-body { font-size: 14.5px; }
 .isle-page.isle-large .isle-notification-action { font-size: 12.5px; }
@@ -1407,6 +1693,7 @@
 .isle-page.isle-large .isle-shelf-field { font-size: 13.5px; }
 .isle-page.isle-large .isle-shelf-hint { font-size: 13.5px; }
 .isle-page.isle-large .isle-clip-age { font-size: 13.5px; }
+.isle-page.isle-large .isle-clip-app { font-size: 13.5px; }
 .isle-page.isle-large .isle-clip-text { font-size: 13.5px; }
 .isle-page.isle-large .isle-clip-code { font-size: 13.5px; }
 .isle-page.isle-large .isle-clip-host { font-size: 14.5px; }
@@ -1438,10 +1725,14 @@
 .isle-page.isle-large .isle-apps-total { font-size: 12.5px; }
 .isle-page.isle-large .isle-apps-name { font-size: 14.5px; }
 .isle-page.isle-large .isle-apps-time { font-size: 13.5px; }
+.isle-page.isle-large .isle-system-name { font-size: 13.5px; }
+.isle-page.isle-large .isle-system-value { font-size: 18px; }
+.isle-page.isle-large .isle-system-detail { font-size: 12.5px; }
+.isle-page.isle-large .isle-system-empty-title { font-size: 15.5px; }
+.isle-page.isle-large .isle-system-empty-hint { font-size: 13.5px; }
 .isle-page.isle-large .isle-device-name { font-size: 15.5px; }
 .isle-page.isle-large .isle-device-status { font-size: 13.5px; }
 .isle-page.isle-large .isle-device-none { font-size: 13.5px; }
-.isle-page.isle-large .isle-device-level { font-size: 14.5px; }
 .isle-page.isle-large .isle-bubble-badge { font-size: 10px; }
 .isle-page.isle-large .isle-weather-temp { font-size: 42.5px; }
 .isle-page.isle-large .isle-weather-what { font-size: 15.5px; }
@@ -1452,7 +1743,25 @@
 .isle-page.isle-large .isle-weather-day-low { font-size: 13.5px; }
 .isle-page.isle-large .isle-devices-dense .isle-device-name { font-size: 14.5px; }
 .isle-page.isle-large .isle-devices-dense .isle-device-status, .isle-page.isle-large .isle-devices-dense .isle-device-none { font-size: 12.5px; }
-.isle-page.isle-large .isle-devices-dense .isle-device-level { font-size: 13.5px; }
+.isle-page.isle-large .isle-devices-heading { font-size: 15.5px; }
+.isle-page.isle-large .isle-device-tile-card .isle-device-name { font-size: 13.5px; }
+.isle-page.isle-large .isle-device-level { font-size: 13.5px; }
+.isle-page.isle-large .isle-home-caption-label { font-size: 13.5px; }
+.isle-page.isle-large .isle-home-count { font-size: 13.5px; }
+.isle-page.isle-large .isle-home-quiet { font-size: 13.5px; }
+.isle-page.isle-large .isle-home-row-title { font-size: 13.5px; }
+.isle-page.isle-large .isle-home-row-detail { font-size: 12.5px; }
+.isle-page.isle-large .isle-home-row-figure { font-size: 13.5px; }
+.isle-page.isle-large .isle-home-figure { font-size: 22.5px; }
+.isle-page.isle-large .isle-home-more { font-size: 12.5px; }
+.isle-page.isle-large .isle-home-music-artist { font-size: 13.5px; }
+.isle-page.isle-large .isle-home-music-album { font-size: 12.5px; }
+.isle-page.isle-large .isle-home-music-title { font-size: 18px; }
+.isle-page.isle-large .isle-home-timer-time { font-size: 19px; }
+.isle-page.isle-large .isle-home-timer-label { font-size: 11px; }
+.isle-page.isle-large .isle-home-card-calendar .isle-cal-six-weeks .isle-cal-day { font-size: 11px; }
+.isle-page.isle-large .isle-home-tile-figure { font-size: 14.5px; }
+.isle-page.isle-large .isle-home-tile-name { font-size: 11px; }
 /* Large type: end */
 
 /* ── Glass theme ──────────────────────────────────────── */
@@ -1465,8 +1774,8 @@
 #isleIsland.isle-translucent .isle-art-placeholder { color: rgba(255, 255, 255, 0.6); }
 #isleIsland.isle-translucent .isle-empty-icon { color: rgba(255, 255, 255, 0.56); }
 #isleIsland.isle-translucent .isle-empty-hint,
-#isleIsland.isle-translucent .isle-peek-subtitle,
 #isleIsland.isle-translucent .isle-voice-heard { color: rgba(255, 255, 255, 0.67); }
+#isleIsland.isle-translucent .isle-peek-subtitle { color: rgba(255, 255, 255, 0.83); }
 #isleIsland.isle-translucent .isle-voice-text-dim { color: rgba(255, 255, 255, 0.73); }
 #isleIsland.isle-translucent .isle-voice-hint { color: rgba(255, 255, 255, 0.67); }
 #isleIsland.isle-translucent .isle-voice-step-tick { color: rgba(255, 255, 255, 0.63); }
@@ -1499,13 +1808,14 @@
 #isleIsland.isle-translucent .isle-lyrics-state-hint { color: rgba(255, 255, 255, 0.7); }
 #isleIsland.isle-translucent .isle-call-hint { color: rgba(255, 255, 255, 0.67); }
 #isleIsland.isle-translucent .isle-call-kind { color: rgba(255, 255, 255, 0.7); }
-#isleIsland.isle-translucent .isle-call-control-label { color: rgba(255, 255, 255, 0.73); }
+#isleIsland.isle-translucent .isle-timer-note,
 #isleIsland.isle-translucent .isle-timer-phase,
 #isleIsland.isle-translucent .isle-stepper-name,
 #isleIsland.isle-translucent .isle-timer-switch-name { color: rgba(255, 255, 255, 0.7); }
 #isleIsland.isle-translucent .isle-task-add-icon { color: rgba(255, 255, 255, 0.67); }
 #isleIsland.isle-translucent .isle-task-remove { color: rgba(255, 255, 255, 0.8); }
 #isleIsland.isle-translucent .isle-reminder-title.done { color: rgba(255, 255, 255, 0.58); }
+#isleIsland.isle-translucent .isle-home-row-title.done { color: rgba(255, 255, 255, 0.58); }
 #isleIsland.isle-translucent .isle-reminder-remove { color: rgba(255, 255, 255, 0.67); }
 #isleIsland.isle-translucent .isle-reminder-remove:hover { color: #ffffff; }
 #isleIsland.isle-translucent .isle-reminders-empty { color: rgba(255, 255, 255, 0.7); }
@@ -1514,10 +1824,11 @@
 #isleIsland.isle-translucent .isle-cal-weekday { color: rgba(255, 255, 255, 0.7); }
 #isleIsland.isle-translucent .isle-cal-weekday.weekend { color: rgba(255, 255, 255, 0.67); }
 #isleIsland.isle-translucent .isle-cal-day.weekend,
-#isleIsland.isle-translucent .isle-cal-preview,
 #isleIsland.isle-translucent .isle-cal-target-arrow { color: rgba(255, 255, 255, 0.7); }
 #isleIsland.isle-translucent .isle-cal-target-row-account { color: rgba(255, 255, 255, 0.64); }
-#isleIsland.isle-translucent .isle-cal-event-time { color: rgba(255, 255, 255, 0.77); }
+#isleIsland.isle-translucent .isle-cal-event-time, #isleIsland.isle-translucent .isle-cal-event-at { color: rgba(255, 255, 255, 0.77); }
+#isleIsland.isle-translucent .isle-cal-event-time.isle-cal-event-now { color: #30d158; }
+#isleIsland.isle-translucent .isle-cal-hidden { color: rgba(255, 255, 255, 0.62); }
 #isleIsland.isle-translucent .isle-compact-date { color: rgba(255, 255, 255, 0.8); }
 #isleIsland.isle-translucent .isle-cal-world-meta,
 #isleIsland.isle-translucent .isle-cal-world-chip-city,
@@ -1525,6 +1836,8 @@
 #isleIsland.isle-translucent .isle-notifications-heading { color: rgba(255, 255, 255, 0.73); }
 #isleIsland.isle-translucent .isle-notifications-dnd-text { color: rgba(255, 255, 255, 0.67); }
 #isleIsland.isle-translucent .isle-notification-body { color: rgba(255, 255, 255, 0.7); }
+#isleIsland.isle-translucent .isle-notification-caption { color: rgba(255, 255, 255, 0.6); }
+#isleIsland.isle-translucent .isle-notification-delete { color: #ff968d; }
 #isleIsland.isle-translucent .isle-notification-dismiss { color: rgba(255, 255, 255, 0.8); }
 #isleIsland.isle-translucent .isle-notification-time { color: rgba(255, 255, 255, 0.64); }
 #isleIsland.isle-translucent .isle-segment { color: rgba(255, 255, 255, 0.73); }
@@ -1533,11 +1846,13 @@
 #isleIsland.isle-translucent .isle-shelf-hint { color: rgba(255, 255, 255, 0.7); }
 #isleIsland.isle-translucent .isle-shelf-hint.active { color: #ffffff; }
 #isleIsland.isle-translucent .isle-clip-age { color: rgba(255, 255, 255, 0.67); }
+#isleIsland.isle-translucent .isle-clip-app { color: rgba(255, 255, 255, 0.76); }
 #isleIsland.isle-translucent .isle-clip-url { color: rgba(255, 255, 255, 0.7); }
 #isleIsland.isle-translucent .isle-clip-subtle { color: rgba(255, 255, 255, 0.67); }
 #isleIsland.isle-translucent .isle-usage-plan { color: rgba(255, 255, 255, 0.8); }
 #isleIsland.isle-translucent .isle-usage-stamp { color: rgba(255, 255, 255, 0.7); }
-#isleIsland.isle-translucent .isle-usage-stamp.warning { color: rgba(255, 255, 255, 0.8); }
+#isleIsland.isle-translucent .isle-usage-stamp.warning,
+#isleIsland.isle-translucent .isle-usage-empty.warning { color: rgba(255, 255, 255, 0.8); }
 #isleIsland.isle-translucent .isle-usage-reset,
 #isleIsland.isle-translucent .isle-usage-plan-plain,
 #isleIsland.isle-translucent .isle-usage-empty { color: rgba(255, 255, 255, 0.7); }
@@ -1546,17 +1861,37 @@
 #isleIsland.isle-translucent .isle-apps-time { color: rgba(255, 255, 255, 0.73); }
 #isleIsland.isle-translucent .isle-device-card { background-color: rgba(255, 255, 255, 0.08); }
 #isleIsland.isle-translucent .isle-device-tile { background-color: rgba(255, 255, 255, 0.14); }
+#isleIsland.isle-translucent .isle-button-round.isle-devices-bluetooth { background-color: #3584e4; }
+#isleIsland.isle-translucent .isle-button-round.isle-devices-bluetooth:hover { background-color: #4a90e8; }
+#isleIsland.isle-accent-system .isle-button-round.isle-devices-bluetooth { color: -st-accent-fg-color; background-color: -st-accent-color; }
 #isleIsland.isle-translucent .isle-device-connected,
+#isleIsland.isle-translucent .isle-device-level,
 #isleIsland.isle-translucent .isle-device-none { color: rgba(255, 255, 255, 0.7); }
-#isleIsland.isle-translucent .isle-device-battery-body { border-color: rgba(255, 255, 255, 0.6); }
-#isleIsland.isle-translucent .isle-device-battery-nub { background-color: rgba(255, 255, 255, 0.6); }
-#isleIsland.isle-translucent .isle-device-dot,
-#isleIsland.isle-translucent .isle-device-battery-fill { background-color: #6fe08f; }
-#isleIsland.isle-translucent .isle-device-card.low .isle-device-battery-fill,
+#isleIsland.isle-translucent .isle-device-dot { background-color: #6fe08f; }
 #isleIsland.isle-translucent .isle-device-card.low .isle-device-dot { background-color: #ff968d; }
-#isleIsland.isle-translucent .isle-device-card.low .isle-device-level,
 #isleIsland.isle-translucent .isle-device-card.low .isle-device-connected { color: #ff968d; }
 #isleIsland.isle-glass-dark .isle-device-card { background-color: rgba(255, 255, 255, 0.1); }
+/* Home's cards: a second, lighter layer of the same glass (no blur of their own), with a 1 px hairline inside. */
+#isleIsland.isle-translucent .isle-home-card { padding: 9px; border: 1px solid rgba(255, 255, 255, 0.1); background-color: rgba(255, 255, 255, 0.08); }
+#isleIsland.isle-translucent .isle-home-card:hover { background-color: rgba(255, 255, 255, 0.12); }
+#isleIsland.isle-translucent .isle-home-card-music { padding: 0; }
+/* Its words 10 px in, as on every card: 9 inside the hairline. */
+#isleIsland.isle-translucent .isle-home-music-player { padding: 9px 9px 7px 9px; }
+#isleIsland.isle-translucent .isle-home-card-calendar { padding: 9px 9px 6px; }
+#isleIsland.isle-translucent .isle-home-music .isle-time { color: rgba(255, 255, 255, 0.88); }
+#isleIsland.isle-glass-dark .isle-home-card { background-color: rgba(255, 255, 255, 0.1); }
+#isleIsland.isle-glass-dark .isle-home-card:hover { background-color: rgba(255, 255, 255, 0.15); }
+#isleIsland.isle-translucent .isle-home-caption-label,
+#isleIsland.isle-translucent .isle-home-quiet,
+#isleIsland.isle-translucent .isle-home-row-detail,
+#isleIsland.isle-translucent .isle-home-more,
+#isleIsland.isle-translucent .isle-home-tile-name,
+#isleIsland.isle-translucent .isle-home-timer-label { color: rgba(255, 255, 255, 0.7); }
+#isleIsland.isle-translucent .isle-home-tile-name.warm { color: #ffd60a; }
+#isleIsland.isle-translucent .isle-home-tile-name.hot { color: #ff968d; }
+#isleIsland.isle-translucent .isle-home-row-figure { color: rgba(255, 255, 255, 0.83); }
+#isleIsland.isle-translucent .isle-home-row-figure.critical { color: #ff968d; }
+#isleIsland.isle-translucent .isle-home-count-reminders { color: #ffffff; }
 #isleIsland.isle-glass-dark .isle-device-tile { background-color: rgba(255, 255, 255, 0.1); }
 #isleIsland.isle-translucent .isle-segment:focus { color: #ffffff; }
 
@@ -1591,17 +1926,36 @@
 #isleIsland.isle-translucent .isle-call-control:active,
 #isleIsland.isle-translucent .isle-start-pill:active,
 #isleIsland.isle-translucent .isle-voice-action:active { background-color: rgba(255, 255, 255, 0.26); }
+/* Start is white on glass, as the timer's ring is; green on a break. */
+#isleIsland.isle-translucent .isle-start-pill.isle-timer-go { color: #000000; background-color: #ffffff; box-shadow: none; }
+#isleIsland.isle-translucent .isle-timer-preset:checked { color: #000000; }
+#isleIsland.isle-translucent .isle-start-pill.isle-timer-go:hover { background-color: #e6e6e6; }
+#isleIsland.isle-translucent .isle-start-pill.isle-timer-go.break { background-color: #64dc82; }
+#isleIsland.isle-translucent .isle-start-pill.isle-timer-go.break:hover { background-color: #84e59c; }
+/* Going to the call stays green on glass, as the call's time is. */
+#isleIsland.isle-translucent .isle-call-control.isle-call-open { color: #000000; background-color: #64dc82; }
+#isleIsland.isle-translucent .isle-call-control.isle-call-open:hover { background-color: #84e59c; }
+#isleIsland.isle-translucent .isle-call-control.isle-call-open:insensitive {
+  color: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255, 255, 255, 0.14);
+}
 #isleIsland.isle-translucent .isle-voice-stop { background-color: rgba(255, 255, 255, 0.2); }
 #isleIsland.isle-translucent .isle-voice-send-mic { background-color: rgba(255, 255, 255, 0.16); }
 #isleIsland.isle-translucent .isle-voice-send-mic:hover { background-color: rgba(255, 255, 255, 0.24); }
-/* Small round buttons over a row or a picture, a step brighter so they stand off it. */
-#isleIsland.isle-translucent .isle-notification-dismiss,
+/* The small round button on a row, a step brighter so it stands off it. */
+#isleIsland.isle-translucent .isle-notification-dismiss { background-color: rgba(255, 255, 255, 0.2); }
+#isleIsland.isle-translucent .isle-notification-dismiss:hover { background-color: rgba(255, 255, 255, 0.28); }
+/* Those over an icon or a picture, which may be as light as their glyph: a dark disc of their own under it, so
+   the × reads whatever is behind. */
 #isleIsland.isle-translucent .isle-clip-action,
-#isleIsland.isle-translucent .isle-corner-close { background-color: rgba(255, 255, 255, 0.2); }
-#isleIsland.isle-translucent .isle-notification-dismiss:hover,
+#isleIsland.isle-translucent .isle-corner-close {
+  color: #ffffff;
+  background-color: rgba(28, 28, 30, 0.78);
+}
+#isleIsland.isle-translucent .isle-corner-close { border-color: rgba(255, 255, 255, 0.32); }
 #isleIsland.isle-translucent .isle-clip-action:hover,
-#isleIsland.isle-translucent .isle-corner-close:hover { background-color: rgba(255, 255, 255, 0.28); }
-#isleIsland.isle-translucent .isle-corner-close:active { background-color: rgba(255, 255, 255, 0.34); }
+#isleIsland.isle-translucent .isle-corner-close:hover { background-color: rgba(58, 58, 60, 0.88); }
+#isleIsland.isle-translucent .isle-corner-close:active { background-color: rgba(74, 74, 78, 0.92); }
 
 /* Rows and cards: a pane of the same glass, a fill alone (a rim would read as a box drawn round it). */
 #isleIsland.isle-translucent .isle-notification-row,
@@ -1613,6 +1967,11 @@
 }
 #isleIsland.isle-translucent .isle-notification-row:hover,
 #isleIsland.isle-translucent .isle-clip:hover { background-color: rgba(255, 255, 255, 0.12); }
+#isleIsland.isle-translucent .isle-notification-row.critical { background-color: rgba(255, 69, 58, 0.22); }
+#isleIsland.isle-translucent .isle-notification-row.critical:hover { background-color: rgba(255, 69, 58, 0.28); }
+#isleIsland.isle-translucent .isle-notification-row.critical .isle-notification-time { color: #ff8a84; }
+#isleIsland.isle-translucent .isle-notification-row.low .isle-notification-title { color: rgba(255, 255, 255, 0.72); }
+#isleIsland.isle-translucent .isle-notification-row.low .isle-notification-body { color: rgba(255, 255, 255, 0.56); }
 #isleIsland.isle-translucent .isle-output-button:hover,
 #isleIsland.isle-translucent .isle-shelf-tile:hover,
 #isleIsland.isle-translucent .isle-cal-target-row:hover,
@@ -1653,7 +2012,7 @@
 /* Tabs: the open one a frosted pill. */
 #isleIsland.isle-translucent .isle-tab:hover,
 #isleIsland.isle-translucent .isle-tab:focus { background-color: rgba(255, 255, 255, 0.08); }
-#isleIsland.isle-translucent .isle-tab:checked {
+#isleIsland.isle-translucent .isle-tab-lit {
   background-color: rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
@@ -1666,7 +2025,7 @@
 #isleIsland.isle-translucent .isle-switch { background-color: rgba(255, 255, 255, 0.22); }
 #isleIsland.isle-translucent .isle-timer-switch:checked .isle-switch { background-color: #30d158; }
 #isleIsland.isle-translucent .isle-segment:hover { background-color: rgba(255, 255, 255, 0.08); }
-#isleIsland.isle-translucent .isle-segment:checked {
+#isleIsland.isle-translucent .isle-segment-lit {
   background-gradient-direction: none;
   background-color: rgba(255, 255, 255, 0.24);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
@@ -1702,7 +2061,8 @@
 #isleIsland.isle-translucent .isle-reminder-strike { background-color: rgba(255, 255, 255, 0.6); }
 #isleIsland.isle-translucent .isle-reminder-check { border-color: rgba(255, 255, 255, 0.46); }
 #isleIsland.isle-translucent .isle-reminder-check:hover { border-color: rgba(255, 255, 255, 0.7); }
-#isleIsland.isle-translucent .isle-reminder-check:checked { border-color: #ff9f0a; }
+#isleIsland.isle-translucent .isle-reminder-check:checked { border-color: #ffffff; }
+#isleIsland.isle-translucent .isle-reminder-dot { background-color: #ffffff; }
 #isleIsland.isle-translucent .isle-reminder-check.faint { border-color: rgba(255, 255, 255, 0.22); }
 #isleIsland.isle-translucent .isle-level { background-color: rgba(255, 255, 255, 0.22); }
 #isleIsland.isle-translucent .isle-slider-track { background-color: rgba(255, 255, 255, 0.24); }
@@ -1712,10 +2072,11 @@
 #isleIsland.isle-translucent .isle-usage-dot:hover { background-color: rgba(255, 255, 255, 0.55); }
 #isleIsland.isle-translucent .isle-usage-dot.shown { background-color: #ffffff; }
 #isleIsland.isle-translucent .isle-cal-dot { background-color: rgba(255, 255, 255, 0.68); }
-#isleIsland.isle-translucent .isle-cal-dot.on-today { background-color: #ffffff; }
+#isleIsland.isle-translucent .isle-cal-day.today .isle-cal-dot { background-color: #ffffff; }
 #isleIsland.isle-translucent .isle-cal-day:hover { background-color: rgba(255, 255, 255, 0.16); }
 #isleIsland.isle-translucent .isle-cal-day.selected { background-color: rgba(255, 255, 255, 0.26); }
 #isleIsland.isle-translucent .isle-cal-day.today { background-color: #ff453a; }
+#isleIsland.isle-translucent .isle-cal-day.current-day { color: #ff968d; }
 #isleIsland.isle-translucent .isle-cal-day.today:hover { background-color: #ff5f55; }
 
 /* Signal colours lifted for the lighter grey, so they read without glaring: red, green, orange text and icons, links. */
@@ -1735,8 +2096,9 @@
 #isleIsland.isle-translucent .isle-card-done,
 #isleIsland.isle-translucent .isle-chat-copied,
 #isleIsland.isle-translucent .isle-card-copied { color: #64dc82; }
+/* Reminders' and the timer's orange is black's: on glass it clashes with what shows through, so they are white. */
 #isleIsland.isle-translucent .isle-reminders-title,
-#isleIsland.isle-translucent .isle-reminders-count { color: #ffb340; }
+#isleIsland.isle-translucent .isle-reminders-count { color: #ffffff; }
 #isleIsland.isle-translucent .isle-cal-accounts { color: #8cc4ff; }
 /* The closed island's dots, lifted a quarter towards white as the alerts' signs (Theme.semantic). */
 #isleIsland.isle-translucent .isle-recording-dot { background-color: #ff7369; }
@@ -1770,11 +2132,11 @@
 #isleIsland.isle-glass-mid .isle-cal-today:hover,
 #isleIsland.isle-glass-mid .isle-chat-new:hover,
 #isleIsland.isle-glass-mid .isle-voice-action:hover { background-color: rgba(255, 255, 255, 0.17); }
-#isleIsland.isle-glass-mid .isle-tab:checked {
+#isleIsland.isle-glass-mid .isle-tab-lit {
   background-color: rgba(255, 255, 255, 0.13);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
-#isleIsland.isle-glass-mid .isle-segment:checked { background-color: rgba(255, 255, 255, 0.19); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+#isleIsland.isle-glass-mid .isle-segment-lit { background-color: rgba(255, 255, 255, 0.19); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
 
 #isleIsland.isle-glass-dark .isle-button:hover { background-color: rgba(255, 255, 255, 0.1); }
 #isleIsland.isle-glass-dark .isle-button-round,
@@ -1799,12 +2161,8 @@
 #isleIsland.isle-glass-dark .isle-call-control:active,
 #isleIsland.isle-glass-dark .isle-start-pill:active,
 #isleIsland.isle-glass-dark .isle-voice-action:active { background-color: rgba(255, 255, 255, 0.2); }
-#isleIsland.isle-glass-dark .isle-notification-dismiss,
-#isleIsland.isle-glass-dark .isle-clip-action,
-#isleIsland.isle-glass-dark .isle-corner-close { background-color: rgba(255, 255, 255, 0.14); }
-#isleIsland.isle-glass-dark .isle-notification-dismiss:hover,
-#isleIsland.isle-glass-dark .isle-clip-action:hover,
-#isleIsland.isle-glass-dark .isle-corner-close:hover { background-color: rgba(255, 255, 255, 0.2); }
+#isleIsland.isle-glass-dark .isle-notification-dismiss { background-color: rgba(255, 255, 255, 0.14); }
+#isleIsland.isle-glass-dark .isle-notification-dismiss:hover { background-color: rgba(255, 255, 255, 0.2); }
 #isleIsland.isle-glass-dark .isle-notification-row,
 #isleIsland.isle-glass-dark .isle-cal-event,
 #isleIsland.isle-glass-dark .isle-cal-world-row,
@@ -1823,11 +2181,11 @@
 #isleIsland.isle-glass-dark .isle-shelf-preview.thumbnail.whole { background-color: transparent; }
 #isleIsland.isle-glass-dark .isle-tab:hover,
 #isleIsland.isle-glass-dark .isle-tab:focus { background-color: rgba(255, 255, 255, 0.06); }
-#isleIsland.isle-glass-dark .isle-tab:checked { background-color: rgba(255, 255, 255, 0.1); box-shadow: none; }
+#isleIsland.isle-glass-dark .isle-tab-lit { background-color: rgba(255, 255, 255, 0.1); box-shadow: none; }
 #isleIsland.isle-glass-dark .isle-segmented,
 #isleIsland.isle-glass-dark .isle-stepper { background-color: rgba(255, 255, 255, 0.07); }
 #isleIsland.isle-glass-dark .isle-segment:hover { background-color: rgba(255, 255, 255, 0.06); }
-#isleIsland.isle-glass-dark .isle-segment:checked { background-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
+#isleIsland.isle-glass-dark .isle-segment-lit { background-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
 #isleIsland.isle-glass-dark .isle-entry { background-color: rgba(255, 255, 255, 0.08) !important; }
 #isleIsland.isle-glass-dark .isle-entry:focus { background-color: rgba(255, 255, 255, 0.12) !important; }
 #isleIsland.isle-glass-dark .isle-voice-entry,
@@ -1838,6 +2196,7 @@
 #isleIsland.isle-glass-dark .isle-level { background-color: rgba(255, 255, 255, 0.16); }
 #isleIsland.isle-glass-dark .isle-usage-track,
 #isleIsland.isle-glass-dark .isle-apps-track { background-color: rgba(255, 255, 255, 0.12); }
+#isleIsland.isle-glass-dark .isle-system-track { background-color: rgba(255, 255, 255, 0.12); }
 #isleIsland.isle-glass-dark .isle-reminder-line { background-color: rgba(255, 255, 255, 0.12); }
 #isleIsland.isle-glass-dark .isle-cal-world-strip { border-top-color: rgba(255, 255, 255, 0.12); }
 
@@ -1860,8 +2219,8 @@
 #isleIsland .isle-volume-row .isle-mode-toggle.on { background-color: transparent; box-shadow: none; }
 #isleIsland .isle-volume-row .isle-mode-toggle.on:hover { background-color: rgba(255, 255, 255, 0.12); }
 
-/* GNOME's accent: an answer (Allow, Run, Join), a call's or the calendar's toggle that is on, the scrubber, the caret;
- * an OK stays white. */
+/* GNOME's accent: an answer (Allow, Run, Join), a call's or the calendar's toggle that is on, the caret; an OK and
+ * the sliders (the seekbar, the volume) stay white, as on Black. */
 #isleIsland.isle-translucent .isle-pill-accent,
 #isleIsland.isle-translucent .isle-card-run,
 #isleIsland.isle-translucent .isle-pill-decision,
@@ -1884,7 +2243,6 @@
 #isleIsland.isle-translucent .isle-card-run:active,
 #isleIsland.isle-translucent .isle-pill-decision:active { background-color: #2a76d3; }
 #isleIsland.isle-translucent .isle-card-run .isle-card-key { color: rgba(255, 255, 255, 0.7); }
-#isleIsland.isle-translucent .isle-slider-fill { background-color: #3584e4; }
 #isleIsland.isle-translucent .isle-entry,
 #isleIsland.isle-translucent .isle-stepper-entry { caret-color: #3584e4; selection-background-color: #3584e4; }
 
@@ -1895,10 +2253,7 @@
 #isleIsland.isle-accent-system .isle-voice-send,
 #isleIsland.isle-accent-system .isle-call-control:checked,
 #isleIsland.isle-accent-system .isle-cal-world-toggle:checked,
-#isleIsland.isle-accent-system .isle-dnd-toggle:checked,
-#isleIsland.isle-accent-system .isle-slider-fill { color: -st-accent-fg-color; background-color: -st-accent-color; }
-/* The seekbar with its wave on (media.js): white on every look and accent, as the wave itself. */
-#isleIsland .isle-slider.isle-slider-white .isle-slider-fill { background-color: #ffffff; }
+#isleIsland.isle-accent-system .isle-dnd-toggle:checked { color: -st-accent-fg-color; background-color: -st-accent-color; }
 #isleIsland.isle-accent-system .isle-pill-accent:hover,
 #isleIsland.isle-accent-system .isle-card-run:hover,
 #isleIsland.isle-accent-system .isle-pill-decision:hover,
@@ -1926,10 +2281,188 @@
 #isleIsland.isle-glass-dark .isle-cal-world-toggle:checked,
 #isleIsland.isle-glass-dark .isle-dnd-toggle:checked { box-shadow: none; }
 
+/* Crystal (controller.js adds the class): glass with no smoke behind it, so what is on it carries its own depth. Text
+   and icons are plain white, with no shadow: what keeps them readable is the glass (see `crystal` in theme.js),
+   not an outline of their own; a pane is a sheet of the same glass, a little fuller, its top edge only faintly
+   lit so it stays below the island's own edge; a coloured title is a shade lighter. */
+#isleIsland.isle-crystal .isle-notification-row,
+#isleIsland.isle-crystal .isle-cal-event,
+#isleIsland.isle-crystal .isle-cal-world-row,
+#isleIsland.isle-crystal .isle-clip,
+#isleIsland.isle-crystal .isle-output-button.active,
+#isleIsland.isle-crystal .isle-home-card,
+#isleIsland.isle-crystal .isle-device-card,
+#isleIsland.isle-crystal .isle-segmented,
+#isleIsland.isle-crystal .isle-stepper,
+#isleIsland.isle-crystal .isle-entry {
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+#isleIsland.isle-crystal .isle-notification-row:hover,
+#isleIsland.isle-crystal .isle-clip:hover,
+#isleIsland.isle-crystal .isle-home-card:hover { background-color: rgba(255, 255, 255, 0.15); }
+#isleIsland.isle-crystal .isle-home-card { border-color: transparent; }
+#isleIsland.isle-crystal .isle-notification-row.critical { background-color: rgba(255, 69, 58, 0.26); }
+#isleIsland.isle-crystal .isle-notification-row.critical:hover { background-color: rgba(255, 69, 58, 0.32); }
+#isleIsland.isle-crystal .isle-tab-lit {
+  background-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+#isleIsland.isle-crystal .isle-cal-month-name { color: #ff7369; }
+
+/* GNOME's Quick Settings opened from the bar beside Isle's items: the island's look behind it, and nothing else of it
+   changed. */
+#isleBarQuickMenu .quick-settings,
+#isleBarQuickMenu .quick-toggle-menu {
+  border: 1px solid rgba(255,255,255,0.11);
+  background-color: #111215 !important;
+  box-shadow: none;
+}
+#isleBarQuickMenu .quick-settings.isle-menu-glass { background-color: rgba(6,8,10,0.26) !important; }
+
+/* Scoped to the menu while launched from Isle. GNOME still draws each control. */
+#isleQuickMenu .quick-settings,
+#isleQuickMenu .quick-toggle-menu {
+  font-family: "Inter Variable";
+  font-size: 13px;
+  color: #ffffff;
+  padding: 16px;
+  border-radius: 32px !important;
+  border: 1px solid rgba(255,255,255,0.11);
+  background-color: #111215 !important;
+  box-shadow: none;
+}
+#isleQuickMenu .quick-settings.isle-menu-glass {
+  background-color: rgba(6,8,10,0.26) !important;
+}
+#isleQuickMenu .quick-settings-grid { spacing-rows: 9px; spacing-columns: 9px; }
+#isleQuickMenu .quick-settings-system-item > StBoxLayout { spacing: 9px; }
+#isleQuickMenu .quick-settings-system-item .icon-button,
+#isleQuickMenu .quick-settings-system-item .power-item {
+  background-color: rgba(255,255,255,0.12) !important;
+  box-shadow: none;
+  border-radius: 999px;
+  color: #ffffff;
+  padding: 8px;
+  transition-duration: 120ms;
+}
+#isleQuickMenu .quick-settings-system-item .icon-button StIcon { icon-size: 15px; }
+#isleQuickMenu .quick-settings-system-item .power-item {
+  padding: 7px 12px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+#isleQuickMenu .quick-settings-system-item .icon-button:hover,
+#isleQuickMenu .quick-settings-system-item .power-item:hover { background-color: rgba(255,255,255,0.2) !important; }
+#isleQuickMenu .quick-toggle,
+#isleQuickMenu .quick-toggle-has-menu {
+  min-width: 190px;
+  max-width: 190px;
+  min-height: 46px;
+  border-radius: 12px;
+}
+#isleQuickMenu .quick-toggle.button,
+#isleQuickMenu .quick-toggle-menu-button {
+  color: rgba(255,255,255,0.78);
+  background-color: rgba(255,255,255,0.08) !important;
+  border: 1px solid rgba(255,255,255,0.095);
+  box-shadow: none;
+  transition-duration: 140ms;
+}
+#isleQuickMenu .quick-toggle .quick-toggle-title { font-size: 13px; font-weight: 600; }
+#isleQuickMenu .quick-toggle .quick-toggle-subtitle {
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.7);
+}
+#isleQuickMenu .quick-toggle .quick-toggle-icon { icon-size: 16px; }
+#isleQuickMenu .quick-toggle > StBoxLayout { spacing: 9px; padding: 0 12px; }
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle { min-width: auto; max-width: auto; }
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle:ltr { border-radius: 12px 0 0 12px; border-right-width: 0; }
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle:rtl { border-radius: 0 12px 12px 0; border-left-width: 0; }
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle:last-child { border-radius: 12px; border-width: 1px; }
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle-menu-button:ltr,
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle-arrow:ltr { border-radius: 0 12px 12px 0; border-left-width: 0; }
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle-menu-button:rtl,
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle-arrow:rtl { border-radius: 12px 0 0 12px; border-right-width: 0; }
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle-menu-button,
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle-arrow { padding: 0 8px; }
+#isleQuickMenu .quick-toggle-menu-button StIcon,
+#isleQuickMenu .quick-toggle-arrow StIcon { icon-size: 13px; }
+#isleQuickMenu .quick-toggle-has-menu .quick-toggle-separator { background-color: rgba(255,255,255,0.16) !important; }
+#isleQuickMenu .quick-toggle.button:hover,
+#isleQuickMenu .quick-toggle-menu-button:hover,
+#isleQuickMenu .quick-toggle-arrow:hover { background-color: rgba(255,255,255,0.14) !important; color: white; }
+#isleQuickMenu .quick-toggle.button:checked,
+#isleQuickMenu .quick-toggle-menu-button:checked,
+#isleQuickMenu .quick-toggle-arrow:checked {
+  background-color: rgba(255,255,255,0.19) !important;
+  color: white;
+  border-color: rgba(255,255,255,0.17);
+}
+#isleQuickMenu .quick-toggle:checked .quick-toggle-icon { color: #b7d9ff; }
+#isleQuickMenu .quick-toggle.button:checked:hover,
+#isleQuickMenu .quick-toggle-menu-button:checked:hover,
+#isleQuickMenu .quick-toggle-arrow:checked:hover { background-color: rgba(255,255,255,0.28) !important; }
+#isleQuickMenu .quick-toggle.button:active,
+#isleQuickMenu .quick-toggle-menu-button:active,
+#isleQuickMenu .quick-toggle-arrow:active { background-color: rgba(255,255,255,0.34) !important; }
+#isleQuickMenu .quick-settings .button:focus,
+#isleQuickMenu .quick-settings .icon-button:focus,
+#isleQuickMenu .quick-slider .slider-bin:focus {
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.32) !important;
+}
+#isleQuickMenu .quick-slider .icon-button { color: white; padding: 5px; }
+#isleQuickMenu .quick-slider .slider {
+  color: white;
+  -barlevel-height: 4px;
+  -barlevel-background-color: rgba(255,255,255,0.24) !important;
+  -barlevel-active-background-color: white !important;
+  -slider-handle-radius: 6px;
+}
+#isleQuickMenu .quick-toggle-menu {
+  background-color: rgba(49,50,55,0.92) !important;
+  border-radius: 16px !important;
+  margin: 9px 0 0;
+}
+#isleQuickMenu .quick-toggle-menu .header .title { font-size: 15px; font-weight: 600; }
+#isleQuickMenu .quick-toggle-menu .header .icon.active { color: #b7d9ff; background-color: rgba(255,255,255,0.14) !important; }
+#isleQuickMenu .quick-toggle-menu .popup-menu-item { color: white; font-size: 13px; border-radius: 10px; }
+#isleQuickMenu .quick-toggle-menu .popup-menu-item:active { background-color: rgba(255,255,255,0.13) !important; }
+#isleQuickMenu .quick-settings-system-item .quick-toggle.power-item {
+  min-width: 0; max-width: 104px; min-height: 0; padding: 0 0; border-radius: 999px;
+}
+
+/* Isle's dock: GNOME's dash inside Isle's shape. The shape (colour, rim, glass) is Isle's own actor; the dash's own
+   background is not drawn. */
+.isle-dock #dash { margin: 0; padding: 0; }
+.isle-dock #dash .dash-background { background-color: transparent; border: none; box-shadow: none; margin: 0; padding: 3px 6px; }
+.isle-dock #dash .dash-separator { margin-bottom: 0; background-color: rgba(255, 255, 255, 0.18); }
+.isle-dock #dash .dash-item-container .show-apps,
+.isle-dock #dash .dash-item-container .overview-tile { margin: 0 1px; padding: 1px 0; }
+.isle-dock #dash .dash-item-container .show-apps .overview-icon,
+.isle-dock #dash .dash-item-container .overview-tile .overview-icon { color: #ffffff; background-color: transparent; padding: 4px; border-radius: 13px; }
+.isle-dock #dash .dash-item-container .show-apps:focus .overview-icon,
+.isle-dock #dash .dash-item-container .overview-tile:focus .overview-icon { background-color: rgba(255, 255, 255, 0.12); }
+.isle-dock #dash .dash-item-container .show-apps:active .overview-icon,
+.isle-dock #dash .dash-item-container .overview-tile:active .overview-icon,
+.isle-dock #dash .dash-item-container .show-apps:checked .overview-icon { background-color: rgba(255, 255, 255, 0.2); }
+/* The Trash's line stands off it as the apps' does off them. */
+.isle-dock #dash .dash-separator { margin-left: 4px; margin-right: 4px; }
+/* The running dot, as GNOME's: its size and place are set by dock.js, so that it shows under its icon whatever the
+   shell's theme makes of it. */
+.isle-dock #dash .dash-item-container .app-grid-running-dot { margin: 0; background-color: #ffffff; }
+.isle-dock.isle-dock-pale #dash .dash-item-container .show-apps .overview-icon { color: #1c1c1e; }
+/* One-colour app icons take the text's colour: dark too, or they are lost on the pale dock. */
+.isle-dock.isle-dock-pale #dash .dash-item-container .overview-icon StIcon { color: #1c1c1e; }
+.isle-dock.isle-dock-pale #dash .dash-item-container .app-grid-running-dot { background-color: #1c1c1e; }
+.isle-dock.isle-dock-pale #dash .dash-separator { background-color: rgba(0, 0, 0, 0.22); }
+
 /* Skins, generated by scripts/skins.mjs from the rules above: do not edit below this line. */
 
 /* cream */
 #isleIsland.isle-skin-cream { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-lock-level, #isleBubbles.isle-skin-cream .isle-lock-level { color: #2e2016; background-color: #fff3e4; box-shadow: inset 0 0 0 1px rgba(46, 32, 22, 0.071); }
 #isleIsland.isle-skin-cream .isle-button, #isleBubbles.isle-skin-cream .isle-button { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-button:hover, #isleBubbles.isle-skin-cream .isle-button:hover { background-color: rgba(46, 32, 22, 0.122); }
 #isleIsland.isle-skin-cream .isle-button:active, #isleBubbles.isle-skin-cream .isle-button:active { background-color: rgba(46, 32, 22, 0.2); }
@@ -1954,6 +2487,12 @@
 #isleIsland.isle-skin-cream .isle-entry { color: #2e2016 !important; background-color: #e8dccd !important; }
 #isleIsland.isle-skin-cream .isle-entry:focus { background-color: #dbcec0 !important; }
 #isleIsland.isle-skin-cream .isle-entry StLabel.hint-text { color: rgba(46, 32, 22, 0.451) !important; }
+#isleIsland.isle-skin-cream .isle-bar-menu .popup-menu-content, #isleBubbles.isle-skin-cream .isle-bar-menu .popup-menu-content { color: #2e2016; border: 1px solid rgba(46, 32, 22, 0.11); background-color: #f0e4d5; }
+#isleIsland.isle-skin-cream .isle-bar-menu .popup-menu-content.isle-menu-glass, #isleBubbles.isle-skin-cream .isle-bar-menu .popup-menu-content.isle-menu-glass { background-color: rgba(249, 237, 222, 0.259); }
+#isleIsland.isle-skin-cream .isle-bar-menu .popup-menu-item, #isleBubbles.isle-skin-cream .isle-bar-menu .popup-menu-item { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-bar-menu .popup-menu-item:hover, #isleBubbles.isle-skin-cream .isle-bar-menu .popup-menu-item:hover, #isleIsland.isle-skin-cream .isle-bar-menu .popup-menu-item:focus, #isleBubbles.isle-skin-cream .isle-bar-menu .popup-menu-item:focus, #isleIsland.isle-skin-cream .isle-bar-menu .popup-menu-item:selected, #isleBubbles.isle-skin-cream .isle-bar-menu .popup-menu-item:selected { background-color: rgba(46, 32, 22, 0.122); }
+#isleIsland.isle-skin-cream .isle-bar-menu .popup-menu-item:active, #isleBubbles.isle-skin-cream .isle-bar-menu .popup-menu-item:active { background-color: rgba(46, 32, 22, 0.2); }
+#isleIsland.isle-skin-cream .isle-bar-menu .popup-separator-menu-item-separator, #isleBubbles.isle-skin-cream .isle-bar-menu .popup-separator-menu-item-separator { background-color: rgba(46, 32, 22, 0.141); }
 #isleIsland.isle-skin-cream .isle-compact-meridiem, #isleBubbles.isle-skin-cream .isle-compact-meridiem { color: rgba(46, 32, 22, 0.722); }
 #isleIsland.isle-skin-cream .isle-compact-date, #isleBubbles.isle-skin-cream .isle-compact-date { color: rgba(46, 32, 22, 0.702); }
 #isleIsland.isle-skin-cream .isle-compact-weather, #isleBubbles.isle-skin-cream .isle-compact-weather { color: rgba(46, 32, 22, 0.62); }
@@ -1963,7 +2502,7 @@
 #isleIsland.isle-skin-cream .isle-privacy-dot.screenShare, #isleBubbles.isle-skin-cream .isle-privacy-dot.screenShare { background-color: #f08a24; }
 #isleIsland.isle-skin-cream .isle-call-icon, #isleBubbles.isle-skin-cream .isle-call-icon { color: #249d42; }
 #isleIsland.isle-skin-cream .isle-peek-icon, #isleBubbles.isle-skin-cream .isle-peek-icon { box-shadow: inset 0 1px 0 rgba(46, 32, 22, 0.122); }
-#isleIsland.isle-skin-cream .isle-peek-subtitle, #isleBubbles.isle-skin-cream .isle-peek-subtitle { color: rgba(46, 32, 22, 0.502); }
+#isleIsland.isle-skin-cream .isle-peek-subtitle, #isleBubbles.isle-skin-cream .isle-peek-subtitle { color: rgba(46, 32, 22, 0.749); }
 #isleIsland.isle-skin-cream .isle-peek-code, #isleBubbles.isle-skin-cream .isle-peek-code { color: rgba(46, 32, 22, 0.902); background-color: rgba(46, 32, 22, 0.078); }
 #isleIsland.isle-skin-cream .isle-corner-close, #isleBubbles.isle-skin-cream .isle-corner-close { color: rgba(46, 32, 22, 0.851); background-color: #cfc3b5; border: 1px solid rgba(46, 32, 22, 0.141); }
 #isleIsland.isle-skin-cream .isle-corner-close:hover, #isleBubbles.isle-skin-cream .isle-corner-close:hover { color: #2e2016; background-color: #c2b5a8; }
@@ -2002,6 +2541,7 @@
 #isleIsland.isle-skin-cream .isle-chat-new, #isleBubbles.isle-skin-cream .isle-chat-new { color: rgba(46, 32, 22, 0.749); background-color: rgba(46, 32, 22, 0.078); }
 #isleIsland.isle-skin-cream .isle-chat-new:hover, #isleBubbles.isle-skin-cream .isle-chat-new:hover { color: #2e2016; background-color: rgba(46, 32, 22, 0.161); }
 #isleIsland.isle-skin-cream .isle-chat-user, #isleBubbles.isle-skin-cream .isle-chat-user { background-color: rgba(46, 32, 22, 0.122); }
+#isleIsland.isle-skin-cream .isle-chat-image, #isleBubbles.isle-skin-cream .isle-chat-image { background-color: rgba(46, 32, 22, 0.078); }
 #isleIsland.isle-skin-cream .isle-chat-reply, #isleBubbles.isle-skin-cream .isle-chat-reply { color: rgba(46, 32, 22, 0.902); }
 #isleIsland.isle-skin-cream .isle-chat-time, #isleBubbles.isle-skin-cream .isle-chat-time { color: rgba(46, 32, 22, 0.459); }
 #isleIsland.isle-skin-cream .isle-chat-command-text, #isleBubbles.isle-skin-cream .isle-chat-command-text { background-color: rgba(46, 32, 22, 0.059); }
@@ -2012,6 +2552,9 @@
 #isleIsland.isle-skin-cream .isle-voice-send, #isleBubbles.isle-skin-cream .isle-voice-send { color: #fff3e4; background-color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-voice-send-mic, #isleBubbles.isle-skin-cream .isle-voice-send-mic { color: #2e2016; background-color: rgba(46, 32, 22, 0.141); }
 #isleIsland.isle-skin-cream .isle-voice-send-mic:hover, #isleBubbles.isle-skin-cream .isle-voice-send-mic:hover { background-color: rgba(46, 32, 22, 0.239); }
+#isleIsland.isle-skin-cream .isle-voice-attachment, #isleBubbles.isle-skin-cream .isle-voice-attachment { background-color: rgba(46, 32, 22, 0.09); border: 1px solid rgba(46, 32, 22, 0.122); }
+#isleIsland.isle-skin-cream .isle-voice-attachment-remove, #isleBubbles.isle-skin-cream .isle-voice-attachment-remove { background-color: rgba(255, 243, 228, 0.78); color: rgba(46, 32, 22, 0.902); border: 1px solid rgba(46, 32, 22, 0.18); }
+#isleIsland.isle-skin-cream .isle-voice-attachment-remove:hover, #isleBubbles.isle-skin-cream .isle-voice-attachment-remove:hover { background-color: rgba(255, 243, 228, 0.941); color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-voice-entry, #isleIsland.isle-skin-cream .isle-voice-entry:hover, #isleIsland.isle-skin-cream .isle-voice-entry:focus, #isleIsland.isle-skin-cream .isle-voice-entry:focus:hover { color: #2e2016 !important; background-color: rgba(46, 32, 22, 0.09) !important; caret-color: #2e2016; selection-background-color: rgba(46, 32, 22, 0.278); selected-color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-voice-entry:focus, #isleIsland.isle-skin-cream .isle-voice-entry:focus:hover { border: 1px solid rgba(46, 32, 22, 0.161) !important; }
 #isleIsland.isle-skin-cream .isle-voice-entry StLabel.hint-text { color: rgba(46, 32, 22, 0.451) !important; }
@@ -2019,7 +2562,7 @@
 #isleIsland.isle-skin-cream .isle-header-mic:hover, #isleBubbles.isle-skin-cream .isle-header-mic:hover { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-tab, #isleBubbles.isle-skin-cream .isle-tab { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-tab:hover, #isleBubbles.isle-skin-cream .isle-tab:hover, #isleIsland.isle-skin-cream .isle-tab:focus, #isleBubbles.isle-skin-cream .isle-tab:focus { background-color: rgba(46, 32, 22, 0.051); color: #2e2016; }
-#isleIsland.isle-skin-cream .isle-tab:checked, #isleBubbles.isle-skin-cream .isle-tab:checked { background-color: rgba(46, 32, 22, 0.09); }
+#isleIsland.isle-skin-cream .isle-tab-lit, #isleBubbles.isle-skin-cream .isle-tab-lit { background-color: rgba(46, 32, 22, 0.09); }
 #isleIsland.isle-skin-cream .isle-header-date, #isleBubbles.isle-skin-cream .isle-header-date { color: rgba(46, 32, 22, 0.902); }
 #isleIsland.isle-skin-cream .isle-header-meridiem, #isleBubbles.isle-skin-cream .isle-header-meridiem { color: rgba(46, 32, 22, 0.722); }
 #isleIsland.isle-skin-cream .isle-header-settings, #isleBubbles.isle-skin-cream .isle-header-settings { color: rgba(46, 32, 22, 0.6); }
@@ -2054,16 +2597,20 @@
 #isleIsland.isle-skin-cream .isle-lyrics-state-hint, #isleBubbles.isle-skin-cream .isle-lyrics-state-hint { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-call-preview, #isleBubbles.isle-skin-cream .isle-call-preview { background-color: #e8dccd; }
 #isleIsland.isle-skin-cream .isle-call-preview-button:focus, #isleBubbles.isle-skin-cream .isle-call-preview-button:focus { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-call-frame-bar, #isleBubbles.isle-skin-cream .isle-call-frame-bar { background-color: rgba(46, 32, 22, 0.078); }
+#isleIsland.isle-skin-cream .isle-call-frame-dot, #isleBubbles.isle-skin-cream .isle-call-frame-dot { background-color: rgba(46, 32, 22, 0.4); }
 #isleIsland.isle-skin-cream .isle-call-hint, #isleBubbles.isle-skin-cream .isle-call-hint { color: rgba(46, 32, 22, 0.502); }
 #isleIsland.isle-skin-cream .isle-call-preview-hover, #isleBubbles.isle-skin-cream .isle-call-preview-hover { color: #2e2016; background-color: rgba(255, 243, 228, 0.549); }
 #isleIsland.isle-skin-cream .isle-call-kind, #isleBubbles.isle-skin-cream .isle-call-kind { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-call-duration, #isleBubbles.isle-skin-cream .isle-call-duration { color: #249d42; }
 #isleIsland.isle-skin-cream .isle-call-control, #isleBubbles.isle-skin-cream .isle-call-control { color: #2e2016; background-color: #dbcec0; }
-#isleIsland.isle-skin-cream .isle-call-control:hover, #isleBubbles.isle-skin-cream .isle-call-control:hover { background-color: #cfc3b5; }
 #isleIsland.isle-skin-cream .isle-call-control:focus, #isleBubbles.isle-skin-cream .isle-call-control:focus { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-call-control:hover, #isleBubbles.isle-skin-cream .isle-call-control:hover { background-color: #cfc3b5; }
 #isleIsland.isle-skin-cream .isle-call-control:checked, #isleBubbles.isle-skin-cream .isle-call-control:checked { color: #fff3e4; background-color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-call-control:checked:hover, #isleBubbles.isle-skin-cream .isle-call-control:checked:hover { background-color: #42352a; }
-#isleIsland.isle-skin-cream .isle-call-control-label, #isleBubbles.isle-skin-cream .isle-call-control-label { color: rgba(46, 32, 22, 0.6); }
+#isleIsland.isle-skin-cream .isle-call-control.isle-call-open, #isleBubbles.isle-skin-cream .isle-call-control.isle-call-open, #isleIsland.isle-skin-cream .isle-call-control.isle-call-open:focus, #isleBubbles.isle-skin-cream .isle-call-control.isle-call-open:focus { color: #fff3e4; background-color: #249d42; }
+#isleIsland.isle-skin-cream .isle-call-control.isle-call-open:hover, #isleBubbles.isle-skin-cream .isle-call-control.isle-call-open:hover { background-color: #409955; }
+#isleIsland.isle-skin-cream .isle-call-control.isle-call-open:insensitive, #isleBubbles.isle-skin-cream .isle-call-control.isle-call-open:insensitive { color: rgba(46, 32, 22, 0.4); background-color: #dbcec0; }
 #isleIsland.isle-skin-cream .isle-tab-call StIcon, #isleBubbles.isle-skin-cream .isle-tab-call StIcon { color: #249d42; }
 #isleIsland.isle-skin-cream .isle-timer-phase, #isleBubbles.isle-skin-cream .isle-timer-phase { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-stepper, #isleBubbles.isle-skin-cream .isle-stepper { background-color: #e8dccd; }
@@ -2074,10 +2621,19 @@
 #isleIsland.isle-skin-cream .isle-stepper-button, #isleBubbles.isle-skin-cream .isle-stepper-button { color: rgba(46, 32, 22, 0.8); }
 #isleIsland.isle-skin-cream .isle-stepper-button:hover, #isleBubbles.isle-skin-cream .isle-stepper-button:hover { color: #2e2016; background-color: rgba(46, 32, 22, 0.102); }
 #isleIsland.isle-skin-cream .isle-stepper-locked .isle-stepper-entry { color: rgba(46, 32, 22, 0.6) !important; }
+#isleIsland.isle-skin-cream .isle-timer-dot, #isleBubbles.isle-skin-cream .isle-timer-dot { background-color: rgba(46, 32, 22, 0.239); }
+#isleIsland.isle-skin-cream .isle-timer-dot.now, #isleBubbles.isle-skin-cream .isle-timer-dot.now { border: 2px solid #2e2016; }
+#isleIsland.isle-skin-cream .isle-timer-note, #isleBubbles.isle-skin-cream .isle-timer-note { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-start-pill, #isleBubbles.isle-skin-cream .isle-start-pill { color: #2e2016; background-color: #dbcec0; }
-#isleIsland.isle-skin-cream .isle-start-pill:hover, #isleBubbles.isle-skin-cream .isle-start-pill:hover { background-color: #cfc3b5; }
-#isleIsland.isle-skin-cream .isle-start-pill.isle-pill-accent, #isleBubbles.isle-skin-cream .isle-start-pill.isle-pill-accent { background-color: #f08a24; }
-#isleIsland.isle-skin-cream .isle-start-pill.isle-pill-accent:hover, #isleBubbles.isle-skin-cream .isle-start-pill.isle-pill-accent:hover { background-color: #298ef2; }
+#isleIsland.isle-skin-cream .isle-start-pill:hover, #isleBubbles.isle-skin-cream .isle-start-pill:hover, #isleIsland.isle-skin-cream .isle-start-pill:focus, #isleBubbles.isle-skin-cream .isle-start-pill:focus { background-color: #cfc3b5; }
+#isleIsland.isle-skin-cream .isle-start-pill.isle-timer-go, #isleBubbles.isle-skin-cream .isle-start-pill.isle-timer-go, #isleIsland.isle-skin-cream .isle-start-pill.isle-timer-go:focus, #isleBubbles.isle-skin-cream .isle-start-pill.isle-timer-go:focus { color: #fff3e4; background-color: #bf7707; }
+#isleIsland.isle-skin-cream .isle-start-pill.isle-timer-go:hover, #isleBubbles.isle-skin-cream .isle-start-pill.isle-timer-go:hover { background-color: #b27d2d; }
+#isleIsland.isle-skin-cream .isle-start-pill.isle-timer-go.break, #isleBubbles.isle-skin-cream .isle-start-pill.isle-timer-go.break, #isleIsland.isle-skin-cream .isle-start-pill.isle-timer-go.break:focus, #isleBubbles.isle-skin-cream .isle-start-pill.isle-timer-go.break:focus { background-color: #249d42; }
+#isleIsland.isle-skin-cream .isle-start-pill.isle-timer-go.break:hover, #isleBubbles.isle-skin-cream .isle-start-pill.isle-timer-go.break:hover { background-color: #419a57; }
+#isleIsland.isle-skin-cream .isle-timer-preset:hover, #isleBubbles.isle-skin-cream .isle-timer-preset:hover { background-color: rgba(46, 32, 22, 0.067) !important; }
+#isleIsland.isle-skin-cream .isle-timer-preset:active, #isleBubbles.isle-skin-cream .isle-timer-preset:active { background-color: rgba(46, 32, 22, 0.129) !important; }
+#isleIsland.isle-skin-cream .isle-timer-preset:checked, #isleBubbles.isle-skin-cream .isle-timer-preset:checked, #isleIsland.isle-skin-cream .isle-timer-preset:checked:hover, #isleBubbles.isle-skin-cream .isle-timer-preset:checked:hover { color: #fff3e4; }
+#isleIsland.isle-skin-cream .isle-timer-preset-lit, #isleBubbles.isle-skin-cream .isle-timer-preset-lit { background-color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-timer-row:hover, #isleBubbles.isle-skin-cream .isle-timer-row:hover, #isleIsland.isle-skin-cream .isle-timer-row:focus, #isleBubbles.isle-skin-cream .isle-timer-row:focus { background-color: #dbcec0; }
 #isleIsland.isle-skin-cream .isle-timer-switch-name, #isleBubbles.isle-skin-cream .isle-timer-switch-name { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-switch, #isleBubbles.isle-skin-cream .isle-switch { background-color: rgba(46, 32, 22, 0.161); }
@@ -2112,12 +2668,17 @@
 #isleIsland.isle-skin-cream .isle-cal-day:focus, #isleBubbles.isle-skin-cream .isle-cal-day:focus { background-color: rgba(46, 32, 22, 0.102); color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-cal-day.weekend, #isleBubbles.isle-skin-cream .isle-cal-day.weekend { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-cal-day.selected, #isleBubbles.isle-skin-cream .isle-cal-day.selected { background-color: rgba(46, 32, 22, 0.22); }
+#isleIsland.isle-skin-cream .isle-cal-day.current-day, #isleBubbles.isle-skin-cream .isle-cal-day.current-day { color: #e55e57; }
 #isleIsland.isle-skin-cream .isle-cal-day.today:hover, #isleBubbles.isle-skin-cream .isle-cal-day.today:hover { background-color: #f25a51; }
 #isleIsland.isle-skin-cream .isle-cal-dot, #isleBubbles.isle-skin-cream .isle-cal-dot { background-color: rgba(46, 32, 22, 0.549); }
-#isleIsland.isle-skin-cream .isle-cal-dot.on-today, #isleBubbles.isle-skin-cream .isle-cal-dot.on-today { background-color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-cal-day.today .isle-cal-dot, #isleBubbles.isle-skin-cream .isle-cal-day.today .isle-cal-dot { background-color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-cal-today, #isleBubbles.isle-skin-cream .isle-cal-today { color: #2e2016; background-color: #dbcec0; }
 #isleIsland.isle-skin-cream .isle-cal-today:hover, #isleBubbles.isle-skin-cream .isle-cal-today:hover { background-color: #cfc3b5; }
-#isleIsland.isle-skin-cream .isle-cal-preview, #isleBubbles.isle-skin-cream .isle-cal-preview { color: rgba(46, 32, 22, 0.549); }
+#isleIsland.isle-skin-cream .isle-cal-action, #isleBubbles.isle-skin-cream .isle-cal-action { color: rgba(46, 32, 22, 0.878); background-color: rgba(46, 32, 22, 0.09); }
+#isleIsland.isle-skin-cream .isle-cal-action:hover, #isleBubbles.isle-skin-cream .isle-cal-action:hover, #isleIsland.isle-skin-cream .isle-cal-action:focus, #isleBubbles.isle-skin-cream .isle-cal-action:focus, #isleIsland.isle-skin-cream .isle-cal-action:checked, #isleBubbles.isle-skin-cream .isle-cal-action:checked { background-color: rgba(46, 32, 22, 0.18); }
+#isleIsland.isle-skin-cream .isle-cal-field-label, #isleBubbles.isle-skin-cream .isle-cal-field-label { color: rgba(46, 32, 22, 0.722); }
+#isleIsland.isle-skin-cream .isle-cal-time-editor, #isleBubbles.isle-skin-cream .isle-cal-time-editor { background-color: rgba(46, 32, 22, 0.051); }
+#isleIsland.isle-skin-cream .isle-cal-time-error, #isleBubbles.isle-skin-cream .isle-cal-time-error { color: #bf776d; }
 #isleIsland.isle-skin-cream .isle-cal-target, #isleBubbles.isle-skin-cream .isle-cal-target { background-color: rgba(46, 32, 22, 0.078); }
 #isleIsland.isle-skin-cream .isle-cal-target:hover, #isleBubbles.isle-skin-cream .isle-cal-target:hover, #isleIsland.isle-skin-cream .isle-cal-target:checked, #isleBubbles.isle-skin-cream .isle-cal-target:checked { background-color: rgba(46, 32, 22, 0.161); }
 #isleIsland.isle-skin-cream .isle-cal-target-name, #isleBubbles.isle-skin-cream .isle-cal-target-name { color: rgba(46, 32, 22, 0.8); }
@@ -2126,7 +2687,10 @@
 #isleIsland.isle-skin-cream .isle-cal-target-row-account, #isleBubbles.isle-skin-cream .isle-cal-target-row-account { color: rgba(46, 32, 22, 0.459); }
 #isleIsland.isle-skin-cream .isle-cal-target-tick, #isleBubbles.isle-skin-cream .isle-cal-target-tick { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-cal-event, #isleBubbles.isle-skin-cream .isle-cal-event { background-color: rgba(46, 32, 22, 0.071); }
+#isleIsland.isle-skin-cream .isle-cal-event-at, #isleBubbles.isle-skin-cream .isle-cal-event-at { color: rgba(46, 32, 22, 0.651); }
+#isleIsland.isle-skin-cream .isle-cal-hidden, #isleBubbles.isle-skin-cream .isle-cal-hidden { color: rgba(46, 32, 22, 0.451); }
 #isleIsland.isle-skin-cream .isle-cal-event-time, #isleBubbles.isle-skin-cream .isle-cal-event-time { color: rgba(46, 32, 22, 0.651); }
+#isleIsland.isle-skin-cream .isle-cal-event-time.isle-cal-event-now, #isleBubbles.isle-skin-cream .isle-cal-event-time.isle-cal-event-now { color: #249d42; }
 #isleIsland.isle-skin-cream .isle-cal-world-toggle:hover, #isleBubbles.isle-skin-cream .isle-cal-world-toggle:hover { background-color: rgba(46, 32, 22, 0.102); }
 #isleIsland.isle-skin-cream .isle-cal-world-toggle:checked, #isleBubbles.isle-skin-cream .isle-cal-world-toggle:checked { background-color: rgba(46, 32, 22, 0.18); }
 #isleIsland.isle-skin-cream .isle-cal-world-row, #isleBubbles.isle-skin-cream .isle-cal-world-row { background-color: rgba(46, 32, 22, 0.071); }
@@ -2139,9 +2703,17 @@
 #isleIsland.isle-skin-cream .isle-cal-accounts, #isleBubbles.isle-skin-cream .isle-cal-accounts { color: #f08a24; }
 #isleIsland.isle-skin-cream .isle-cal-accounts:hover, #isleBubbles.isle-skin-cream .isle-cal-accounts:hover { background-color: rgba(46, 32, 22, 0.078); }
 #isleIsland.isle-skin-cream .isle-cal-accounts:focus, #isleBubbles.isle-skin-cream .isle-cal-accounts:focus { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-dnd-toggle:checked, #isleBubbles.isle-skin-cream .isle-dnd-toggle:checked { color: #fff3e4; background-color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-dnd-toggle:checked:hover, #isleBubbles.isle-skin-cream .isle-dnd-toggle:checked:hover { background-color: #42352a; }
 #isleIsland.isle-skin-cream .isle-notifications-dnd-text, #isleBubbles.isle-skin-cream .isle-notifications-dnd-text { color: rgba(46, 32, 22, 0.502); }
+#isleIsland.isle-skin-cream .isle-notification-caption, #isleBubbles.isle-skin-cream .isle-notification-caption { color: rgba(46, 32, 22, 0.4); }
 #isleIsland.isle-skin-cream .isle-notification-row, #isleBubbles.isle-skin-cream .isle-notification-row { background-color: rgba(46, 32, 22, 0.051); }
 #isleIsland.isle-skin-cream .isle-notification-row:hover, #isleBubbles.isle-skin-cream .isle-notification-row:hover { background-color: rgba(46, 32, 22, 0.09); }
+#isleIsland.isle-skin-cream .isle-notification-row.low .isle-notification-title, #isleBubbles.isle-skin-cream .isle-notification-row.low .isle-notification-title { color: rgba(46, 32, 22, 0.62); }
+#isleIsland.isle-skin-cream .isle-notification-row.low .isle-notification-body, #isleBubbles.isle-skin-cream .isle-notification-row.low .isle-notification-body { color: rgba(46, 32, 22, 0.42); }
+#isleIsland.isle-skin-cream .isle-notification-row.critical, #isleBubbles.isle-skin-cream .isle-notification-row.critical { background-color: rgba(115, 31, 26, 0.161); }
+#isleIsland.isle-skin-cream .isle-notification-row.critical:hover, #isleBubbles.isle-skin-cream .isle-notification-row.critical:hover { background-color: rgba(115, 31, 26, 0.22); }
+#isleIsland.isle-skin-cream .isle-notification-row.critical .isle-notification-time, #isleBubbles.isle-skin-cream .isle-notification-row.critical .isle-notification-time { color: #e55e57; }
 #isleIsland.isle-skin-cream .isle-notification-body, #isleBubbles.isle-skin-cream .isle-notification-body { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-notification-dismiss, #isleBubbles.isle-skin-cream .isle-notification-dismiss { color: rgba(46, 32, 22, 0.702); background-color: #cfc3b5; }
 #isleIsland.isle-skin-cream .isle-notification-glyph, #isleBubbles.isle-skin-cream .isle-notification-glyph { background-color: #dbcec0; color: #2e2016; }
@@ -2150,13 +2722,15 @@
 #isleIsland.isle-skin-cream .isle-segmented, #isleBubbles.isle-skin-cream .isle-segmented { background-color: #e8dccd; }
 #isleIsland.isle-skin-cream .isle-segment, #isleBubbles.isle-skin-cream .isle-segment { color: rgba(46, 32, 22, 0.6); }
 #isleIsland.isle-skin-cream .isle-segment:hover, #isleBubbles.isle-skin-cream .isle-segment:hover { color: #2e2016; background-color: rgba(46, 32, 22, 0.051); }
-#isleIsland.isle-skin-cream .isle-segment:checked, #isleBubbles.isle-skin-cream .isle-segment:checked { color: #2e2016; background-gradient-start: #c2b5a8; background-gradient-end: #cfc3b5; }
+#isleIsland.isle-skin-cream .isle-segment:checked, #isleBubbles.isle-skin-cream .isle-segment:checked { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-segment-lit, #isleBubbles.isle-skin-cream .isle-segment-lit { background-gradient-start: #c2b5a8; background-gradient-end: #cfc3b5; }
 #isleIsland.isle-skin-cream .isle-shelf-hint, #isleBubbles.isle-skin-cream .isle-shelf-hint { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-shelf-hint.active, #isleBubbles.isle-skin-cream .isle-shelf-hint.active { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-clip, #isleBubbles.isle-skin-cream .isle-clip { background-color: #e8dccd; color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-clip:hover, #isleBubbles.isle-skin-cream .isle-clip:hover { background-color: #e1d5c7; }
 #isleIsland.isle-skin-cream .isle-clip:selected, #isleBubbles.isle-skin-cream .isle-clip:selected { border-color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-clip-age, #isleBubbles.isle-skin-cream .isle-clip-age { color: rgba(46, 32, 22, 0.502); }
+#isleIsland.isle-skin-cream .isle-clip-app, #isleBubbles.isle-skin-cream .isle-clip-app { color: rgba(46, 32, 22, 0.6); }
 #isleIsland.isle-skin-cream .isle-clip-url, #isleBubbles.isle-skin-cream .isle-clip-url { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-clip-subtle, #isleBubbles.isle-skin-cream .isle-clip-subtle { color: rgba(46, 32, 22, 0.502); }
 #isleIsland.isle-skin-cream .isle-clip-thumb, #isleBubbles.isle-skin-cream .isle-clip-thumb { background-color: #dbcec0; }
@@ -2185,7 +2759,7 @@
 #isleIsland.isle-skin-cream .isle-phone-remove:hover, #isleBubbles.isle-skin-cream .isle-phone-remove:hover { background-color: #cfc3b5; }
 #isleIsland.isle-skin-cream .isle-usage-plan, #isleBubbles.isle-skin-cream .isle-usage-plan { color: rgba(46, 32, 22, 0.702); background-color: rgba(46, 32, 22, 0.102); }
 #isleIsland.isle-skin-cream .isle-usage-stamp, #isleBubbles.isle-skin-cream .isle-usage-stamp { color: rgba(46, 32, 22, 0.549); }
-#isleIsland.isle-skin-cream .isle-usage-stamp.warning, #isleBubbles.isle-skin-cream .isle-usage-stamp.warning { color: rgba(46, 32, 22, 0.8); }
+#isleIsland.isle-skin-cream .isle-usage-stamp.warning, #isleBubbles.isle-skin-cream .isle-usage-stamp.warning, #isleIsland.isle-skin-cream .isle-usage-empty.warning, #isleBubbles.isle-skin-cream .isle-usage-empty.warning { color: rgba(46, 32, 22, 0.8); }
 #isleIsland.isle-skin-cream .isle-usage-window, #isleBubbles.isle-skin-cream .isle-usage-window { color: rgba(46, 32, 22, 0.902); }
 #isleIsland.isle-skin-cream .isle-usage-reset, #isleBubbles.isle-skin-cream .isle-usage-reset { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-usage-track, #isleBubbles.isle-skin-cream .isle-usage-track { background-color: rgba(46, 32, 22, 0.102); }
@@ -2200,16 +2774,24 @@
 #isleIsland.isle-skin-cream .isle-apps-track, #isleBubbles.isle-skin-cream .isle-apps-track { background-color: rgba(46, 32, 22, 0.102); }
 #isleIsland.isle-skin-cream .isle-apps-fill, #isleBubbles.isle-skin-cream .isle-apps-fill { background-color: rgba(46, 32, 22, 0.8); }
 #isleIsland.isle-skin-cream .isle-apps-time, #isleBubbles.isle-skin-cream .isle-apps-time { color: rgba(46, 32, 22, 0.6); }
+#isleIsland.isle-skin-cream .isle-system-card, #isleBubbles.isle-skin-cream .isle-system-card { background-color: #e8dccd; }
+#isleIsland.isle-skin-cream .isle-system-card.unavailable, #isleBubbles.isle-skin-cream .isle-system-card.unavailable { background-color: rgba(232, 220, 205, 0.6); }
+#isleIsland.isle-skin-cream .isle-system-card.unavailable .isle-system-name, #isleBubbles.isle-skin-cream .isle-system-card.unavailable .isle-system-name, #isleIsland.isle-skin-cream .isle-system-card.unavailable .isle-system-value, #isleBubbles.isle-skin-cream .isle-system-card.unavailable .isle-system-value, #isleIsland.isle-skin-cream .isle-system-card.unavailable .isle-system-detail, #isleBubbles.isle-skin-cream .isle-system-card.unavailable .isle-system-detail { color: rgba(46, 32, 22, 0.349); }
+#isleIsland.isle-skin-cream .isle-system-name, #isleBubbles.isle-skin-cream .isle-system-name { color: rgba(46, 32, 22, 0.6); }
+#isleIsland.isle-skin-cream .isle-system-value, #isleBubbles.isle-skin-cream .isle-system-value { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-system-detail, #isleBubbles.isle-skin-cream .isle-system-detail { color: rgba(46, 32, 22, 0.549); }
+#isleIsland.isle-skin-cream .isle-system-detail.warm, #isleBubbles.isle-skin-cream .isle-system-detail.warm { color: #a68b06; }
+#isleIsland.isle-skin-cream .isle-system-track, #isleBubbles.isle-skin-cream .isle-system-track { background-color: rgba(46, 32, 22, 0.102); }
+#isleIsland.isle-skin-cream .isle-system-fill, #isleBubbles.isle-skin-cream .isle-system-fill { background-color: rgba(46, 32, 22, 0.8); }
+#isleIsland.isle-skin-cream .isle-system-fill.warm, #isleBubbles.isle-skin-cream .isle-system-fill.warm { background-color: #a68b06; }
+#isleIsland.isle-skin-cream .isle-system-empty-title, #isleBubbles.isle-skin-cream .isle-system-empty-title { color: rgba(46, 32, 22, 0.851); }
+#isleIsland.isle-skin-cream .isle-system-empty-hint, #isleBubbles.isle-skin-cream .isle-system-empty-hint { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-device-card, #isleBubbles.isle-skin-cream .isle-device-card { background-color: rgba(46, 32, 22, 0.071); }
 #isleIsland.isle-skin-cream .isle-device-tile, #isleBubbles.isle-skin-cream .isle-device-tile { background-color: rgba(46, 32, 22, 0.141); }
 #isleIsland.isle-skin-cream .isle-device-icon, #isleBubbles.isle-skin-cream .isle-device-icon { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-device-name, #isleBubbles.isle-skin-cream .isle-device-name { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-device-dot, #isleBubbles.isle-skin-cream .isle-device-dot { background-color: #249d42; }
 #isleIsland.isle-skin-cream .isle-device-connected, #isleBubbles.isle-skin-cream .isle-device-connected, #isleIsland.isle-skin-cream .isle-device-none, #isleBubbles.isle-skin-cream .isle-device-none { color: rgba(46, 32, 22, 0.549); }
-#isleIsland.isle-skin-cream .isle-device-battery-body, #isleBubbles.isle-skin-cream .isle-device-battery-body { border: 1px solid rgba(46, 32, 22, 0.451); }
-#isleIsland.isle-skin-cream .isle-device-battery-fill, #isleBubbles.isle-skin-cream .isle-device-battery-fill { background-color: #249d42; }
-#isleIsland.isle-skin-cream .isle-device-battery-nub, #isleBubbles.isle-skin-cream .isle-device-battery-nub { background-color: rgba(46, 32, 22, 0.451); }
-#isleIsland.isle-skin-cream .isle-device-level, #isleBubbles.isle-skin-cream .isle-device-level { color: #2e2016; }
 #isleBubbles.isle-skin-cream { background-color: rgba(240, 228, 213, 0.82); border: 1px solid rgba(46, 32, 22, 0.141); color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-bubble, #isleBubbles.isle-skin-cream .isle-bubble { background-color: rgba(46, 32, 22, 0.078); }
 #isleIsland.isle-skin-cream .isle-bubble:hover, #isleBubbles.isle-skin-cream .isle-bubble:hover, #isleIsland.isle-skin-cream .isle-bubble:focus, #isleBubbles.isle-skin-cream .isle-bubble:focus { background-color: rgba(46, 32, 22, 0.2); }
@@ -2221,12 +2803,71 @@
 #isleIsland.isle-skin-cream .isle-weather-day-name, #isleBubbles.isle-skin-cream .isle-weather-day-name { color: rgba(46, 32, 22, 0.549); }
 #isleIsland.isle-skin-cream .isle-weather-day-rain, #isleBubbles.isle-skin-cream .isle-weather-day-rain { color: #f08a24; }
 #isleIsland.isle-skin-cream .isle-weather-day-low, #isleBubbles.isle-skin-cream .isle-weather-day-low { color: rgba(46, 32, 22, 0.502); }
+#isleIsland.isle-skin-cream .isle-button-round.isle-devices-bluetooth, #isleBubbles.isle-skin-cream .isle-button-round.isle-devices-bluetooth, #isleIsland.isle-skin-cream .isle-button-round.isle-devices-bluetooth:focus, #isleBubbles.isle-skin-cream .isle-button-round.isle-devices-bluetooth:focus { background-color: #f08a24; }
+#isleIsland.isle-skin-cream .isle-button-round.isle-devices-bluetooth:hover, #isleBubbles.isle-skin-cream .isle-button-round.isle-devices-bluetooth:hover { background-color: #f08a24; }
+#isleIsland.isle-skin-cream .isle-device-level, #isleBubbles.isle-skin-cream .isle-device-level { color: rgba(46, 32, 22, 0.549); }
+#isleIsland.isle-skin-cream .isle-home-card, #isleBubbles.isle-skin-cream .isle-home-card { background-color: #e8dccd; }
+#isleIsland.isle-skin-cream .isle-home-card:hover, #isleBubbles.isle-skin-cream .isle-home-card:hover { background-color: #e1d5c7; }
+#isleIsland.isle-skin-cream .isle-home-card:focus, #isleBubbles.isle-skin-cream .isle-home-card:focus { background-color: #dbcec0; }
+#isleIsland.isle-skin-cream .isle-home-caption-label, #isleBubbles.isle-skin-cream .isle-home-caption-label { color: rgba(46, 32, 22, 0.678); }
+#isleIsland.isle-skin-cream .isle-home-count-reminders, #isleBubbles.isle-skin-cream .isle-home-count-reminders { color: #bf7707; }
+#isleIsland.isle-skin-cream .isle-home-quiet, #isleBubbles.isle-skin-cream .isle-home-quiet { color: rgba(46, 32, 22, 0.549); }
+#isleIsland.isle-skin-cream .isle-home-row-title, #isleBubbles.isle-skin-cream .isle-home-row-title { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-home-row-title.done, #isleBubbles.isle-skin-cream .isle-home-row-title.done { color: rgba(46, 32, 22, 0.38); }
+#isleIsland.isle-skin-cream .isle-home-row-detail, #isleBubbles.isle-skin-cream .isle-home-row-detail { color: rgba(46, 32, 22, 0.549); }
+#isleIsland.isle-skin-cream .isle-home-row-figure, #isleBubbles.isle-skin-cream .isle-home-row-figure { color: rgba(46, 32, 22, 0.749); }
+#isleIsland.isle-skin-cream .isle-home-figure, #isleBubbles.isle-skin-cream .isle-home-figure { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-home-more, #isleBubbles.isle-skin-cream .isle-home-more { color: rgba(46, 32, 22, 0.549); }
+#isleIsland.isle-skin-cream .isle-home-music-shade, #isleBubbles.isle-skin-cream .isle-home-music-shade { background-color: rgba(255, 243, 228, 0.2); }
+#isleIsland.isle-skin-cream .isle-home-music .isle-time, #isleBubbles.isle-skin-cream .isle-home-music .isle-time { color: rgba(46, 32, 22, 0.851); }
+#isleIsland.isle-skin-cream .isle-home-music-artist, #isleBubbles.isle-skin-cream .isle-home-music-artist { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-home-music-album, #isleBubbles.isle-skin-cream .isle-home-music-album { color: rgba(46, 32, 22, 0.859); }
+#isleIsland.isle-skin-cream .isle-home-music-title, #isleBubbles.isle-skin-cream .isle-home-music-title { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-home-timer-label, #isleBubbles.isle-skin-cream .isle-home-timer-label { color: rgba(46, 32, 22, 0.6); }
+#isleIsland.isle-skin-cream .isle-home-tile, #isleBubbles.isle-skin-cream .isle-home-tile { background-color: rgba(46, 32, 22, 0.059); }
+#isleIsland.isle-skin-cream .isle-home-tile-figure, #isleBubbles.isle-skin-cream .isle-home-tile-figure { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-home-tile-name, #isleBubbles.isle-skin-cream .isle-home-tile-name { color: rgba(46, 32, 22, 0.6); }
+#isleIsland.isle-skin-cream .isle-home-tile-name.warm, #isleBubbles.isle-skin-cream .isle-home-tile-name.warm { color: #a68b06; }
 #isleIsland.isle-skin-cream .isle-pill:focus, #isleBubbles.isle-skin-cream .isle-pill:focus, #isleIsland.isle-skin-cream .isle-pill-small:focus, #isleBubbles.isle-skin-cream .isle-pill-small:focus, #isleIsland.isle-skin-cream .isle-notification-row:focus, #isleBubbles.isle-skin-cream .isle-notification-row:focus, #isleIsland.isle-skin-cream .isle-output-button:focus, #isleBubbles.isle-skin-cream .isle-output-button:focus, #isleIsland.isle-skin-cream .isle-cal-today:focus, #isleBubbles.isle-skin-cream .isle-cal-today:focus, #isleIsland.isle-skin-cream .isle-cal-month-title:focus, #isleBubbles.isle-skin-cream .isle-cal-month-title:focus, #isleIsland.isle-skin-cream .isle-segment:focus, #isleBubbles.isle-skin-cream .isle-segment:focus, #isleIsland.isle-skin-cream .isle-usage-dot:focus, #isleBubbles.isle-skin-cream .isle-usage-dot:focus, #isleIsland.isle-skin-cream .isle-recording-pill:focus, #isleBubbles.isle-skin-cream .isle-recording-pill:focus { color: #2e2016; }
 #isleIsland.isle-skin-cream .isle-volume-row .isle-mode-toggle.on:hover { background-color: rgba(46, 32, 22, 0.122); }
-#isleIsland.isle-skin-cream .isle-slider.isle-slider-white .isle-slider-fill { background-color: #2e2016; }
+#isleIsland.isle-skin-cream.isle-crystal .isle-notification-row, #isleIsland.isle-skin-cream.isle-crystal .isle-cal-event, #isleIsland.isle-skin-cream.isle-crystal .isle-cal-world-row, #isleIsland.isle-skin-cream.isle-crystal .isle-clip, #isleIsland.isle-skin-cream.isle-crystal .isle-output-button.active, #isleIsland.isle-skin-cream.isle-crystal .isle-home-card, #isleIsland.isle-skin-cream.isle-crystal .isle-device-card, #isleIsland.isle-skin-cream.isle-crystal .isle-segmented, #isleIsland.isle-skin-cream.isle-crystal .isle-stepper, #isleIsland.isle-skin-cream.isle-crystal .isle-entry { background-color: rgba(46, 32, 22, 0.102); box-shadow: inset 0 1px 0 rgba(46, 32, 22, 0.059); }
+#isleIsland.isle-skin-cream.isle-crystal .isle-notification-row:hover, #isleIsland.isle-skin-cream.isle-crystal .isle-clip:hover, #isleIsland.isle-skin-cream.isle-crystal .isle-home-card:hover { background-color: rgba(46, 32, 22, 0.149); }
+#isleIsland.isle-skin-cream.isle-crystal .isle-notification-row.critical { background-color: rgba(115, 31, 26, 0.259); }
+#isleIsland.isle-skin-cream.isle-crystal .isle-notification-row.critical:hover { background-color: rgba(115, 31, 26, 0.322); }
+#isleIsland.isle-skin-cream.isle-crystal .isle-tab-lit { background-color: rgba(46, 32, 22, 0.18); box-shadow: inset 0 1px 0 rgba(46, 32, 22, 0.2); }
+#isleIsland.isle-skin-cream.isle-crystal .isle-cal-month-name { color: #d96259; }
+#isleIsland.isle-skin-cream #isleBarQuickMenu .quick-settings, #isleBubbles.isle-skin-cream #isleBarQuickMenu .quick-settings, #isleIsland.isle-skin-cream #isleBarQuickMenu .quick-toggle-menu, #isleBubbles.isle-skin-cream #isleBarQuickMenu .quick-toggle-menu { border: 1px solid rgba(46, 32, 22, 0.11); background-color: #f0e4d5 !important; }
+#isleIsland.isle-skin-cream #isleBarQuickMenu .quick-settings.isle-menu-glass, #isleBubbles.isle-skin-cream #isleBarQuickMenu .quick-settings.isle-menu-glass { background-color: rgba(249, 237, 222, 0.259) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-settings, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-settings, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu { color: #2e2016; border: 1px solid rgba(46, 32, 22, 0.11); background-color: #f0e4d5 !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-settings.isle-menu-glass, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-settings.isle-menu-glass { background-color: rgba(249, 237, 222, 0.259) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-settings-system-item .icon-button, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-settings-system-item .icon-button, #isleIsland.isle-skin-cream #isleQuickMenu .quick-settings-system-item .power-item, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-settings-system-item .power-item { background-color: rgba(46, 32, 22, 0.122) !important; color: #2e2016; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-settings-system-item .icon-button:hover, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-settings-system-item .icon-button:hover, #isleIsland.isle-skin-cream #isleQuickMenu .quick-settings-system-item .power-item:hover, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-settings-system-item .power-item:hover { background-color: rgba(46, 32, 22, 0.2) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle.button, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle.button, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button { color: rgba(46, 32, 22, 0.78); background-color: rgba(46, 32, 22, 0.078) !important; border: 1px solid rgba(46, 32, 22, 0.094); }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle .quick-toggle-subtitle, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle .quick-toggle-subtitle { color: rgba(46, 32, 22, 0.702); }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-has-menu .quick-toggle-separator, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-has-menu .quick-toggle-separator { background-color: rgba(46, 32, 22, 0.161) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle.button:hover, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle.button:hover, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button:hover, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button:hover, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-arrow:hover, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-arrow:hover { background-color: rgba(46, 32, 22, 0.141) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle.button:checked, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle.button:checked, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button:checked, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button:checked, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-arrow:checked, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-arrow:checked { background-color: rgba(46, 32, 22, 0.188) !important; border-color: rgba(46, 32, 22, 0.169); }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle:checked .quick-toggle-icon, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle:checked .quick-toggle-icon { color: #778da6; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle.button:checked:hover, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle.button:checked:hover, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button:checked:hover, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button:checked:hover, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-arrow:checked:hover, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-arrow:checked:hover { background-color: rgba(46, 32, 22, 0.278) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle.button:active, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle.button:active, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button:active, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu-button:active, #isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-arrow:active, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-arrow:active { background-color: rgba(46, 32, 22, 0.341) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-settings .button:focus, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-settings .button:focus, #isleIsland.isle-skin-cream #isleQuickMenu .quick-settings .icon-button:focus, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-settings .icon-button:focus, #isleIsland.isle-skin-cream #isleQuickMenu .quick-slider .slider-bin:focus, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-slider .slider-bin:focus { box-shadow: inset 0 0 0 2px rgba(46, 32, 22, 0.322) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-slider .slider, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-slider .slider { -barlevel-background-color: rgba(46, 32, 22, 0.239) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu { background-color: rgba(214, 201, 187, 0.922) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu .header .icon.active, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu .header .icon.active { color: #778da6; background-color: rgba(46, 32, 22, 0.141) !important; }
+#isleIsland.isle-skin-cream #isleQuickMenu .quick-toggle-menu .popup-menu-item:active, #isleBubbles.isle-skin-cream #isleQuickMenu .quick-toggle-menu .popup-menu-item:active { background-color: rgba(46, 32, 22, 0.129) !important; }
+#isleIsland.isle-skin-cream .isle-dock #dash .dash-separator, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-separator { background-color: rgba(46, 32, 22, 0.18); }
+#isleIsland.isle-skin-cream .isle-dock #dash .dash-item-container .show-apps .overview-icon, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-item-container .show-apps .overview-icon, #isleIsland.isle-skin-cream .isle-dock #dash .dash-item-container .overview-tile .overview-icon, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-item-container .overview-tile .overview-icon { color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-dock #dash .dash-item-container .show-apps:focus .overview-icon, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-item-container .show-apps:focus .overview-icon, #isleIsland.isle-skin-cream .isle-dock #dash .dash-item-container .overview-tile:focus .overview-icon, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-item-container .overview-tile:focus .overview-icon { background-color: rgba(46, 32, 22, 0.122); }
+#isleIsland.isle-skin-cream .isle-dock #dash .dash-item-container .show-apps:active .overview-icon, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-item-container .show-apps:active .overview-icon, #isleIsland.isle-skin-cream .isle-dock #dash .dash-item-container .overview-tile:active .overview-icon, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-item-container .overview-tile:active .overview-icon, #isleIsland.isle-skin-cream .isle-dock #dash .dash-item-container .show-apps:checked .overview-icon, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-item-container .show-apps:checked .overview-icon { background-color: rgba(46, 32, 22, 0.2); }
+#isleIsland.isle-skin-cream .isle-dock #dash .dash-item-container .app-grid-running-dot, #isleBubbles.isle-skin-cream .isle-dock #dash .dash-item-container .app-grid-running-dot { background-color: #2e2016; }
+#isleIsland.isle-skin-cream .isle-dock.isle-dock-pale #dash .dash-item-container .show-apps .overview-icon, #isleBubbles.isle-skin-cream .isle-dock.isle-dock-pale #dash .dash-item-container .show-apps .overview-icon { color: #e8dccd; }
+#isleIsland.isle-skin-cream .isle-dock.isle-dock-pale #dash .dash-item-container .overview-icon StIcon, #isleBubbles.isle-skin-cream .isle-dock.isle-dock-pale #dash .dash-item-container .overview-icon StIcon { color: #e8dccd; }
+#isleIsland.isle-skin-cream .isle-dock.isle-dock-pale #dash .dash-item-container .app-grid-running-dot, #isleBubbles.isle-skin-cream .isle-dock.isle-dock-pale #dash .dash-item-container .app-grid-running-dot { background-color: #e8dccd; }
+#isleIsland.isle-skin-cream .isle-dock.isle-dock-pale #dash .dash-separator, #isleBubbles.isle-skin-cream .isle-dock.isle-dock-pale #dash .dash-separator { background-color: rgba(255, 243, 228, 0.22); }
 
 /* glass-light */
 #isleIsland.isle-skin-glass-light { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-lock-level, #isleBubbles.isle-skin-glass-light .isle-lock-level { color: #16161a; background-color: rgba(255, 255, 255, 0.8); box-shadow: inset 0 0 0 1px rgba(22, 22, 26, 0.071); }
 #isleIsland.isle-skin-glass-light .isle-button, #isleBubbles.isle-skin-glass-light .isle-button { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-button:hover, #isleBubbles.isle-skin-glass-light .isle-button:hover { background-color: rgba(22, 22, 26, 0.122); }
 #isleIsland.isle-skin-glass-light .isle-button:active, #isleBubbles.isle-skin-glass-light .isle-button:active { background-color: rgba(22, 22, 26, 0.2); }
@@ -2250,6 +2891,12 @@
 #isleIsland.isle-skin-glass-light .isle-entry { color: #16161a !important; background-color: rgba(240, 240, 240, 0.8) !important; }
 #isleIsland.isle-skin-glass-light .isle-entry:focus { background-color: rgba(231, 231, 231, 0.8) !important; }
 #isleIsland.isle-skin-glass-light .isle-entry StLabel.hint-text { color: rgba(22, 22, 26, 0.451) !important; }
+#isleIsland.isle-skin-glass-light .isle-bar-menu .popup-menu-content, #isleBubbles.isle-skin-glass-light .isle-bar-menu .popup-menu-content { color: #16161a; border: 1px solid rgba(22, 22, 26, 0.11); background-color: rgba(245, 245, 245, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-bar-menu .popup-menu-content.isle-menu-glass, #isleBubbles.isle-skin-glass-light .isle-bar-menu .popup-menu-content.isle-menu-glass { background-color: rgba(251, 251, 251, 0.208); }
+#isleIsland.isle-skin-glass-light .isle-bar-menu .popup-menu-item, #isleBubbles.isle-skin-glass-light .isle-bar-menu .popup-menu-item { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-bar-menu .popup-menu-item:hover, #isleBubbles.isle-skin-glass-light .isle-bar-menu .popup-menu-item:hover, #isleIsland.isle-skin-glass-light .isle-bar-menu .popup-menu-item:focus, #isleBubbles.isle-skin-glass-light .isle-bar-menu .popup-menu-item:focus, #isleIsland.isle-skin-glass-light .isle-bar-menu .popup-menu-item:selected, #isleBubbles.isle-skin-glass-light .isle-bar-menu .popup-menu-item:selected { background-color: rgba(22, 22, 26, 0.122); }
+#isleIsland.isle-skin-glass-light .isle-bar-menu .popup-menu-item:active, #isleBubbles.isle-skin-glass-light .isle-bar-menu .popup-menu-item:active { background-color: rgba(22, 22, 26, 0.2); }
+#isleIsland.isle-skin-glass-light .isle-bar-menu .popup-separator-menu-item-separator, #isleBubbles.isle-skin-glass-light .isle-bar-menu .popup-separator-menu-item-separator { background-color: rgba(22, 22, 26, 0.141); }
 #isleIsland.isle-skin-glass-light .isle-compact-meridiem, #isleBubbles.isle-skin-glass-light .isle-compact-meridiem { color: rgba(22, 22, 26, 0.722); }
 #isleIsland.isle-skin-glass-light .isle-compact-date, #isleBubbles.isle-skin-glass-light .isle-compact-date { color: rgba(22, 22, 26, 0.702); }
 #isleIsland.isle-skin-glass-light .isle-compact-weather, #isleBubbles.isle-skin-glass-light .isle-compact-weather { color: rgba(22, 22, 26, 0.62); }
@@ -2259,7 +2906,7 @@
 #isleIsland.isle-skin-glass-light .isle-privacy-dot.screenShare, #isleBubbles.isle-skin-glass-light .isle-privacy-dot.screenShare { background-color: #0a70e6; }
 #isleIsland.isle-skin-glass-light .isle-call-icon, #isleBubbles.isle-skin-glass-light .isle-call-icon { color: #26a746; }
 #isleIsland.isle-skin-glass-light .isle-peek-icon, #isleBubbles.isle-skin-glass-light .isle-peek-icon { box-shadow: inset 0 1px 0 rgba(22, 22, 26, 0.122); }
-#isleIsland.isle-skin-glass-light .isle-peek-subtitle, #isleBubbles.isle-skin-glass-light .isle-peek-subtitle { color: rgba(22, 22, 26, 0.502); }
+#isleIsland.isle-skin-glass-light .isle-peek-subtitle, #isleBubbles.isle-skin-glass-light .isle-peek-subtitle { color: rgba(22, 22, 26, 0.749); }
 #isleIsland.isle-skin-glass-light .isle-peek-code, #isleBubbles.isle-skin-glass-light .isle-peek-code { color: rgba(22, 22, 26, 0.902); background-color: rgba(22, 22, 26, 0.078); }
 #isleIsland.isle-skin-glass-light .isle-corner-close, #isleBubbles.isle-skin-glass-light .isle-corner-close { color: rgba(22, 22, 26, 0.851); background-color: rgba(223, 223, 224, 0.8); border: 1px solid rgba(22, 22, 26, 0.141); }
 #isleIsland.isle-skin-glass-light .isle-corner-close:hover, #isleBubbles.isle-skin-glass-light .isle-corner-close:hover { color: #16161a; background-color: rgba(214, 214, 215, 0.8); }
@@ -2298,6 +2945,7 @@
 #isleIsland.isle-skin-glass-light .isle-chat-new, #isleBubbles.isle-skin-glass-light .isle-chat-new { color: rgba(22, 22, 26, 0.749); background-color: rgba(22, 22, 26, 0.078); }
 #isleIsland.isle-skin-glass-light .isle-chat-new:hover, #isleBubbles.isle-skin-glass-light .isle-chat-new:hover { color: #16161a; background-color: rgba(22, 22, 26, 0.161); }
 #isleIsland.isle-skin-glass-light .isle-chat-user, #isleBubbles.isle-skin-glass-light .isle-chat-user { background-color: rgba(22, 22, 26, 0.122); }
+#isleIsland.isle-skin-glass-light .isle-chat-image, #isleBubbles.isle-skin-glass-light .isle-chat-image { background-color: rgba(22, 22, 26, 0.078); }
 #isleIsland.isle-skin-glass-light .isle-chat-reply, #isleBubbles.isle-skin-glass-light .isle-chat-reply { color: rgba(22, 22, 26, 0.902); }
 #isleIsland.isle-skin-glass-light .isle-chat-time, #isleBubbles.isle-skin-glass-light .isle-chat-time { color: rgba(22, 22, 26, 0.459); }
 #isleIsland.isle-skin-glass-light .isle-chat-command-text, #isleBubbles.isle-skin-glass-light .isle-chat-command-text { background-color: rgba(22, 22, 26, 0.059); }
@@ -2308,6 +2956,9 @@
 #isleIsland.isle-skin-glass-light .isle-voice-send, #isleBubbles.isle-skin-glass-light .isle-voice-send { color: rgba(255, 255, 255, 0.8); background-color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-voice-send-mic, #isleBubbles.isle-skin-glass-light .isle-voice-send-mic { color: #16161a; background-color: rgba(22, 22, 26, 0.141); }
 #isleIsland.isle-skin-glass-light .isle-voice-send-mic:hover, #isleBubbles.isle-skin-glass-light .isle-voice-send-mic:hover { background-color: rgba(22, 22, 26, 0.239); }
+#isleIsland.isle-skin-glass-light .isle-voice-attachment, #isleBubbles.isle-skin-glass-light .isle-voice-attachment { background-color: rgba(22, 22, 26, 0.09); border: 1px solid rgba(22, 22, 26, 0.122); }
+#isleIsland.isle-skin-glass-light .isle-voice-attachment-remove, #isleBubbles.isle-skin-glass-light .isle-voice-attachment-remove { background-color: rgba(255, 255, 255, 0.624); color: rgba(22, 22, 26, 0.902); border: 1px solid rgba(22, 22, 26, 0.18); }
+#isleIsland.isle-skin-glass-light .isle-voice-attachment-remove:hover, #isleBubbles.isle-skin-glass-light .isle-voice-attachment-remove:hover { background-color: rgba(255, 255, 255, 0.753); color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-voice-entry, #isleIsland.isle-skin-glass-light .isle-voice-entry:hover, #isleIsland.isle-skin-glass-light .isle-voice-entry:focus, #isleIsland.isle-skin-glass-light .isle-voice-entry:focus:hover { color: #16161a !important; background-color: rgba(22, 22, 26, 0.09) !important; caret-color: #16161a; selection-background-color: rgba(22, 22, 26, 0.278); selected-color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-voice-entry:focus, #isleIsland.isle-skin-glass-light .isle-voice-entry:focus:hover { border: 1px solid rgba(22, 22, 26, 0.161) !important; }
 #isleIsland.isle-skin-glass-light .isle-voice-entry StLabel.hint-text { color: rgba(22, 22, 26, 0.451) !important; }
@@ -2315,7 +2966,7 @@
 #isleIsland.isle-skin-glass-light .isle-header-mic:hover, #isleBubbles.isle-skin-glass-light .isle-header-mic:hover { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-tab, #isleBubbles.isle-skin-glass-light .isle-tab { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-tab:hover, #isleBubbles.isle-skin-glass-light .isle-tab:hover, #isleIsland.isle-skin-glass-light .isle-tab:focus, #isleBubbles.isle-skin-glass-light .isle-tab:focus { background-color: rgba(22, 22, 26, 0.051); color: #16161a; }
-#isleIsland.isle-skin-glass-light .isle-tab:checked, #isleBubbles.isle-skin-glass-light .isle-tab:checked { background-color: rgba(22, 22, 26, 0.09); }
+#isleIsland.isle-skin-glass-light .isle-tab-lit, #isleBubbles.isle-skin-glass-light .isle-tab-lit { background-color: rgba(22, 22, 26, 0.09); }
 #isleIsland.isle-skin-glass-light .isle-header-date, #isleBubbles.isle-skin-glass-light .isle-header-date { color: rgba(22, 22, 26, 0.902); }
 #isleIsland.isle-skin-glass-light .isle-header-meridiem, #isleBubbles.isle-skin-glass-light .isle-header-meridiem { color: rgba(22, 22, 26, 0.722); }
 #isleIsland.isle-skin-glass-light .isle-header-settings, #isleBubbles.isle-skin-glass-light .isle-header-settings { color: rgba(22, 22, 26, 0.6); }
@@ -2350,16 +3001,20 @@
 #isleIsland.isle-skin-glass-light .isle-lyrics-state-hint, #isleBubbles.isle-skin-glass-light .isle-lyrics-state-hint { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-call-preview, #isleBubbles.isle-skin-glass-light .isle-call-preview { background-color: rgba(240, 240, 240, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-call-preview-button:focus, #isleBubbles.isle-skin-glass-light .isle-call-preview-button:focus { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-call-frame-bar, #isleBubbles.isle-skin-glass-light .isle-call-frame-bar { background-color: rgba(22, 22, 26, 0.078); }
+#isleIsland.isle-skin-glass-light .isle-call-frame-dot, #isleBubbles.isle-skin-glass-light .isle-call-frame-dot { background-color: rgba(22, 22, 26, 0.4); }
 #isleIsland.isle-skin-glass-light .isle-call-hint, #isleBubbles.isle-skin-glass-light .isle-call-hint { color: rgba(22, 22, 26, 0.502); }
 #isleIsland.isle-skin-glass-light .isle-call-preview-hover, #isleBubbles.isle-skin-glass-light .isle-call-preview-hover { color: #16161a; background-color: rgba(255, 255, 255, 0.439); }
 #isleIsland.isle-skin-glass-light .isle-call-kind, #isleBubbles.isle-skin-glass-light .isle-call-kind { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-call-duration, #isleBubbles.isle-skin-glass-light .isle-call-duration { color: #26a746; }
 #isleIsland.isle-skin-glass-light .isle-call-control, #isleBubbles.isle-skin-glass-light .isle-call-control { color: #16161a; background-color: rgba(231, 231, 231, 0.8); }
-#isleIsland.isle-skin-glass-light .isle-call-control:hover, #isleBubbles.isle-skin-glass-light .isle-call-control:hover { background-color: rgba(223, 223, 224, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-call-control:focus, #isleBubbles.isle-skin-glass-light .isle-call-control:focus { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-call-control:hover, #isleBubbles.isle-skin-glass-light .isle-call-control:hover { background-color: rgba(223, 223, 224, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-call-control:checked, #isleBubbles.isle-skin-glass-light .isle-call-control:checked { color: rgba(255, 255, 255, 0.8); background-color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-call-control:checked:hover, #isleBubbles.isle-skin-glass-light .isle-call-control:checked:hover { background-color: #2d2d30; }
-#isleIsland.isle-skin-glass-light .isle-call-control-label, #isleBubbles.isle-skin-glass-light .isle-call-control-label { color: rgba(22, 22, 26, 0.6); }
+#isleIsland.isle-skin-glass-light .isle-call-control.isle-call-open, #isleBubbles.isle-skin-glass-light .isle-call-control.isle-call-open, #isleIsland.isle-skin-glass-light .isle-call-control.isle-call-open:focus, #isleBubbles.isle-skin-glass-light .isle-call-control.isle-call-open:focus { color: rgba(255, 255, 255, 0.8); background-color: #26a746; }
+#isleIsland.isle-skin-glass-light .isle-call-control.isle-call-open:hover, #isleBubbles.isle-skin-glass-light .isle-call-control.isle-call-open:hover { background-color: #45a45b; }
+#isleIsland.isle-skin-glass-light .isle-call-control.isle-call-open:insensitive, #isleBubbles.isle-skin-glass-light .isle-call-control.isle-call-open:insensitive { color: rgba(22, 22, 26, 0.4); background-color: rgba(231, 231, 231, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-tab-call StIcon, #isleBubbles.isle-skin-glass-light .isle-tab-call StIcon { color: #26a746; }
 #isleIsland.isle-skin-glass-light .isle-timer-phase, #isleBubbles.isle-skin-glass-light .isle-timer-phase { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-stepper, #isleBubbles.isle-skin-glass-light .isle-stepper { background-color: rgba(240, 240, 240, 0.8); }
@@ -2370,9 +3025,19 @@
 #isleIsland.isle-skin-glass-light .isle-stepper-button, #isleBubbles.isle-skin-glass-light .isle-stepper-button { color: rgba(22, 22, 26, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-stepper-button:hover, #isleBubbles.isle-skin-glass-light .isle-stepper-button:hover { color: #16161a; background-color: rgba(22, 22, 26, 0.102); }
 #isleIsland.isle-skin-glass-light .isle-stepper-locked .isle-stepper-entry { color: rgba(22, 22, 26, 0.6) !important; }
+#isleIsland.isle-skin-glass-light .isle-timer-dot, #isleBubbles.isle-skin-glass-light .isle-timer-dot { background-color: rgba(22, 22, 26, 0.239); }
+#isleIsland.isle-skin-glass-light .isle-timer-dot.now, #isleBubbles.isle-skin-glass-light .isle-timer-dot.now { border: 2px solid #16161a; }
+#isleIsland.isle-skin-glass-light .isle-timer-note, #isleBubbles.isle-skin-glass-light .isle-timer-note { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-start-pill, #isleBubbles.isle-skin-glass-light .isle-start-pill { color: #16161a; background-color: rgba(231, 231, 231, 0.8); }
-#isleIsland.isle-skin-glass-light .isle-start-pill:hover, #isleBubbles.isle-skin-glass-light .isle-start-pill:hover { background-color: rgba(223, 223, 224, 0.8); }
-#isleIsland.isle-skin-glass-light .isle-start-pill.isle-pill-accent, #isleBubbles.isle-skin-glass-light .isle-start-pill.isle-pill-accent { background-color: #0a70e6; }
+#isleIsland.isle-skin-glass-light .isle-start-pill:hover, #isleBubbles.isle-skin-glass-light .isle-start-pill:hover, #isleIsland.isle-skin-glass-light .isle-start-pill:focus, #isleBubbles.isle-skin-glass-light .isle-start-pill:focus { background-color: rgba(223, 223, 224, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-start-pill.isle-timer-go, #isleBubbles.isle-skin-glass-light .isle-start-pill.isle-timer-go, #isleIsland.isle-skin-glass-light .isle-start-pill.isle-timer-go:focus, #isleBubbles.isle-skin-glass-light .isle-start-pill.isle-timer-go:focus { color: rgba(255, 255, 255, 0.8); background-color: #cc7f08; }
+#isleIsland.isle-skin-glass-light .isle-start-pill.isle-timer-go:hover, #isleBubbles.isle-skin-glass-light .isle-start-pill.isle-timer-go:hover { background-color: #bf8630; }
+#isleIsland.isle-skin-glass-light .isle-start-pill.isle-timer-go.break, #isleBubbles.isle-skin-glass-light .isle-start-pill.isle-timer-go.break, #isleIsland.isle-skin-glass-light .isle-start-pill.isle-timer-go.break:focus, #isleBubbles.isle-skin-glass-light .isle-start-pill.isle-timer-go.break:focus { background-color: #26a746; }
+#isleIsland.isle-skin-glass-light .isle-start-pill.isle-timer-go.break:hover, #isleBubbles.isle-skin-glass-light .isle-start-pill.isle-timer-go.break:hover { background-color: #46a55d; }
+#isleIsland.isle-skin-glass-light .isle-timer-preset:hover, #isleBubbles.isle-skin-glass-light .isle-timer-preset:hover { background-color: rgba(22, 22, 26, 0.067) !important; }
+#isleIsland.isle-skin-glass-light .isle-timer-preset:active, #isleBubbles.isle-skin-glass-light .isle-timer-preset:active { background-color: rgba(22, 22, 26, 0.129) !important; }
+#isleIsland.isle-skin-glass-light .isle-timer-preset:checked, #isleBubbles.isle-skin-glass-light .isle-timer-preset:checked, #isleIsland.isle-skin-glass-light .isle-timer-preset:checked:hover, #isleBubbles.isle-skin-glass-light .isle-timer-preset:checked:hover { color: rgba(255, 255, 255, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-timer-preset-lit, #isleBubbles.isle-skin-glass-light .isle-timer-preset-lit { background-color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-timer-row:hover, #isleBubbles.isle-skin-glass-light .isle-timer-row:hover, #isleIsland.isle-skin-glass-light .isle-timer-row:focus, #isleBubbles.isle-skin-glass-light .isle-timer-row:focus { background-color: rgba(231, 231, 231, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-timer-switch-name, #isleBubbles.isle-skin-glass-light .isle-timer-switch-name { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-switch, #isleBubbles.isle-skin-glass-light .isle-switch { background-color: rgba(22, 22, 26, 0.161); }
@@ -2407,12 +3072,17 @@
 #isleIsland.isle-skin-glass-light .isle-cal-day:focus, #isleBubbles.isle-skin-glass-light .isle-cal-day:focus { background-color: rgba(22, 22, 26, 0.102); color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-cal-day.weekend, #isleBubbles.isle-skin-glass-light .isle-cal-day.weekend { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-cal-day.selected, #isleBubbles.isle-skin-glass-light .isle-cal-day.selected { background-color: rgba(22, 22, 26, 0.22); }
+#isleIsland.isle-skin-glass-light .isle-cal-day.current-day, #isleBubbles.isle-skin-glass-light .isle-cal-day.current-day { color: #f2645c; }
 #isleIsland.isle-skin-glass-light .isle-cal-day.today:hover, #isleBubbles.isle-skin-glass-light .isle-cal-day.today:hover { background-color: #f25a51; }
 #isleIsland.isle-skin-glass-light .isle-cal-dot, #isleBubbles.isle-skin-glass-light .isle-cal-dot { background-color: rgba(22, 22, 26, 0.549); }
-#isleIsland.isle-skin-glass-light .isle-cal-dot.on-today, #isleBubbles.isle-skin-glass-light .isle-cal-dot.on-today { background-color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-cal-day.today .isle-cal-dot, #isleBubbles.isle-skin-glass-light .isle-cal-day.today .isle-cal-dot { background-color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-cal-today, #isleBubbles.isle-skin-glass-light .isle-cal-today { color: #16161a; background-color: rgba(231, 231, 231, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-cal-today:hover, #isleBubbles.isle-skin-glass-light .isle-cal-today:hover { background-color: rgba(223, 223, 224, 0.8); }
-#isleIsland.isle-skin-glass-light .isle-cal-preview, #isleBubbles.isle-skin-glass-light .isle-cal-preview { color: rgba(22, 22, 26, 0.549); }
+#isleIsland.isle-skin-glass-light .isle-cal-action, #isleBubbles.isle-skin-glass-light .isle-cal-action { color: rgba(22, 22, 26, 0.878); background-color: rgba(22, 22, 26, 0.09); }
+#isleIsland.isle-skin-glass-light .isle-cal-action:hover, #isleBubbles.isle-skin-glass-light .isle-cal-action:hover, #isleIsland.isle-skin-glass-light .isle-cal-action:focus, #isleBubbles.isle-skin-glass-light .isle-cal-action:focus, #isleIsland.isle-skin-glass-light .isle-cal-action:checked, #isleBubbles.isle-skin-glass-light .isle-cal-action:checked { background-color: rgba(22, 22, 26, 0.18); }
+#isleIsland.isle-skin-glass-light .isle-cal-field-label, #isleBubbles.isle-skin-glass-light .isle-cal-field-label { color: rgba(22, 22, 26, 0.722); }
+#isleIsland.isle-skin-glass-light .isle-cal-time-editor, #isleBubbles.isle-skin-glass-light .isle-cal-time-editor { background-color: rgba(22, 22, 26, 0.051); }
+#isleIsland.isle-skin-glass-light .isle-cal-time-error, #isleBubbles.isle-skin-glass-light .isle-cal-time-error { color: #cc7f75; }
 #isleIsland.isle-skin-glass-light .isle-cal-target, #isleBubbles.isle-skin-glass-light .isle-cal-target { background-color: rgba(22, 22, 26, 0.078); }
 #isleIsland.isle-skin-glass-light .isle-cal-target:hover, #isleBubbles.isle-skin-glass-light .isle-cal-target:hover, #isleIsland.isle-skin-glass-light .isle-cal-target:checked, #isleBubbles.isle-skin-glass-light .isle-cal-target:checked { background-color: rgba(22, 22, 26, 0.161); }
 #isleIsland.isle-skin-glass-light .isle-cal-target-name, #isleBubbles.isle-skin-glass-light .isle-cal-target-name { color: rgba(22, 22, 26, 0.8); }
@@ -2421,7 +3091,10 @@
 #isleIsland.isle-skin-glass-light .isle-cal-target-row-account, #isleBubbles.isle-skin-glass-light .isle-cal-target-row-account { color: rgba(22, 22, 26, 0.459); }
 #isleIsland.isle-skin-glass-light .isle-cal-target-tick, #isleBubbles.isle-skin-glass-light .isle-cal-target-tick { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-cal-event, #isleBubbles.isle-skin-glass-light .isle-cal-event { background-color: rgba(22, 22, 26, 0.071); }
+#isleIsland.isle-skin-glass-light .isle-cal-event-at, #isleBubbles.isle-skin-glass-light .isle-cal-event-at { color: rgba(22, 22, 26, 0.651); }
+#isleIsland.isle-skin-glass-light .isle-cal-hidden, #isleBubbles.isle-skin-glass-light .isle-cal-hidden { color: rgba(22, 22, 26, 0.451); }
 #isleIsland.isle-skin-glass-light .isle-cal-event-time, #isleBubbles.isle-skin-glass-light .isle-cal-event-time { color: rgba(22, 22, 26, 0.651); }
+#isleIsland.isle-skin-glass-light .isle-cal-event-time.isle-cal-event-now, #isleBubbles.isle-skin-glass-light .isle-cal-event-time.isle-cal-event-now { color: #26a746; }
 #isleIsland.isle-skin-glass-light .isle-cal-world-toggle:hover, #isleBubbles.isle-skin-glass-light .isle-cal-world-toggle:hover { background-color: rgba(22, 22, 26, 0.102); }
 #isleIsland.isle-skin-glass-light .isle-cal-world-toggle:checked, #isleBubbles.isle-skin-glass-light .isle-cal-world-toggle:checked { background-color: rgba(22, 22, 26, 0.18); }
 #isleIsland.isle-skin-glass-light .isle-cal-world-row, #isleBubbles.isle-skin-glass-light .isle-cal-world-row { background-color: rgba(22, 22, 26, 0.071); }
@@ -2434,9 +3107,17 @@
 #isleIsland.isle-skin-glass-light .isle-cal-accounts, #isleBubbles.isle-skin-glass-light .isle-cal-accounts { color: #0a70e6; }
 #isleIsland.isle-skin-glass-light .isle-cal-accounts:hover, #isleBubbles.isle-skin-glass-light .isle-cal-accounts:hover { background-color: rgba(22, 22, 26, 0.078); }
 #isleIsland.isle-skin-glass-light .isle-cal-accounts:focus, #isleBubbles.isle-skin-glass-light .isle-cal-accounts:focus { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-dnd-toggle:checked, #isleBubbles.isle-skin-glass-light .isle-dnd-toggle:checked { color: rgba(255, 255, 255, 0.8); background-color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-dnd-toggle:checked:hover, #isleBubbles.isle-skin-glass-light .isle-dnd-toggle:checked:hover { background-color: #2d2d30; }
 #isleIsland.isle-skin-glass-light .isle-notifications-dnd-text, #isleBubbles.isle-skin-glass-light .isle-notifications-dnd-text { color: rgba(22, 22, 26, 0.502); }
+#isleIsland.isle-skin-glass-light .isle-notification-caption, #isleBubbles.isle-skin-glass-light .isle-notification-caption { color: rgba(22, 22, 26, 0.4); }
 #isleIsland.isle-skin-glass-light .isle-notification-row, #isleBubbles.isle-skin-glass-light .isle-notification-row { background-color: rgba(22, 22, 26, 0.051); }
 #isleIsland.isle-skin-glass-light .isle-notification-row:hover, #isleBubbles.isle-skin-glass-light .isle-notification-row:hover { background-color: rgba(22, 22, 26, 0.09); }
+#isleIsland.isle-skin-glass-light .isle-notification-row.low .isle-notification-title, #isleBubbles.isle-skin-glass-light .isle-notification-row.low .isle-notification-title { color: rgba(22, 22, 26, 0.62); }
+#isleIsland.isle-skin-glass-light .isle-notification-row.low .isle-notification-body, #isleBubbles.isle-skin-glass-light .isle-notification-row.low .isle-notification-body { color: rgba(22, 22, 26, 0.42); }
+#isleIsland.isle-skin-glass-light .isle-notification-row.critical, #isleBubbles.isle-skin-glass-light .isle-notification-row.critical { background-color: rgba(115, 31, 26, 0.161); }
+#isleIsland.isle-skin-glass-light .isle-notification-row.critical:hover, #isleBubbles.isle-skin-glass-light .isle-notification-row.critical:hover { background-color: rgba(115, 31, 26, 0.22); }
+#isleIsland.isle-skin-glass-light .isle-notification-row.critical .isle-notification-time, #isleBubbles.isle-skin-glass-light .isle-notification-row.critical .isle-notification-time { color: #f2645c; }
 #isleIsland.isle-skin-glass-light .isle-notification-body, #isleBubbles.isle-skin-glass-light .isle-notification-body { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-notification-dismiss, #isleBubbles.isle-skin-glass-light .isle-notification-dismiss { color: rgba(22, 22, 26, 0.702); background-color: rgba(223, 223, 224, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-notification-glyph, #isleBubbles.isle-skin-glass-light .isle-notification-glyph { background-color: rgba(231, 231, 231, 0.8); color: #16161a; }
@@ -2445,13 +3126,15 @@
 #isleIsland.isle-skin-glass-light .isle-segmented, #isleBubbles.isle-skin-glass-light .isle-segmented { background-color: rgba(240, 240, 240, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-segment, #isleBubbles.isle-skin-glass-light .isle-segment { color: rgba(22, 22, 26, 0.6); }
 #isleIsland.isle-skin-glass-light .isle-segment:hover, #isleBubbles.isle-skin-glass-light .isle-segment:hover { color: #16161a; background-color: rgba(22, 22, 26, 0.051); }
-#isleIsland.isle-skin-glass-light .isle-segment:checked, #isleBubbles.isle-skin-glass-light .isle-segment:checked { color: #16161a; background-gradient-start: rgba(214, 214, 215, 0.8); background-gradient-end: rgba(223, 223, 224, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-segment:checked, #isleBubbles.isle-skin-glass-light .isle-segment:checked { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-segment-lit, #isleBubbles.isle-skin-glass-light .isle-segment-lit { background-gradient-start: rgba(214, 214, 215, 0.8); background-gradient-end: rgba(223, 223, 224, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-shelf-hint, #isleBubbles.isle-skin-glass-light .isle-shelf-hint { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-shelf-hint.active, #isleBubbles.isle-skin-glass-light .isle-shelf-hint.active { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-clip, #isleBubbles.isle-skin-glass-light .isle-clip { background-color: rgba(240, 240, 240, 0.8); color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-clip:hover, #isleBubbles.isle-skin-glass-light .isle-clip:hover { background-color: rgba(235, 235, 235, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-clip:selected, #isleBubbles.isle-skin-glass-light .isle-clip:selected { border-color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-clip-age, #isleBubbles.isle-skin-glass-light .isle-clip-age { color: rgba(22, 22, 26, 0.502); }
+#isleIsland.isle-skin-glass-light .isle-clip-app, #isleBubbles.isle-skin-glass-light .isle-clip-app { color: rgba(22, 22, 26, 0.6); }
 #isleIsland.isle-skin-glass-light .isle-clip-url, #isleBubbles.isle-skin-glass-light .isle-clip-url { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-clip-subtle, #isleBubbles.isle-skin-glass-light .isle-clip-subtle { color: rgba(22, 22, 26, 0.502); }
 #isleIsland.isle-skin-glass-light .isle-clip-thumb, #isleBubbles.isle-skin-glass-light .isle-clip-thumb { background-color: rgba(231, 231, 231, 0.8); }
@@ -2480,7 +3163,7 @@
 #isleIsland.isle-skin-glass-light .isle-phone-remove:hover, #isleBubbles.isle-skin-glass-light .isle-phone-remove:hover { background-color: rgba(223, 223, 224, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-usage-plan, #isleBubbles.isle-skin-glass-light .isle-usage-plan { color: rgba(22, 22, 26, 0.702); background-color: rgba(22, 22, 26, 0.102); }
 #isleIsland.isle-skin-glass-light .isle-usage-stamp, #isleBubbles.isle-skin-glass-light .isle-usage-stamp { color: rgba(22, 22, 26, 0.549); }
-#isleIsland.isle-skin-glass-light .isle-usage-stamp.warning, #isleBubbles.isle-skin-glass-light .isle-usage-stamp.warning { color: rgba(22, 22, 26, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-usage-stamp.warning, #isleBubbles.isle-skin-glass-light .isle-usage-stamp.warning, #isleIsland.isle-skin-glass-light .isle-usage-empty.warning, #isleBubbles.isle-skin-glass-light .isle-usage-empty.warning { color: rgba(22, 22, 26, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-usage-window, #isleBubbles.isle-skin-glass-light .isle-usage-window { color: rgba(22, 22, 26, 0.902); }
 #isleIsland.isle-skin-glass-light .isle-usage-reset, #isleBubbles.isle-skin-glass-light .isle-usage-reset { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-usage-track, #isleBubbles.isle-skin-glass-light .isle-usage-track { background-color: rgba(22, 22, 26, 0.102); }
@@ -2495,16 +3178,24 @@
 #isleIsland.isle-skin-glass-light .isle-apps-track, #isleBubbles.isle-skin-glass-light .isle-apps-track { background-color: rgba(22, 22, 26, 0.102); }
 #isleIsland.isle-skin-glass-light .isle-apps-fill, #isleBubbles.isle-skin-glass-light .isle-apps-fill { background-color: rgba(22, 22, 26, 0.8); }
 #isleIsland.isle-skin-glass-light .isle-apps-time, #isleBubbles.isle-skin-glass-light .isle-apps-time { color: rgba(22, 22, 26, 0.6); }
+#isleIsland.isle-skin-glass-light .isle-system-card, #isleBubbles.isle-skin-glass-light .isle-system-card { background-color: rgba(240, 240, 240, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-system-card.unavailable, #isleBubbles.isle-skin-glass-light .isle-system-card.unavailable { background-color: rgba(240, 240, 240, 0.478); }
+#isleIsland.isle-skin-glass-light .isle-system-card.unavailable .isle-system-name, #isleBubbles.isle-skin-glass-light .isle-system-card.unavailable .isle-system-name, #isleIsland.isle-skin-glass-light .isle-system-card.unavailable .isle-system-value, #isleBubbles.isle-skin-glass-light .isle-system-card.unavailable .isle-system-value, #isleIsland.isle-skin-glass-light .isle-system-card.unavailable .isle-system-detail, #isleBubbles.isle-skin-glass-light .isle-system-card.unavailable .isle-system-detail { color: rgba(22, 22, 26, 0.349); }
+#isleIsland.isle-skin-glass-light .isle-system-name, #isleBubbles.isle-skin-glass-light .isle-system-name { color: rgba(22, 22, 26, 0.6); }
+#isleIsland.isle-skin-glass-light .isle-system-value, #isleBubbles.isle-skin-glass-light .isle-system-value { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-system-detail, #isleBubbles.isle-skin-glass-light .isle-system-detail { color: rgba(22, 22, 26, 0.549); }
+#isleIsland.isle-skin-glass-light .isle-system-detail.warm, #isleBubbles.isle-skin-glass-light .isle-system-detail.warm { color: #a68b06; }
+#isleIsland.isle-skin-glass-light .isle-system-track, #isleBubbles.isle-skin-glass-light .isle-system-track { background-color: rgba(22, 22, 26, 0.102); }
+#isleIsland.isle-skin-glass-light .isle-system-fill, #isleBubbles.isle-skin-glass-light .isle-system-fill { background-color: rgba(22, 22, 26, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-system-fill.warm, #isleBubbles.isle-skin-glass-light .isle-system-fill.warm { background-color: #a68b06; }
+#isleIsland.isle-skin-glass-light .isle-system-empty-title, #isleBubbles.isle-skin-glass-light .isle-system-empty-title { color: rgba(22, 22, 26, 0.851); }
+#isleIsland.isle-skin-glass-light .isle-system-empty-hint, #isleBubbles.isle-skin-glass-light .isle-system-empty-hint { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-device-card, #isleBubbles.isle-skin-glass-light .isle-device-card { background-color: rgba(22, 22, 26, 0.071); }
 #isleIsland.isle-skin-glass-light .isle-device-tile, #isleBubbles.isle-skin-glass-light .isle-device-tile { background-color: rgba(22, 22, 26, 0.141); }
 #isleIsland.isle-skin-glass-light .isle-device-icon, #isleBubbles.isle-skin-glass-light .isle-device-icon { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-device-name, #isleBubbles.isle-skin-glass-light .isle-device-name { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-device-dot, #isleBubbles.isle-skin-glass-light .isle-device-dot { background-color: #26a746; }
 #isleIsland.isle-skin-glass-light .isle-device-connected, #isleBubbles.isle-skin-glass-light .isle-device-connected, #isleIsland.isle-skin-glass-light .isle-device-none, #isleBubbles.isle-skin-glass-light .isle-device-none { color: rgba(22, 22, 26, 0.549); }
-#isleIsland.isle-skin-glass-light .isle-device-battery-body, #isleBubbles.isle-skin-glass-light .isle-device-battery-body { border: 1px solid rgba(22, 22, 26, 0.451); }
-#isleIsland.isle-skin-glass-light .isle-device-battery-fill, #isleBubbles.isle-skin-glass-light .isle-device-battery-fill { background-color: #26a746; }
-#isleIsland.isle-skin-glass-light .isle-device-battery-nub, #isleBubbles.isle-skin-glass-light .isle-device-battery-nub { background-color: rgba(22, 22, 26, 0.451); }
-#isleIsland.isle-skin-glass-light .isle-device-level, #isleBubbles.isle-skin-glass-light .isle-device-level { color: #16161a; }
 #isleBubbles.isle-skin-glass-light { background-color: rgba(245, 245, 245, 0.655); border: 1px solid rgba(22, 22, 26, 0.141); color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-bubble, #isleBubbles.isle-skin-glass-light .isle-bubble { background-color: rgba(22, 22, 26, 0.078); }
 #isleIsland.isle-skin-glass-light .isle-bubble:hover, #isleBubbles.isle-skin-glass-light .isle-bubble:hover, #isleIsland.isle-skin-glass-light .isle-bubble:focus, #isleBubbles.isle-skin-glass-light .isle-bubble:focus { background-color: rgba(22, 22, 26, 0.2); }
@@ -2516,6 +3207,64 @@
 #isleIsland.isle-skin-glass-light .isle-weather-day-name, #isleBubbles.isle-skin-glass-light .isle-weather-day-name { color: rgba(22, 22, 26, 0.549); }
 #isleIsland.isle-skin-glass-light .isle-weather-day-rain, #isleBubbles.isle-skin-glass-light .isle-weather-day-rain { color: #0a70e6; }
 #isleIsland.isle-skin-glass-light .isle-weather-day-low, #isleBubbles.isle-skin-glass-light .isle-weather-day-low { color: rgba(22, 22, 26, 0.502); }
+#isleIsland.isle-skin-glass-light .isle-button-round.isle-devices-bluetooth, #isleBubbles.isle-skin-glass-light .isle-button-round.isle-devices-bluetooth, #isleIsland.isle-skin-glass-light .isle-button-round.isle-devices-bluetooth:focus, #isleBubbles.isle-skin-glass-light .isle-button-round.isle-devices-bluetooth:focus { background-color: #0a70e6; }
+#isleIsland.isle-skin-glass-light .isle-button-round.isle-devices-bluetooth:hover, #isleBubbles.isle-skin-glass-light .isle-button-round.isle-devices-bluetooth:hover { background-color: #0a70e6; }
+#isleIsland.isle-skin-glass-light .isle-device-level, #isleBubbles.isle-skin-glass-light .isle-device-level { color: rgba(22, 22, 26, 0.549); }
+#isleIsland.isle-skin-glass-light .isle-home-card, #isleBubbles.isle-skin-glass-light .isle-home-card { background-color: rgba(240, 240, 240, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-home-card:hover, #isleBubbles.isle-skin-glass-light .isle-home-card:hover { background-color: rgba(235, 235, 235, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-home-card:focus, #isleBubbles.isle-skin-glass-light .isle-home-card:focus { background-color: rgba(231, 231, 231, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-home-caption-label, #isleBubbles.isle-skin-glass-light .isle-home-caption-label { color: rgba(22, 22, 26, 0.678); }
+#isleIsland.isle-skin-glass-light .isle-home-count-reminders, #isleBubbles.isle-skin-glass-light .isle-home-count-reminders { color: #cc7f08; }
+#isleIsland.isle-skin-glass-light .isle-home-quiet, #isleBubbles.isle-skin-glass-light .isle-home-quiet { color: rgba(22, 22, 26, 0.549); }
+#isleIsland.isle-skin-glass-light .isle-home-row-title, #isleBubbles.isle-skin-glass-light .isle-home-row-title { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-home-row-title.done, #isleBubbles.isle-skin-glass-light .isle-home-row-title.done { color: rgba(22, 22, 26, 0.38); }
+#isleIsland.isle-skin-glass-light .isle-home-row-detail, #isleBubbles.isle-skin-glass-light .isle-home-row-detail { color: rgba(22, 22, 26, 0.549); }
+#isleIsland.isle-skin-glass-light .isle-home-row-figure, #isleBubbles.isle-skin-glass-light .isle-home-row-figure { color: rgba(22, 22, 26, 0.749); }
+#isleIsland.isle-skin-glass-light .isle-home-figure, #isleBubbles.isle-skin-glass-light .isle-home-figure { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-home-more, #isleBubbles.isle-skin-glass-light .isle-home-more { color: rgba(22, 22, 26, 0.549); }
+#isleIsland.isle-skin-glass-light .isle-home-music-shade, #isleBubbles.isle-skin-glass-light .isle-home-music-shade { background-color: rgba(255, 255, 255, 0.161); }
+#isleIsland.isle-skin-glass-light .isle-home-music .isle-time, #isleBubbles.isle-skin-glass-light .isle-home-music .isle-time { color: rgba(22, 22, 26, 0.851); }
+#isleIsland.isle-skin-glass-light .isle-home-music-artist, #isleBubbles.isle-skin-glass-light .isle-home-music-artist { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-home-music-album, #isleBubbles.isle-skin-glass-light .isle-home-music-album { color: rgba(22, 22, 26, 0.859); }
+#isleIsland.isle-skin-glass-light .isle-home-music-title, #isleBubbles.isle-skin-glass-light .isle-home-music-title { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-home-timer-label, #isleBubbles.isle-skin-glass-light .isle-home-timer-label { color: rgba(22, 22, 26, 0.6); }
+#isleIsland.isle-skin-glass-light .isle-home-tile, #isleBubbles.isle-skin-glass-light .isle-home-tile { background-color: rgba(22, 22, 26, 0.059); }
+#isleIsland.isle-skin-glass-light .isle-home-tile-figure, #isleBubbles.isle-skin-glass-light .isle-home-tile-figure { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-home-tile-name, #isleBubbles.isle-skin-glass-light .isle-home-tile-name { color: rgba(22, 22, 26, 0.6); }
+#isleIsland.isle-skin-glass-light .isle-home-tile-name.warm, #isleBubbles.isle-skin-glass-light .isle-home-tile-name.warm { color: #a68b06; }
 #isleIsland.isle-skin-glass-light .isle-pill:focus, #isleBubbles.isle-skin-glass-light .isle-pill:focus, #isleIsland.isle-skin-glass-light .isle-pill-small:focus, #isleBubbles.isle-skin-glass-light .isle-pill-small:focus, #isleIsland.isle-skin-glass-light .isle-notification-row:focus, #isleBubbles.isle-skin-glass-light .isle-notification-row:focus, #isleIsland.isle-skin-glass-light .isle-output-button:focus, #isleBubbles.isle-skin-glass-light .isle-output-button:focus, #isleIsland.isle-skin-glass-light .isle-cal-today:focus, #isleBubbles.isle-skin-glass-light .isle-cal-today:focus, #isleIsland.isle-skin-glass-light .isle-cal-month-title:focus, #isleBubbles.isle-skin-glass-light .isle-cal-month-title:focus, #isleIsland.isle-skin-glass-light .isle-segment:focus, #isleBubbles.isle-skin-glass-light .isle-segment:focus, #isleIsland.isle-skin-glass-light .isle-usage-dot:focus, #isleBubbles.isle-skin-glass-light .isle-usage-dot:focus, #isleIsland.isle-skin-glass-light .isle-recording-pill:focus, #isleBubbles.isle-skin-glass-light .isle-recording-pill:focus { color: #16161a; }
 #isleIsland.isle-skin-glass-light .isle-volume-row .isle-mode-toggle.on:hover { background-color: rgba(22, 22, 26, 0.122); }
-#isleIsland.isle-skin-glass-light .isle-slider.isle-slider-white .isle-slider-fill { background-color: #16161a; }
+#isleIsland.isle-skin-glass-light.isle-crystal .isle-notification-row, #isleIsland.isle-skin-glass-light.isle-crystal .isle-cal-event, #isleIsland.isle-skin-glass-light.isle-crystal .isle-cal-world-row, #isleIsland.isle-skin-glass-light.isle-crystal .isle-clip, #isleIsland.isle-skin-glass-light.isle-crystal .isle-output-button.active, #isleIsland.isle-skin-glass-light.isle-crystal .isle-home-card, #isleIsland.isle-skin-glass-light.isle-crystal .isle-device-card, #isleIsland.isle-skin-glass-light.isle-crystal .isle-segmented, #isleIsland.isle-skin-glass-light.isle-crystal .isle-stepper, #isleIsland.isle-skin-glass-light.isle-crystal .isle-entry { background-color: rgba(22, 22, 26, 0.102); box-shadow: inset 0 1px 0 rgba(22, 22, 26, 0.059); }
+#isleIsland.isle-skin-glass-light.isle-crystal .isle-notification-row:hover, #isleIsland.isle-skin-glass-light.isle-crystal .isle-clip:hover, #isleIsland.isle-skin-glass-light.isle-crystal .isle-home-card:hover { background-color: rgba(22, 22, 26, 0.149); }
+#isleIsland.isle-skin-glass-light.isle-crystal .isle-notification-row.critical { background-color: rgba(115, 31, 26, 0.259); }
+#isleIsland.isle-skin-glass-light.isle-crystal .isle-notification-row.critical:hover { background-color: rgba(115, 31, 26, 0.322); }
+#isleIsland.isle-skin-glass-light.isle-crystal .isle-tab-lit { background-color: rgba(22, 22, 26, 0.18); box-shadow: inset 0 1px 0 rgba(22, 22, 26, 0.2); }
+#isleIsland.isle-skin-glass-light.isle-crystal .isle-cal-month-name { color: #e5675e; }
+#isleIsland.isle-skin-glass-light #isleBarQuickMenu .quick-settings, #isleBubbles.isle-skin-glass-light #isleBarQuickMenu .quick-settings, #isleIsland.isle-skin-glass-light #isleBarQuickMenu .quick-toggle-menu, #isleBubbles.isle-skin-glass-light #isleBarQuickMenu .quick-toggle-menu { border: 1px solid rgba(22, 22, 26, 0.11); background-color: rgba(245, 245, 245, 0.8) !important; }
+#isleIsland.isle-skin-glass-light #isleBarQuickMenu .quick-settings.isle-menu-glass, #isleBubbles.isle-skin-glass-light #isleBarQuickMenu .quick-settings.isle-menu-glass { background-color: rgba(251, 251, 251, 0.208) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-settings, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-settings, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu { color: #16161a; border: 1px solid rgba(22, 22, 26, 0.11); background-color: rgba(245, 245, 245, 0.8) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-settings.isle-menu-glass, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-settings.isle-menu-glass { background-color: rgba(251, 251, 251, 0.208) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-settings-system-item .icon-button, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-settings-system-item .icon-button, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-settings-system-item .power-item, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-settings-system-item .power-item { background-color: rgba(22, 22, 26, 0.122) !important; color: #16161a; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-settings-system-item .icon-button:hover, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-settings-system-item .icon-button:hover, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-settings-system-item .power-item:hover, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-settings-system-item .power-item:hover { background-color: rgba(22, 22, 26, 0.2) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle.button, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle.button, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button { color: rgba(22, 22, 26, 0.78); background-color: rgba(22, 22, 26, 0.078) !important; border: 1px solid rgba(22, 22, 26, 0.094); }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle .quick-toggle-subtitle, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle .quick-toggle-subtitle { color: rgba(22, 22, 26, 0.702); }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-has-menu .quick-toggle-separator, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-has-menu .quick-toggle-separator { background-color: rgba(22, 22, 26, 0.161) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle.button:hover, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle.button:hover, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button:hover, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button:hover, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-arrow:hover, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-arrow:hover { background-color: rgba(22, 22, 26, 0.141) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle.button:checked, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle.button:checked, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button:checked, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button:checked, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-arrow:checked, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-arrow:checked { background-color: rgba(22, 22, 26, 0.188) !important; border-color: rgba(22, 22, 26, 0.169); }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle:checked .quick-toggle-icon, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle:checked .quick-toggle-icon { color: #778da6; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle.button:checked:hover, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle.button:checked:hover, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button:checked:hover, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button:checked:hover, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-arrow:checked:hover, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-arrow:checked:hover { background-color: rgba(22, 22, 26, 0.278) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle.button:active, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle.button:active, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button:active, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu-button:active, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-arrow:active, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-arrow:active { background-color: rgba(22, 22, 26, 0.341) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-settings .button:focus, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-settings .button:focus, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-settings .icon-button:focus, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-settings .icon-button:focus, #isleIsland.isle-skin-glass-light #isleQuickMenu .quick-slider .slider-bin:focus, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-slider .slider-bin:focus { box-shadow: inset 0 0 0 2px rgba(22, 22, 26, 0.322) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-slider .slider, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-slider .slider { -barlevel-background-color: rgba(22, 22, 26, 0.239) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu { background-color: rgba(227, 227, 228, 0.737) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu .header .icon.active, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu .header .icon.active { color: #778da6; background-color: rgba(22, 22, 26, 0.141) !important; }
+#isleIsland.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu .popup-menu-item:active, #isleBubbles.isle-skin-glass-light #isleQuickMenu .quick-toggle-menu .popup-menu-item:active { background-color: rgba(22, 22, 26, 0.129) !important; }
+#isleIsland.isle-skin-glass-light .isle-dock #dash .dash-separator, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-separator { background-color: rgba(22, 22, 26, 0.18); }
+#isleIsland.isle-skin-glass-light .isle-dock #dash .dash-item-container .show-apps .overview-icon, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-item-container .show-apps .overview-icon, #isleIsland.isle-skin-glass-light .isle-dock #dash .dash-item-container .overview-tile .overview-icon, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-item-container .overview-tile .overview-icon { color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-dock #dash .dash-item-container .show-apps:focus .overview-icon, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-item-container .show-apps:focus .overview-icon, #isleIsland.isle-skin-glass-light .isle-dock #dash .dash-item-container .overview-tile:focus .overview-icon, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-item-container .overview-tile:focus .overview-icon { background-color: rgba(22, 22, 26, 0.122); }
+#isleIsland.isle-skin-glass-light .isle-dock #dash .dash-item-container .show-apps:active .overview-icon, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-item-container .show-apps:active .overview-icon, #isleIsland.isle-skin-glass-light .isle-dock #dash .dash-item-container .overview-tile:active .overview-icon, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-item-container .overview-tile:active .overview-icon, #isleIsland.isle-skin-glass-light .isle-dock #dash .dash-item-container .show-apps:checked .overview-icon, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-item-container .show-apps:checked .overview-icon { background-color: rgba(22, 22, 26, 0.2); }
+#isleIsland.isle-skin-glass-light .isle-dock #dash .dash-item-container .app-grid-running-dot, #isleBubbles.isle-skin-glass-light .isle-dock #dash .dash-item-container .app-grid-running-dot { background-color: #16161a; }
+#isleIsland.isle-skin-glass-light .isle-dock.isle-dock-pale #dash .dash-item-container .show-apps .overview-icon, #isleBubbles.isle-skin-glass-light .isle-dock.isle-dock-pale #dash .dash-item-container .show-apps .overview-icon { color: rgba(240, 240, 240, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-dock.isle-dock-pale #dash .dash-item-container .overview-icon StIcon, #isleBubbles.isle-skin-glass-light .isle-dock.isle-dock-pale #dash .dash-item-container .overview-icon StIcon { color: rgba(240, 240, 240, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-dock.isle-dock-pale #dash .dash-item-container .app-grid-running-dot, #isleBubbles.isle-skin-glass-light .isle-dock.isle-dock-pale #dash .dash-item-container .app-grid-running-dot { background-color: rgba(240, 240, 240, 0.8); }
+#isleIsland.isle-skin-glass-light .isle-dock.isle-dock-pale #dash .dash-separator, #isleBubbles.isle-skin-glass-light .isle-dock.isle-dock-pale #dash .dash-separator { background-color: rgba(255, 255, 255, 0.176); }

@@ -1,15 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! The seekbar's wave (`seekbar-wave`, off unless turned on, as GNOME's): what the computer plays, heard from
-//! Windows' default output (WASAPI's loopback: the mix as it goes out, nothing recorded, nothing kept), worked into
-//! cava's levels 60 times a second (crate::cava), as GNOME's Isle runs cava (gnome-extension/src/cava.js).
-//!
-//! As on GNOME, it is heard only while Settings wants it, the island is open on the player and a song plays: closed,
-//! on another page or paused, the hearing stops at once and the line is plain again. A thread of its own hears and
-//! works out the levels; the island takes the newest as it draws. One that couldn't hear (no output) isn't tried
-//! again for a minute (FAILED_PAUSE_MS).
-
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -44,9 +35,7 @@ const FAILED_PAUSE: Duration = Duration::from_secs(60);
 /// A frame (cava's 60 a second), in Windows' 100 ns; and the room Windows keeps for what it hands over meanwhile.
 const FRAME_HNS: i64 = 166_667;
 const BUFFER_HNS: i64 = 2_000_000;
-/// The output gone (another plugged in): heard again from the new default after this long. Another output made the
-/// default while the old one stays (headphones chosen in Windows' flyout) is looked for this often, as the frames
-/// go: the old one would be heard on, silent.
+/// The output gone (another plugged in): heard again from the new default after this long.
 const REOPEN: Duration = Duration::from_secs(1);
 const DEFAULT_LOOK: Duration = Duration::from_secs(1);
 /// Windows' sample formats: float and whole numbers (KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, _PCM; their tags).
@@ -60,6 +49,9 @@ pub struct Wave {
     window: usize,
     /// The thread hearing now: told to stop through this.
     stop: Option<Arc<AtomicBool>>,
+    /// Whether that thread still runs: it ends by itself when hearing fails, and the page's feed then never fills
+    /// again (a plain line under a song that plays) unless it is started anew.
+    alive: Arc<AtomicBool>,
     failed_at: Arc<Mutex<Option<Instant>>>,
 }
 
@@ -68,6 +60,7 @@ impl Wave {
         Self {
             window: hwnd.0 as usize,
             stop: None,
+            alive: Arc::default(),
             failed_at: Arc::default(),
         }
     }
@@ -87,13 +80,25 @@ impl Wave {
         let feed = Feed::default();
         let (window, failed_at) = (self.window, self.failed_at.clone());
         let (stopped, slot) = (stop.clone(), feed.clone());
+        // A new flag for each thread: one told to stop may end after the next has started.
+        self.alive = Arc::new(AtomicBool::new(true));
+        let alive = self.alive.clone();
         std::thread::Builder::new()
             .name("isle-wave".into())
             .stack_size(256 * 1024)
-            .spawn(move || run(window, &stopped, &slot, &failed_at))
+            .spawn(move || {
+                run(window, &stopped, &slot, &failed_at);
+                alive.store(false, Ordering::Relaxed);
+                tell(window);
+            })
             .ok()?;
         self.stop = Some(stop);
         Some(feed)
+    }
+
+    /// Whether a thread hears now.
+    fn hearing(&self) -> bool {
+        self.stop.is_some() && self.alive.load(Ordering::Relaxed)
     }
 
     /// Stops hearing: the thread ends within a frame.
@@ -125,9 +130,8 @@ fn run(
     {
         *at = Some(Instant::now());
     }
-    let had = feed.lock().ok().and_then(|mut slot| slot.take()).is_some();
-    if had {
-        tell(window);
+    if let Ok(mut slot) = feed.lock() {
+        *slot = None;
     }
 }
 
@@ -416,7 +420,9 @@ impl App {
         let wanted = self.settings.seekbar_wave
             && self.island.shows(Kind::Music)
             && self.island.music.ticks();
-        if wanted == self.island.music.feed.is_some() {
+        // Hearing that ended by itself (it failed) is started again, after its pause (`Wave::start`).
+        let hearing = self.island.music.feed.is_some() && self.wave.hearing();
+        if wanted == hearing {
             return;
         }
         if wanted {
@@ -432,6 +438,9 @@ impl App {
 
     /// The wave started moving (its first levels) or stopped: drawn, and on each frame while it moves.
     pub(super) fn wave_message(&mut self) {
+        if !self.wave.hearing() {
+            self.island.music.feed = None;
+        }
         if !self.island.moving() {
             let _ = self.island.draw(&self.graphics);
         }

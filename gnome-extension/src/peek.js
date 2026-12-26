@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// Short-lived alerts the island grows to show. An alert has a key (same key replaces), an icon, art, ring or bot, a
-// title and subtitle, tone, a value or level, actions, duration and priority; `setAlert` reads the rest.
-
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -13,16 +10,22 @@ import St from 'gi://St';
 import {BotIcon} from './botIcon.js';
 import {VERTICAL, iconSize, onUiScale, px} from './compat.js';
 import {_} from './i18n.js';
+import {paced} from './motion.js';
 import * as Palette from './palette.js';
 import * as Theme from './theme.js';
-import {Art, LevelBar, Ring, VolumeGlyph, WrapLayout, cornerClose, icon, isSymbolic, ownIcon, pillButton, playMotion,
+import {Art, LevelBar, VolumeGlyph, WrapLayout, cornerClose, icon, isSymbolic, ownIcon, pillButton, playMotion,
     revealClose, wrapLines} from './widgets.js';
 
 /** The widest an alert gets; narrower, it fits its content. Sizes are in CSS pixels (see `px`). */
 const MAX_WIDTH = 440;
-/** The narrowest a notification's alert gets: a short one ("Hi") still opens out clearly from the closed island. */
-const NOTIFICATION_MIN_WIDTH = 300;
-/** The badge every alert leads with (.isle-peek-icon), and what fills it in its place: a cover, a level's ring.
+/** A new song's alert at least (CSS px), however short its title. */
+const SONG_WIDTH = 300;
+/** A notification's at least (CSS px): a short one ("Hi") still opens out clearly from the closed island, and one after
+ * another the island keeps its width; a longer one widens up to `MAX_WIDTH`, then its words take a second line. */
+const NOTIFICATION_WIDTH = 300;
+/** A song's cover arriving after its alert fades in over this long (ms). */
+const ART_FADE_MS = 160;
+/** The badge every alert leads with (.isle-peek-icon), and what fills it in its place: a cover.
  * An alert's sizes all follow from it: an app's own icon and a symbolic one in it, the room round it, the corners. */
 const BADGE = 36;
 const APP_ICON = 32;
@@ -57,11 +60,9 @@ const ANSWERED_MS = 850;
 /** Buttons that answer (Allow, Run) take no press this soon after they show. */
 const ARMED_AFTER_MS = 500;
 
-/** The ring starts sweeping once the island has made room; a level bar grows a little sooner. */
-const RING_DELAY = 350;
+/** An icon's motion starts once the island has made room; a level bar grows a little sooner. */
+const MOTION_DELAY = 350;
 const LEVEL_DELAY = 200;
-/** As wide as a digit in tabular figures: a counting "7%" keeps the width of "64%". */
-const FIGURE_SPACE = '\u2007';
 
 const TONE_COLORS = {
     neutral: Palette.WHITE,
@@ -87,8 +88,8 @@ function badgeStyle(rgb, neutral) {
         `background-gradient-end: ${css(base, bottom)};`;
 }
 
-/** Styles `actor` and everything in it now: St styles only what is on screen, and a button not yet shown
- * measures in the default font, wider than it will be. */
+/** Styles `actor` and everything in it now: St styles only what is on screen, and what is not yet shown measures in
+ * another font than it will have. */
 function styleNow(actor) {
     if (actor instanceof St.Widget)
         actor.ensure_style();
@@ -121,7 +122,15 @@ export const PeekView = GObject.registerClass({
         this._icon = new St.Icon({icon_size: iconSize(BADGE_ICON)});
         // Cover art, with the playing app's icon on its corner.
         this._art = new Art({size: BADGE, radius: 9});
-        this._art.connect('shown', () => this._syncArtBadge());
+        this._art.connect('shown', () => {
+            this._syncArtBadge();
+            // A cover come late for the song shown fades in, in place: its size never changes.
+            if (this._artFades && !this._art.showsIcon) {
+                this._artFades = false;
+                this._art.opacity = 0;
+                this._art.ease({opacity: 255, duration: ART_FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            }
+        });
         this._artBadgeIcon = new St.Icon({icon_size: iconSize(13)});
         this._artBadge = new St.Bin({
             style_class: 'isle-app-badge',
@@ -136,10 +145,6 @@ export const PeekView = GObject.registerClass({
         this._artBox = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: false, y_expand: false});
         this._artBox.add_child(this._art);
         this._artBox.add_child(this._artBadge);
-        // A level as a ring around a lit badge, like the other alerts' badges.
-        this._ringIcon = new St.Icon({icon_size: iconSize(13)});
-        this._ringBadge = new St.Bin({style_class: 'isle-peek-ring-badge', child: this._ringIcon});
-        this._ring = new Ring({size: BADGE, lineWidth: 3, child: this._ringBadge});
         this._volume = new VolumeGlyph({size: BADGE_ICON});
         // The assistant, for what it or an AI agent asks or has done.
         this._bot = new BotIcon(BOT_SIZE, {}, {room: true});
@@ -201,9 +206,6 @@ export const PeekView = GObject.registerClass({
 
         this._actionButton = null;
         this._forget();
-        /** A value counting up with the ring's sweep: {final, digits, target}. */
-        this._count = null;
-        this._ring.connect('notify::progress', () => this._syncCount());
         // Put away, the next alert here is a new one and animates in, its × hidden.
         this.connect('notify::mapped', () => {
             if (!this.mapped) {
@@ -221,7 +223,7 @@ export const PeekView = GObject.registerClass({
 
     /** What the alert shown last was, so one updating in place doesn't animate in again. */
     _forget() {
-        this._ringKey = this._levelKey = this._volumeKey = this._motionKey = this._underKey = null;
+        this._levelKey = this._volumeKey = this._motionKey = this._underKey = null;
     }
 
     /** Fills the view from an alert; `onDone` runs after its button did its job. `fresh`: shown anew under the
@@ -234,7 +236,6 @@ export const PeekView = GObject.registerClass({
         const rgb = Theme.toneColor(alert.tone, TONE_COLORS);
         const color = css(rgb);
         const gicon = alert.gicon ? ownIcon(alert.gicon) : icon(alert.icon ?? 'dialog-information-symbolic');
-        const hasRing = alert.ring !== undefined && alert.ring !== null;
         // Grey behind a neutral alert's icon, and behind a mark in its own colours (`plainBadge`), which reads there.
         const greyBadge = (alert.tone ?? 'neutral') === 'neutral' || Boolean(alert.plainBadge);
 
@@ -242,6 +243,8 @@ export const PeekView = GObject.registerClass({
         // Moved under, it keeps its colour (a Join stays blue).
         const actions = alert.actions ?? (under ? [{...alert.action, accent: alert.action.primary}] : []);
         this._asks = actions.length > 0;
+        this._least = alert.wide ? SONG_WIDTH : alert.kind === 'notification' ? NOTIFICATION_WIDTH : 0;
+        const before = this._shown;
         this._shown = alert;
         // One that asks reads from the left, like a dialog, the assistant level with its title.
         const decision = this._asks || Boolean(alert.code);
@@ -261,25 +264,14 @@ export const PeekView = GObject.registerClass({
             this._badge.style_class = '';
         } else if (alert.art !== undefined) {
             this._artBadgeIcon.gicon = alert.badge ?? null;
-            this._art.setPath(alert.art);
+            // Another song's: never the last one's cover beside it while this one's loads. The same song's cover
+            // coming late fades in over the placeholder.
+            const sameSong = before?.key === alert.key && before?.title === alert.title;
+            this._artFades = sameSong && !before.art && Boolean(alert.art);
+            this._art.setPath(alert.art, sameSong);
             this._syncArtBadge();
             this._setChild(this._badge, this._artBox);
             this._badge.style_class = '';
-        } else if (hasRing) {
-            this._ring.color = rgb;
-            this._ringIcon.gicon = gicon;
-            this._ringIcon.icon_size = iconSize(alert.ringIconSize ?? 12);
-            this._ringIcon.style = `color: ${color};`;
-            this._ringBadge.style = badgeStyle(rgb, greyBadge);
-            this._setChild(this._badge, this._ring);
-            this._badge.style_class = '';
-            // Sweep only when the alert is new, not when it updates in place.
-            const ringKey = `${alert.key}:${alert.title}`;
-            if (ringKey !== this._ringKey)
-                this._ring.fillTo(alert.ring, {delay: RING_DELAY});
-            else
-                this._ring.jumpTo(alert.ring);
-            this._ringKey = ringKey;
         } else if (alert.volume) {
             // A new volume alert brings its waves in; changes while shown add or take away one.
             this._volume.setLevel(alert.volume.level, alert.volume.muted, {fresh: alert.key !== this._volumeKey});
@@ -298,18 +290,19 @@ export const PeekView = GObject.registerClass({
         this._badge.style = this._badge.style_class
             ? badgeStyle(rgb, greyBadge)
             : null;
-        if (!hasRing)
-            this._ringKey = null;
         this._volumeKey = alert.volume ? alert.key : null;
         // Its icon's motion plays once, for a new alert (not one updating in place), once the island made room.
-        const moving = hasRing ? this._ringIcon : alert.art === undefined && !alert.volume && !alert.bot ? this._icon : null;
+        const moving = alert.art === undefined && !alert.volume && !alert.bot ? this._icon : null;
         const motionKey = `${alert.key}:${alert.title}`;
         if (moving && motionKey !== this._motionKey)
-            playMotion(moving, alert.motion, {delay: RING_DELAY});
+            playMotion(moving, alert.motion, {delay: paced(MOTION_DELAY)});
         this._motionKey = motionKey;
 
         // The texts' widest: less where it is lit, with more room round it.
         const textWidth = decision ? DECISION_TEXT_WIDTH - (this._lit ? 2 * (GLOW_PADDING - PADDING) : 0) : TITLE_WRAP_WIDTH;
+        // Its type as it will show (Large is larger): what is not on screen keeps the style it had.
+        if (this.get_stage())
+            styleNow(this);
         // A few lines at most for a title that may run long (an answer, a reminder); the island widens and
         // grows by the line. Cut here: with wrapping, Pango's own … would keep the first line alone.
         let title = alert.title ?? '';
@@ -352,7 +345,6 @@ export const PeekView = GObject.registerClass({
         this._actionDone = onDone;
         this._actionKey = alert.key;
         this._actionLabel = actionLabel;
-        this._count = null;
         if (alert.level === undefined || alert.level === null || action)
             this._levelKey = null;
         if (action) {
@@ -366,7 +358,7 @@ export const PeekView = GObject.registerClass({
             this._setChild(this._accessory, this._actionButton);
         } else if (alert.level !== undefined && alert.level !== null) {
             if (alert.key !== this._levelKey)
-                this._level.growTo(alert.level, {delay: LEVEL_DELAY});
+                this._level.growTo(alert.level, {delay: paced(LEVEL_DELAY)});
             else
                 this._level.level = alert.level;
             this._levelKey = alert.key;
@@ -375,11 +367,9 @@ export const PeekView = GObject.registerClass({
             this._levelText.visible = Boolean(alert.levelText);
             this._setChild(this._accessory, this._levelBox);
         } else if (alert.value) {
-            const counted = hasRing && alert.ring > 0 && /^(\d+)%$/.exec(alert.value);
-            this._count = counted ? {final: Number(counted[1]), digits: counted[1].length, target: alert.ring, shown: -1} : null;
             this._value.text = alert.value;
-            this._value.opacity = 255;
-            this._syncCount();
+            // A level that is a warning (a low battery, a plan nearly used up) is in the warning's colour.
+            this._value.style = alert.tone === 'bad' ? `color: ${color};` : null;
             this._setChild(this._accessory, this._value);
         } else if (alert.status) {
             this._status.text = alert.status;
@@ -486,21 +476,6 @@ export const PeekView = GObject.registerClass({
         revealClose(this._close, shown && this._closable);
     }
 
-    /** A ring's percentage counts up as it sweeps. */
-    _syncCount() {
-        if (!this._count)
-            return;
-        const {final, digits, target} = this._count;
-        const shown = Math.min(final, Math.round(final * this._ring.progress / target));
-        // Set each frame of the sweep, but changed only now and then (and not at all in its slow end).
-        if (shown === this._count.shown)
-            return;
-        this._count.shown = shown;
-        this._value.text = `${String(shown).padStart(digits, FIGURE_SPACE)}%`;
-        // Before the sweep starts, "0%" would read as an empty battery: the number waits, its room kept.
-        this._value.opacity = shown > 0 ? 255 : 0;
-    }
-
     /** The height below the top bar this alert needs: less with a title alone. */
     get preferredHeight() {
         this._fit();
@@ -567,14 +542,8 @@ export const PeekView = GObject.registerClass({
         return [fitted, Math.min(max, count), logical.height / count];
     }
 
-    /** The width the island should have for this alert: a notification's no narrower than NOTIFICATION_MIN_WIDTH. */
+    /** The width the island should have for this alert: what its content needs, up to the widest for its kind. */
     get preferredWidth() {
-        const width = this._fittedWidth();
-        return this._shown?.kind === 'notification' ? Math.max(Math.round(px(NOTIFICATION_MIN_WIDTH)), width) : width;
-    }
-
-    /** The width its content needs, up to the widest for its kind. */
-    _fittedWidth() {
         this._fit();
         const [, natural] = this._row.get_preferred_width(-1);
         if (this._asks || this._code.visible) {
@@ -582,11 +551,12 @@ export const PeekView = GObject.registerClass({
             const widest = Math.max(px(DECISION_WIDTH), Math.min(px(ACTIONS_WIDTH), this._actionsWidth()));
             if (this._titleLines > 1 || this._subtitleLines > 1)
                 return Math.round(widest);
-            return Math.round(Math.min(widest, natural));
+            return Math.round(Math.min(widest, Math.max(px(this._least), natural)));
         }
         if (this._titleLines > 1 || this._subtitleLines > 1)
             return px(MAX_WIDTH);
-        return Math.round(Math.min(px(MAX_WIDTH), natural));
+        // A new song's never narrower than SONG_WIDTH: its cover, the words after it, the rest empty.
+        return Math.round(Math.min(px(MAX_WIDTH), Math.max(px(this._least), natural)));
     }
 
     /** Puts `child` in `bin`; no child hides the bin. */
@@ -601,7 +571,7 @@ export const PeekView = GObject.registerClass({
     _onDestroy() {
         this._clearAnswer();
         // Pieces not currently shown are not children and must be freed here.
-        for (const actor of [this._icon, this._artBox, this._ring, this._volume, this._bot, this._value, this._status, this._levelBox]) {
+        for (const actor of [this._icon, this._artBox, this._volume, this._bot, this._value, this._status, this._levelBox]) {
             if (!actor.get_parent())
                 actor.destroy();
         }

@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! The notifications the Notifications page lists (gnome-extension/src/pages/notifications.js), as Windows' own
-//! notification list has them: newest first, which are new since Isle last looked, which have been seen (shown in
-//! an alert, or on the page), and how long ago each came, as GNOME writes it (format.js's `ago`).
-
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use isle_core::agents::clip;
 
@@ -125,6 +121,9 @@ pub struct List {
     unseen: HashSet<u32>,
     /// Whether Windows' list has been read once: those there at the first read came before Isle looked.
     read: bool,
+    /// Those put away here (number and arrival) that Windows' list still held at the last read: a read made before
+    /// Windows let them go must neither bring them back nor make them new.
+    gone: HashSet<(u32, i64)>,
 }
 
 impl List {
@@ -141,15 +140,25 @@ impl List {
     /// A new read of Windows' list; the ones new since the last, oldest first (each an alert, in the order they
     /// came). At the first read none is new: they were there before Isle.
     pub fn update(&mut self, mut items: Vec<Item>) -> Vec<Item> {
+        self.gone
+            .retain(|gone| items.iter().any(|i| (i.id, i.at_ms) == *gone));
+        items.retain(|i| !self.gone.contains(&(i.id, i.at_ms)));
         items.sort_by(|a, b| b.at_ms.cmp(&a.at_ms).then(b.id.cmp(&a.id)));
         items.truncate(KEPT);
-        let known: HashSet<u32> = self.items.iter().map(|i| i.id).collect();
+        let known: HashMap<u32, i64> = self.items.iter().map(|i| (i.id, i.at_ms)).collect();
+        // A full list ends on its oldest: one older than that was there already, under it, and comes up only as a
+        // newer one goes (cleared in Windows' own list).
+        let floor = (self.items.len() >= KEPT)
+            .then(|| self.items.last().map(|i| (i.at_ms, i.id)))
+            .flatten();
+        // One whose number is known but that came again since (an app replacing its own, Windows keeping the
+        // number) is new too: Windows shows it again.
+        let fresh = |i: &Item| match known.get(&i.id) {
+            Some(&at) => i.at_ms > at,
+            None => floor.is_none_or(|floor| (i.at_ms, i.id) > floor),
+        };
         let mut new: Vec<Item> = if self.read {
-            items
-                .iter()
-                .filter(|i| !known.contains(&i.id))
-                .cloned()
-                .collect()
+            items.iter().filter(|i| fresh(i)).cloned().collect()
         } else {
             Vec::new()
         };
@@ -167,6 +176,11 @@ impl List {
         !self.unseen.is_empty()
     }
 
+    /// How many have not been seen.
+    pub fn unseen_count(&self) -> usize {
+        self.unseen.len()
+    }
+
     /// `id` was seen (its alert shown, or Windows showed its own banner).
     pub fn see(&mut self, id: u32) {
         self.unseen.remove(&id);
@@ -182,14 +196,18 @@ impl List {
     /// `id` is gone (opened or put away from the page): taken off at once, before Windows says so.
     pub fn remove(&mut self, id: u32) -> bool {
         self.unseen.remove(&id);
-        let before = self.items.len();
-        self.items.retain(|i| i.id != id);
-        self.items.len() != before
+        let Some(at) = self.items.iter().position(|i| i.id == id) else {
+            return false;
+        };
+        let item = self.items.remove(at);
+        self.gone.insert((item.id, item.at_ms));
+        true
     }
 
     /// All gone (Clear).
     pub fn clear(&mut self) {
-        self.items.clear();
+        self.gone
+            .extend(self.items.drain(..).map(|i| (i.id, i.at_ms)));
         self.unseen.clear();
     }
 
@@ -198,8 +216,153 @@ impl List {
     }
 }
 
+/// `items` (newest first) as the list shows them (notificationRules.js's `listOrder`): urgent ones first, newest
+/// first within each kind.
+pub fn list_order(items: &[Item]) -> Vec<&Item> {
+    let (urgent, rest): (Vec<&Item>, Vec<&Item>) = items.iter().partition(|item| item.urgent);
+    urgent.into_iter().chain(rest).collect()
+}
+
+/// The word over each card of a list in `list_order`, by its place, from whether each is `urgent`
+/// (notificationRules.js's `groupCaptions`): "Now" over the first that is not, in a list that holds both kinds;
+/// urgent ones need no word, they are red. (Windows tells no low urgency apart: there is no "Earlier".)
+pub fn captions(urgent: &[bool]) -> Vec<Option<&'static str>> {
+    let mixed = urgent.contains(&true) && urgent.contains(&false);
+    urgent
+        .iter()
+        .enumerate()
+        .map(|(at, &is)| (mixed && !is && (at == 0 || urgent[at - 1])).then_some("Now"))
+        .collect()
+}
+
+/// A card or an alert dragged aside to put it away (pages/notifications.js's swipe and alertSwipeRules.js): it
+/// follows the pointer after `SWIPE_START` of mostly sideways travel (CSS px), fading by `SWIPE_FADE` over its
+/// whole width.
+pub const SWIPE_START: f64 = 10.0;
+pub const SWIPE_FADE: f64 = 0.65;
+/// A card goes, let go past this share of its width to the right; an alert, past this share either way.
+pub const CARD_SHARE: f64 = 0.5;
+pub const ALERT_SHARE: f64 = 0.4;
+
+/// Whether a drag that has come (`dx`, `dy`) from its press is a swipe yet: none before `SWIPE_START * scale`,
+/// then `Some(true)` for one mostly sideways (to the right only, unless `both`), `Some(false)` for any other
+/// (a scroll, a click that slipped).
+pub fn swipe_starts(dx: f64, dy: f64, scale: f64, both: bool) -> Option<bool> {
+    if dx.hypot(dy) < SWIPE_START * scale {
+        return None;
+    }
+    Some(dx.abs() >= dy.abs() && (both || dx > 0.0))
+}
+
+/// Whether what is `width` wide, let go `x` aside, goes: past `share` of its width.
+pub fn swiped_out(x: f64, width: f64, share: f64) -> bool {
+    width > 0.0 && x.abs() >= width * share
+}
+
+/// How much of it shows (0 to 1) held `x` aside.
+pub fn swipe_opacity(x: f64, width: f64) -> f64 {
+    let share = if width > 0.0 {
+        (x.abs() / width).min(1.0)
+    } else {
+        0.0
+    };
+    1.0 - SWIPE_FADE * share
+}
+
+/// How much of the Notifications list shows when there is more below it, `bottoms` its cards' bottoms (each card its
+/// own height, one line or three) from the top of where it scrolls, scrolled as it is, and `view` that room.
+pub fn whole_rows(bottoms: impl IntoIterator<Item = f64>, view: f64, after: f64) -> Option<f64> {
+    bottoms
+        .into_iter()
+        .filter(|&bottom| bottom > 0.0 && bottom <= view + 0.5)
+        .fold(None, |_, bottom| Some(bottom))
+        .map(|last: f64| (last + after).min(view))
+}
+
+/// The Notifications page's height (CSS px) with Taller page's "Only as tall as needed", from its cards' real heights
+/// (`cards`, newest first, each one line or three): the first starts `start` down the page, the rest `spacing` apart.
+pub fn fitted_page(
+    cards: impl IntoIterator<Item = f64>,
+    start: f64,
+    spacing: f64,
+    end: f64,
+    normal: f64,
+    most: f64,
+) -> f64 {
+    let mut whole = None;
+    let mut top = start;
+    for height in cards {
+        let bottom = top + height;
+        if bottom > most {
+            return whole.unwrap_or(most).max(normal).ceil();
+        }
+        whole = Some(bottom);
+        top = bottom + spacing;
+    }
+    let Some(last) = whole else {
+        return normal;
+    };
+    // The room under the last card only where it fits too; else the list ends on it, scrolling that little more.
+    let all = last + end;
+    (if all <= most { all } else { last }).max(normal).ceil()
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_taller_page_ends_on_its_last_whole_card() {
+        // Cards of one, two and three lines (44, 62 and 80 px), 6 apart, the first 37 down the page, 14 under the
+        // last; the page 150 tall as the others, 327 at most (three rows more).
+        let fit = |cards: &[f64]| fitted_page(cards.iter().copied(), 37.0, 6.0, 14.0, 150.0, 327.0);
+        // None, or a few that fit the page as it is: as tall as the others.
+        assert_eq!(fit(&[]), 150.0);
+        assert_eq!(fit(&[44.0, 44.0]), 150.0);
+        // More than the page: as tall as they need, the room under the last and no more.
+        assert_eq!(
+            fit(&[80.0, 62.0, 44.0]),
+            37.0 + 80.0 + 6.0 + 62.0 + 6.0 + 44.0 + 14.0
+        );
+        // Running on (the VM's list: a three-line card, then two-line ones, then a three-line one that won't fit): the
+        // page ends on the third card's bottom, so the island ends its 20 px inset under it, where the row estimate.
+        assert_eq!(
+            fit(&[80.0, 62.0, 62.0, 80.0, 44.0]),
+            37.0 + 80.0 + 2.0 * (6.0 + 62.0)
+        );
+        // The list's own room past the last card only where it fits: else the page ends on the card.
+        assert_eq!(
+            fit(&[80.0, 62.0, 62.0, 62.0]),
+            37.0 + 80.0 + 3.0 * (6.0 + 62.0)
+        );
+        // Not even one whole in all the room: all of it.
+        assert_eq!(fit(&[400.0]), 327.0);
+        // A huge card past a small one: the page never shorter than the others.
+        assert_eq!(fit(&[44.0, 400.0]), 150.0);
+        // Only the cards up to the most are measured.
+        let mut measured = 0;
+        let many = std::iter::repeat_with(|| {
+            measured += 1;
+            62.0
+        })
+        .take(50);
+        fitted_page(many, 37.0, 6.0, 14.0, 150.0, 327.0);
+        assert_eq!(measured, 5);
+    }
+
+    #[test]
+    fn the_list_ends_on_a_whole_card() {
+        // Cards of one, three and two lines (44, 80 and 62 px), 6 apart, from 6 in: bottoms 50, 136, 204, 254.
+        let bottoms = [50.0, 136.0, 204.0, 254.0];
+        assert_eq!(whole_rows(bottoms, 220.0, 6.0), Some(210.0));
+        // The three-line card the last that fits: the list ends under it, not on a sliver of the next.
+        assert_eq!(whole_rows(bottoms, 200.0, 6.0), Some(142.0));
+        // Scrolled so the first is half gone above: the rest whole below.
+        assert_eq!(whole_rows([-10.0, 76.0, 144.0], 120.0, 6.0), Some(82.0));
+        // A card ending on the room's last pixel, rounded a little short, is whole.
+        assert_eq!(whole_rows(bottoms, 203.7, 6.0), Some(203.7));
+        // Not even one whole: none (all the room shows, faded).
+        assert_eq!(whole_rows([300.0], 180.0, 6.0), None);
+    }
+
     use super::*;
 
     fn item(id: u32, at_ms: i64) -> Item {
@@ -303,6 +466,40 @@ mod tests {
     }
 
     #[test]
+    fn urgent_ones_first_and_now_over_the_rest_only_when_mixed() {
+        let urgent = |id, at| Item {
+            urgent: true,
+            ..item(id, at)
+        };
+        let items = [item(4, 400), urgent(3, 300), item(2, 200), urgent(1, 100)];
+        let order: Vec<u32> = list_order(&items).iter().map(|i| i.id).collect();
+        assert_eq!(order, [3, 1, 4, 2]);
+        assert_eq!(
+            captions(&[true, true, false, false]),
+            [None, None, Some("Now"), None]
+        );
+        assert_eq!(captions(&[false, false]), [None, None]);
+        assert_eq!(captions(&[true]), [None]);
+        assert!(captions(&[]).is_empty());
+    }
+
+    #[test]
+    fn a_swipe_starts_sideways_and_goes_past_its_share() {
+        assert_eq!(swipe_starts(6.0, 2.0, 1.0, false), None);
+        assert_eq!(swipe_starts(12.0, 3.0, 1.0, false), Some(true));
+        assert_eq!(swipe_starts(-12.0, 3.0, 1.0, false), Some(false));
+        assert_eq!(swipe_starts(-12.0, 3.0, 1.0, true), Some(true));
+        assert_eq!(swipe_starts(3.0, 12.0, 1.0, true), Some(false));
+        // At 150%, 12 px is not far enough yet.
+        assert_eq!(swipe_starts(12.0, 0.0, 1.5, false), None);
+        assert!(swiped_out(200.0, 400.0, CARD_SHARE) && !swiped_out(199.0, 400.0, CARD_SHARE));
+        assert!(swiped_out(-160.0, 400.0, ALERT_SHARE) && !swiped_out(100.0, 0.0, ALERT_SHARE));
+        assert_eq!(swipe_opacity(0.0, 400.0), 1.0);
+        assert!((swipe_opacity(-400.0, 400.0) - 0.35).abs() < 1e-9);
+        assert!((swipe_opacity(900.0, 400.0) - 0.35).abs() < 1e-9);
+    }
+
+    #[test]
     fn keeps_the_newest_fifty() {
         let mut list = List::default();
         list.update((0..80).map(|i| item(i, i64::from(i))).collect());
@@ -322,5 +519,72 @@ mod tests {
         assert!(list.get(1).is_some());
         list.clear();
         assert!(list.items().is_empty());
+    }
+
+    #[test]
+    fn one_from_under_a_full_list_is_not_a_new_notification() {
+        // Windows holds 60; the list keeps the newest 50 (10 to 59).
+        let windows = |gone: &[u32]| -> Vec<Item> {
+            (0..60)
+                .filter(|i| !gone.contains(i))
+                .map(|i| item(i, 1000 + i64::from(i)))
+                .collect()
+        };
+        let mut list = List::default();
+        list.update(windows(&[]));
+        assert_eq!(list.items()[KEPT - 1].id, 10);
+        // The newest cleared in Windows' own list: 9 comes up from under the list, no new notification.
+        assert!(list.update(windows(&[59])).is_empty());
+        assert_eq!(list.items()[KEPT - 1].id, 9);
+        assert!(!list.unseen());
+        // A new one still is, full as the list is.
+        let mut more = windows(&[59]);
+        more.push(item(60, 2000));
+        let new = list.update(more);
+        assert_eq!(new.iter().map(|i| i.id).collect::<Vec<_>>(), [60]);
+    }
+
+    #[test]
+    fn put_away_here_stays_away_while_a_read_still_holds_it() {
+        let mut list = List::default();
+        list.update(vec![item(1, 100)]);
+        list.update(vec![item(1, 100), item(2, 200)]);
+        list.see(2);
+        assert!(list.remove(2));
+        // A read made before Windows let it go: neither back on the page nor new again.
+        assert!(list.update(vec![item(1, 100), item(2, 200)]).is_empty());
+        assert!(list.get(2).is_none() && !list.unseen());
+        // Gone from Windows' list too, then a new one under the same number: in, and new.
+        list.update(vec![item(1, 100)]);
+        let new = list.update(vec![item(1, 100), item(2, 300)]);
+        assert_eq!(new.iter().map(|i| i.id).collect::<Vec<_>>(), [2]);
+        // Clear: none of them back from a read made before Windows cleared its list.
+        list.clear();
+        assert!(list.update(vec![item(1, 100), item(2, 300)]).is_empty());
+        assert!(list.items().is_empty() && !list.unseen());
+    }
+
+    #[test]
+    fn a_notification_replaced_under_its_number_comes_again() {
+        let mut list = List::default();
+        list.update(vec![item(1, 100)]);
+        list.update(vec![item(1, 100), item(2, 200)]);
+        list.see(2);
+        // The app replaced it (a newer arrival, new words), Windows keeping its number: new again, shown as it is now.
+        let replaced = Item {
+            title: "Three new messages".into(),
+            ..item(2, 500)
+        };
+        let new = list.update(vec![item(1, 100), replaced.clone()]);
+        assert_eq!(new, [replaced]);
+        assert!(list.unseen());
+        assert_eq!(list.get(2).unwrap().title, "Three new messages");
+        // Only its words changed (a download's progress), not when it came: the page shows them, no alert.
+        let progress = Item {
+            body: "80%".into(),
+            ..item(2, 500)
+        };
+        assert!(list.update(vec![item(1, 100), progress]).is_empty());
+        assert_eq!(list.get(2).unwrap().body, "80%");
     }
 }

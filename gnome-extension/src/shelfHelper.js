@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// Drives `isle-shelf`, the GTK window over the Files tab that does drag and drop
-// (shell actors cannot); started as a drag begins, shown once the island covers it.
-
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -12,7 +9,7 @@ import Meta from 'gi://Meta';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Signals from 'resource:///org/gnome/shell/misc/signals.js';
 
-import {displayScale, px} from './compat.js';
+import {displayScale, px, uiScale} from './compat.js';
 import {_, N_} from './i18n.js';
 
 const BUS_NAME = 'io.github.zickrian.isle.ShelfWindow';
@@ -39,6 +36,7 @@ const ShelfWindowProxy = Gio.DBusProxy.makeProxyWrapper(`
   <method name="SetSaves"><arg name="saves" type="b" direction="in"/></method>
   <method name="Scale"><arg name="scale" type="i" direction="out"/></method>
   <method name="SetScale"><arg name="scale" type="i" direction="in"/></method>
+  <method name="SetZoom"><arg name="zoom" type="d" direction="in"/></method>
   <method name="SetDropping"><arg name="dropping" type="b" direction="in"/></method>
   <method name="SetWords"><arg name="words" type="a{ss}" direction="in"/></method>
   <signal name="Dragging"><arg name="active" type="b"/></signal>
@@ -70,13 +68,9 @@ const CANNOT_START = [
     Gio.DBusError.SPAWN_CHILD_SIGNALED,
 ];
 
-/** How close (in CSS pixels) a drag must come to the island to open the shelf. */
-const DRAG_PROXIMITY = 120;
 /** How soon a new place for the window is looked at again; see `sync`. */
 const RECHECK_MS = 24;
-/** The helper's window fades in over the island's own tiles for this long (ms), then takes over from them. Shown at
- * once, a window that came up again could show its last, empty frame for one more before GTK's new one reached the
- * screen: the tiles beneath, already gone, left the tab blank for that frame. */
+/** The helper's window fades in over the island's own tiles for this long (ms), then takes over from them. */
 const FADE_IN_MS = 120;
 /** A helper from before 1.5 never says it has drawn: its window shows this long (ms) after its first frame. */
 const DRAWN_WAIT_MS = 300;
@@ -84,8 +78,8 @@ const DRAWN_WAIT_MS = 300;
 const DRAWN_RECENT_US = 500 * 1000;
 /** How long the Files tab may take to settle before the window is placed without another change. */
 const SETTLE_MS = 2000;
-/** A drag that opened the shelf and then goes this far off closes it again. */
-const DRAG_AWAY = 260;
+/** A drag that opened the shelf closes it again this much (CSS pixels) further off than it opened it. */
+const DRAG_AWAY = 140;
 /** What a drag of files offers; browsers' tabs and bookmarks carry a URI list too, and are left alone. */
 const FILE_TYPES = ['text/uri-list', 'x-special/gnome-copied-files'];
 const NOT_FILES = /tab|x-moz-place/;
@@ -127,6 +121,8 @@ export class ShelfHelper extends Signals.EventEmitter {
         super();
         this._island = island;
         this._page = page;
+        /** How close (in CSS pixels) a drag of files must come to the island to open the shelf (#148). */
+        this.dragDistance = 120;
         this._proxy = null;
         this._shownRect = null;
         /** Where the files sit in the shown window (the whole window but while a file is dragged in). */
@@ -145,6 +141,8 @@ export class ShelfHelper extends Signals.EventEmitter {
         /** The scale the helper was set to draw at (see `_checkScale`), for a new one to start at; null if never. */
         this._helperScale = null;
         this._scaledOwner = null;
+        /** The helper told the island's zoom, as `_scaledOwner`. */
+        this._zoomedOwner = null;
         /** Stage pixels per logical one the helper takes, if not `displayScale` (one that can't be set to match). */
         this._unit = null;
         this._cancellable = new Gio.Cancellable();
@@ -303,6 +301,12 @@ export class ShelfHelper extends Signals.EventEmitter {
         if (this._helperScale && (!owner || owner !== this._scaledOwner)) {
             this._scaledOwner = owner;
             this._proxy.SetScaleRemote(this._helperScale, () => {});
+        }
+        // And at the island's zoom (a larger Text Size), or its tiles are smaller than the island's own they cover
+        // (#149). A helper from before 1.9.0 has no such method, and stays at its own size.
+        if (!owner || owner !== this._zoomedOwner) {
+            this._zoomedOwner = owner;
+            this._proxy.SetZoomRemote(uiScale() / displayScale(), () => {});
         }
         if (this._places)
             this._proxy.PlaceRemote(x, y, width, height, ax, ay, awidth, aheight, shown);
@@ -611,12 +615,12 @@ export class ShelfHelper extends Signals.EventEmitter {
                 this.prepare();
             }
             const distance = this._distanceToIsland(x, y);
-            if (!this._dragNear && distance < px(DRAG_PROXIMITY)) {
+            if (!this._dragNear && distance < px(this.dragDistance)) {
                 this._dragNear = true;
                 this._setDropping(true);
                 this.emit('drag-near');
                 this.sync();
-            } else if (this._dragNear && distance > px(DRAG_AWAY)) {
+            } else if (this._dragNear && distance > px(this.dragDistance + DRAG_AWAY)) {
                 this._dragNear = false;
                 this._setDragOver(false);
                 this._setDropping(false);

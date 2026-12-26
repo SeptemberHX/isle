@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! The Reminders page (gnome-extension/src/pages/tasks.js): "Reminders" and how many are open, in orange, with +
-//! at the right; under them each reminder as a ring and its title over a hairline, and a last row with a faint
-//! ring and a field to add one. A tick fills the ring and strikes the title, which lingers a moment (a second tap
-//! undoes it), then folds away; a click on a title renames it in place; × (shown while the pointer is on its row)
-//! deletes it. The list scrolls with the wheel, fading out at an edge that scrolls on.
-
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -48,13 +42,13 @@ const RING: f64 = 18.0;
 const RING_BORDER: f64 = 1.5;
 const RING_TOP: f64 = 3.0;
 const DOT: f64 = 10.0;
-/// The title (`.isle-reminder-title-box`): 3 px above and below it; 6 px from it to × (`.isle-reminder-content`),
-/// a 9 px icon with 3 px round it (`.isle-reminder-remove`), and 2 px past × to the row's end.
+/// The title (`.isle-reminder-title-box`): 3 px above and below it; 8 px from it to × (`.isle-reminder-content`),
+/// a 9 px icon with 3 px round it (`.isle-reminder-remove`), and 6 px past × to the row's end.
 const TITLE_PADDING: f64 = 3.0;
-const CONTENT_SPACING: f64 = 6.0;
+const CONTENT_SPACING: f64 = 8.0;
 const REMOVE_ICON: f64 = 9.0;
 const REMOVE_PADDING: f64 = 3.0;
-const CONTENT_END: f64 = 2.0;
+const CONTENT_END: f64 = 6.0;
 /// The hairline under a title (`.isle-reminder-line`) and the strike through a ticked one
 /// (`.isle-reminder-strike`).
 const LINE: f64 = 1.0;
@@ -63,23 +57,20 @@ const STRIKE: f64 = 1.5;
 const EMPTY_TOP: f64 = 22.0;
 /// The list fades out over this much at an edge that scrolls on (`.isle-reminder-scroll`'s -st-vfade-offset).
 const FADE: f64 = 14.0;
-/// tasks.js's times (ms): the dot pops into the ring (TICK_MS), the strike is drawn (STRIKE_MS), a ticked one
-/// lingers (LINGER_MS) then folds away (LEAVE_MS), a new one opens (ARRIVE_MS); × fades in and out (120), the list
-/// eases to the new row (200, `_revealNew`); the ring and the title take their colours (`.isle-reminder-check`'s
-/// and `.isle-reminder-title`'s transition-duration).
+/// tasks.js's times (ms): the dot pops into the ring (TICK_MS), the strike is drawn (STRIKE_MS), a ticked one lingers
+/// (LINGER_MS) then folds away (LEAVE_MS), a new one opens (ARRIVE_MS); × fades in and out (120).
 const TICK_MS: f64 = 200.0;
 const STRIKE_MS: f64 = 180.0;
 const LINGER_MS: f64 = 900.0;
 const LEAVE_MS: f64 = 260.0;
 const ARRIVE_MS: f64 = 220.0;
-const REMOVE_FADE_MS: f64 = 120.0;
 const REVEAL_MS: f64 = 200.0;
 const RING_FADE_MS: f64 = 160.0;
 const TITLE_FADE_MS: f64 = 200.0;
 /// The longest title a field takes: as long as a to-do's may be (isled refuses a longer one).
 const MAX_LENGTH: usize = crate::reminders::MAX_TITLE;
-/// The island's lighter orange on glass (#ffb340): the title and the count.
-const GLASS_ORANGE: [f64; 3] = [1.0, 0xb3 as f64 / 255.0, 0x40 as f64 / 255.0];
+/// On glass the title, the count and a ticked ring are white, not orange: what is behind has colours of its own.
+const GLASS_ORANGE: [f64; 3] = [1.0; 3];
 
 /// The page's fields: the one adding a reminder, and the one a title becomes while renamed.
 pub const NEW: u8 = 0;
@@ -92,7 +83,7 @@ pub enum Ask {
     Field(u8),
     /// +: into the new reminder's field, scrolled into view.
     New,
-    /// A reminder's ring: ticked off, or (while it lingers) back on.
+    /// A reminder's ring, on the page or on Home's card: ticked off, or (while it lingers) back on.
     Tick(u64),
     /// A reminder's title: renamed in place.
     Rename(u64),
@@ -106,6 +97,22 @@ const STRIKE_PART: usize = 1;
 const RING_PART: usize = 2;
 const TITLE_PART: usize = 3;
 const PART_MS: [f64; 4] = [TICK_MS, STRIKE_MS, RING_FADE_MS, TITLE_FADE_MS];
+
+/// The colour of a ticked ring on this look: orange on black, white on glass.
+pub fn orange(glass: bool) -> [f64; 3] {
+    if glass { GLASS_ORANGE } else { ORANGE }
+}
+
+/// A ticked reminder as the Home card draws it: each part of its tick (0 unticked, 1 ticked) and how far it has
+/// folded away (0 while it lingers, 1 gone).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Ticked {
+    pub dot: f64,
+    pub strike: f64,
+    pub ring: f64,
+    pub title: f64,
+    pub folded: f64,
+}
 
 /// A ring ticked (`on`) or unticked, when, and where each part was then (0 unticked, 1 ticked).
 #[derive(Debug, Clone, Copy)]
@@ -151,18 +158,12 @@ impl Tick {
     }
 }
 
-/// The row under the pointer, the one it left, and since when.
-#[derive(Debug, Clone, Copy, Default)]
-struct Hover {
-    row: Option<u64>,
-    left: Option<u64>,
-    at: Option<Instant>,
-}
-
 /// A row laid out: its reminder (none for the new one's), its title's height, its whole height and as it opens or
 /// folds.
 struct Row<'a> {
     item: Option<&'a TodoItem>,
+    /// Deleted: still drawn as it folds away, nothing on it clickable.
+    deleted: bool,
     text: f64,
     natural: f64,
     height: f64,
@@ -176,13 +177,16 @@ pub struct RemindersPage {
     ticks: Vec<Tick>,
     /// Those added while the page is on screen, opening, and since when.
     arrivals: Vec<(u64, Instant)>,
+    /// Those deleted, folding away from where they stood as a ticked one does, and since when.
+    deleted: Vec<(usize, TodoItem, Instant)>,
     pub new: Field,
     /// Why Enter added nothing from `new` (the list full), said under it until there is room or it is cleared.
     pub refused: Option<&'static str>,
     pub rename: Option<(u64, Field)>,
     /// Whether the page is on screen (one added then opens in; on first showing, all are there).
     showing: bool,
-    hover: Hover,
+    /// The reminder whose row the pointer is on.
+    hovered: Option<u64>,
     /// How far the list is scrolled (pixels), and easing to the new row from where it was, since when.
     scroll: Cell<f64>,
     reveal: Cell<Option<(f64, Instant)>>,
@@ -204,14 +208,15 @@ impl Default for RemindersPage {
     fn default() -> Self {
         Self {
             items: Vec::new(),
-            empty: "No reminders",
+            empty: "No reminders \u{00b7} add one with +",
             ticks: Vec::new(),
             arrivals: Vec::new(),
+            deleted: Vec::new(),
             new: Field::new("New reminder", MAX_LENGTH),
             refused: None,
             rename: None,
             showing: false,
-            hover: Hover::default(),
+            hovered: None,
             scroll: Cell::new(0.0),
             reveal: Cell::new(None),
             rows: RefCell::default(),
@@ -232,6 +237,23 @@ impl RemindersPage {
         false
     }
 
+    /// How reminder `id`'s tick stands at `now`, the same on the Home card as on the page; none while unticked.
+    pub fn ticked(&self, id: u64, now: Instant) -> Option<Ticked> {
+        let tick = self.ticks.iter().find(|tick| tick.id == id)?;
+        Some(Ticked {
+            dot: tick.part(DOT_PART, now),
+            strike: tick.part(STRIKE_PART, now),
+            ring: tick.part(RING_PART, now),
+            title: tick.part(TITLE_PART, now),
+            folded: tick.folded(now),
+        })
+    }
+
+    /// Those still to do, oldest first.
+    pub fn open_items(&self) -> &[TodoItem] {
+        &self.items
+    }
+
     /// Whether what it shows moves with the seconds while it is open.
     pub fn ticks(&self) -> bool {
         false
@@ -249,7 +271,10 @@ impl RemindersPage {
                 }
             }
         }
-        self.ticks.retain(|tick| has(tick.id));
+        self.deleted
+            .retain(|(_, item, at)| !has(item.id) && since(*at, now) < LEAVE_MS);
+        let folding = |id: u64| self.deleted.iter().any(|(_, item, _)| item.id == id);
+        self.ticks.retain(|tick| has(tick.id) || folding(tick.id));
         self.arrivals
             .retain(|(id, at)| has(*id) && since(*at, now) < ARRIVE_MS);
         if self.rename.as_ref().is_some_and(|(id, _)| !has(*id)) {
@@ -262,6 +287,14 @@ impl RemindersPage {
         self.items = open;
         self.empty = crate::reminders::empty_words(list);
         self.refused = self.refused.and(crate::reminders::add_refused(list));
+    }
+
+    /// Reminder `id` is deleted (`set_list` takes it off the list): its row folds away from where it is.
+    pub fn fold_away(&mut self, id: u64) {
+        if let Some(place) = self.items.iter().position(|item| item.id == id) {
+            let item = self.items[place].clone();
+            self.deleted.push((place, item, Instant::now()));
+        }
     }
 
     /// The page came on screen.
@@ -280,8 +313,9 @@ impl RemindersPage {
             .collect();
         self.ticks.clear();
         self.arrivals.clear();
+        self.deleted.clear();
         self.reveal.set(None);
-        self.hover = Hover::default();
+        self.hovered = None;
         self.rows.borrow_mut().clear();
         self.new.edit.clear();
         self.rename = None;
@@ -402,19 +436,11 @@ impl RemindersPage {
                 .find(|(_, rect)| rect.contains(x, y))
                 .map(|(id, _)| *id)
         });
-        if row == self.hover.row {
-            return false;
-        }
-        self.hover = Hover {
-            row,
-            left: self.hover.row,
-            at: Some(Instant::now()),
-        };
-        true
+        std::mem::replace(&mut self.hovered, row) != row
     }
 
-    /// Whether something on it moves of its own just now (a ring ticked, a row opening or folding, × fading, the
-    /// list easing): drawn each frame meanwhile.
+    /// Whether something on it moves of its own just now (a ring ticked, a row opening or folding, the list
+    /// easing): drawn each frame meanwhile.
     pub fn animating(&self, now: Instant) -> bool {
         self.arrivals
             .iter()
@@ -424,9 +450,9 @@ impl RemindersPage {
                 ms < TICK_MS || (tick.on && (LINGER_MS..LINGER_MS + LEAVE_MS).contains(&ms))
             })
             || self
-                .hover
-                .at
-                .is_some_and(|at| since(at, now) < REMOVE_FADE_MS)
+                .deleted
+                .iter()
+                .any(|(.., at)| since(*at, now) < LEAVE_MS)
             || self
                 .reveal
                 .get()
@@ -471,7 +497,9 @@ impl RemindersPage {
             }
         });
         *self.rows.borrow_mut() = if cx.live { boxes } else { Vec::new() };
+        // Once the last one deleted has folded away.
         if self.items.is_empty()
+            && rows.len() == 1
             && let Some(words) = cx.line(self.empty, Style::RemindersEmpty)
         {
             let room = cx.px(EMPTY_TOP) + words.height;
@@ -539,8 +567,17 @@ impl RemindersPage {
             heights.laid = laid;
             heights.of.clear();
         }
-        let mut rows = Vec::with_capacity(self.items.len() + 1);
-        for item in &self.items {
+        // Each, and how far it has folded away since it was deleted.
+        let mut shown: Vec<(&TodoItem, f64)> = self.items.iter().map(|item| (item, 0.0)).collect();
+        // The last one first: each place is from the list as the ones before it had left it.
+        for (place, item, at) in self.deleted.iter().rev() {
+            let folded = ease_out_quad((since(*at, now) / LEAVE_MS).min(1.0));
+            if folded < 1.0 && !cx.still() {
+                shown.insert((*place).min(shown.len()), (item, folded));
+            }
+        }
+        let mut rows = Vec::with_capacity(shown.len() + 1);
+        for (item, folded) in shown {
             let renamed = self.rename.as_ref().is_some_and(|(id, _)| *id == item.id);
             let text = if renamed {
                 line
@@ -560,8 +597,9 @@ impl RemindersPage {
             let content =
                 (text + cx.px(2.0 * TITLE_PADDING)).max(cx.px(REMOVE_ICON + 2.0 * REMOVE_PADDING));
             let natural = least.max(content + cx.px(LINE));
-            let (mut factor, mut opacity) = (1.0, 1.0);
-            if let Some((_, at)) = self.arrivals.iter().find(|(id, _)| *id == item.id) {
+            let (mut factor, mut opacity) = (1.0 - folded, 1.0 - folded);
+            let arrival = self.arrivals.iter().find(|(id, _)| *id == item.id);
+            if let Some((_, at)) = arrival.filter(|_| !cx.still()) {
                 let opened = ease_out_quad((since(*at, now) / ARRIVE_MS).clamp(0.0, 1.0));
                 factor *= opened;
                 opacity *= opened;
@@ -573,6 +611,7 @@ impl RemindersPage {
             }
             rows.push(Row {
                 item: Some(item),
+                deleted: folded > 0.0,
                 text,
                 natural,
                 height: natural * factor,
@@ -587,6 +626,7 @@ impl RemindersPage {
         let natural = cx.px(ROW).max(line) + note;
         rows.push(Row {
             item: None,
+            deleted: false,
             text: line,
             natural,
             height: natural,
@@ -611,6 +651,7 @@ impl RemindersPage {
     fn draw_row(&self, cx: &Cx, row: &Row, list: Rect, y: f64, boxes: &mut Vec<(u64, Rect)>) {
         let cx = &Cx {
             alpha: cx.alpha * row.opacity,
+            live: cx.live && !row.deleted,
             ..*cx
         };
         let ring = Rect::new(list.x, y + cx.px(RING_TOP), cx.px(RING), cx.px(RING));
@@ -660,12 +701,14 @@ impl RemindersPage {
             let lit = cx.hover(ring, super::HOVER_RING);
             let (rest, under) = if cx.glass { (0.46, 0.7) } else { (0.32, 0.6) };
             let border = rest + (under - rest) * lit;
-            draw_ring(
-                cx,
-                ring,
-                mix(([1.0; 3], border), (ORANGE, 1.0), part(RING_PART)),
-                part(DOT_PART),
-            );
+            cx.pressed(ring, ring.w, || {
+                draw_ring(
+                    cx,
+                    ring,
+                    mix(([1.0; 3], border), (orange(cx.glass), 1.0), part(RING_PART)),
+                    part(DOT_PART),
+                );
+            });
             target_in(cx, ring, list, Action::Reminders(Ask::Tick(item.id)));
             // The title, in the middle of the row above its hairline.
             let content = row.natural - cx.px(LINE);
@@ -714,13 +757,17 @@ impl RemindersPage {
                 size,
                 size,
             );
-            let shown = self.remove_shown(item.id, cx.now);
+            let shown = cx.light(
+                (-9, item.id as i64, 0, 0),
+                cx.hovered(clip_rect(whole, list)),
+                super::HOVER,
+                crate::motion::Curve::OutQuad,
+            );
             if shown > 0.0 {
                 let dim = Cx {
                     alpha: cx.alpha * shown,
                     ..*cx
                 };
-                let hover = cx.hovered(remove);
                 let lit = cx.hover(remove, super::HOVER);
                 if lit > 0.0 {
                     dim.pill(
@@ -729,20 +776,9 @@ impl RemindersPage {
                         dim.white(if cx.glass { 0.16 } else { 0.1 } * lit),
                     );
                 }
-                let icon = cx.px(REMOVE_ICON);
-                dim.icon(
-                    "isle-close-symbolic",
-                    remove.x + (size - icon) / 2.0,
-                    remove.y + (size - icon) / 2.0,
-                    icon,
-                    if hover {
-                        1.0
-                    } else if cx.glass {
-                        0.67
-                    } else {
-                        0.5
-                    },
-                );
+                let rest = if cx.glass { 0.67 } else { 0.5 };
+                let ink = rest + (1.0 - rest) * lit;
+                dim.button_icon(remove, "isle-close-symbolic", cx.px(REMOVE_ICON), ink);
             }
             target_in(cx, remove, list, Action::Reminders(Ask::Remove(item.id)));
             // The hairline, from the title to the row's end.
@@ -757,22 +793,6 @@ impl RemindersPage {
                 cx.white(if cx.glass { 0.16 } else { 0.1 }),
             );
         });
-    }
-
-    /// How far a reminder's × has faded in: in on the row under the pointer, out on the one it left.
-    fn remove_shown(&self, id: u64, now: Instant) -> f64 {
-        let p = self
-            .hover
-            .at
-            .map(|at| ease_out_quad((since(at, now) / REMOVE_FADE_MS).clamp(0.0, 1.0)))
-            .unwrap_or(1.0);
-        if self.hover.row == Some(id) {
-            p
-        } else if self.hover.left == Some(id) {
-            1.0 - p
-        } else {
-            0.0
-        }
     }
 }
 
@@ -822,7 +842,7 @@ fn draw_ring(cx: &Cx, rect: Rect, (rgb, opacity): ([f64; 3], f64), dot: f64) {
             x,
             y,
             cx.px(DOT) / 2.0 * dot,
-            cx.rgba(ORANGE, 1.0),
+            cx.rgba(orange(cx.glass), 1.0),
         );
     }
 }

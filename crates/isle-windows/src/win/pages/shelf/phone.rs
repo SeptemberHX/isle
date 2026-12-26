@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! The Shelf's Phone tab while sharing with a phone (gnome-extension/src/pages/phone.js): the QR code beside it, what
-//! to do with it, the phones that ask to connect (Allow or Deny here too), those let in, and what to know about the
-//! network; at its foot, how to get through Windows Firewall until a phone has, else the link to send another way.
-
 use std::time::{Duration, Instant};
 
 use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
@@ -537,15 +533,7 @@ impl PhoneView {
             (false, true) => cx.rgba([0.227, 0.227, 0.235], 1.0),
         });
         cx.pill(remove, size / 2.0, fill);
-        let icon = cx.px(REMOVE_ICON);
-        let (mx, my) = remove.middle();
-        cx.icon(
-            "isle-close-symbolic",
-            mx - icon / 2.0,
-            my - icon / 2.0,
-            icon,
-            1.0,
-        );
+        cx.button_icon(remove, "isle-close-symbolic", cx.px(REMOVE_ICON), 1.0);
         cx.target(
             remove,
             Action::Shelf(Ask::Phone(PhoneAsk::Remove(phone.id.clone()))),
@@ -629,11 +617,6 @@ pub(super) fn pill_button(cx: &Cx, rect: Rect, word: &str, white: bool) {
     };
     cx.pill(rect, rect.h / 2.0, fill);
     if let Some(label) = cx.line(word, Style::Small) {
-        let _ = label.draw(
-            cx.context,
-            rect.x + (rect.w - label.width) / 2.0,
-            rect.y + (rect.h - label.height) / 2.0,
-            ink,
-        );
+        cx.button_word(rect, &label, ink);
     }
 }

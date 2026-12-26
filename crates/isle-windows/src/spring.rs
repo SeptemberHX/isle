@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! Damped springs, as the GNOME island's (gnome-extension/src/spring.js): every animation of the island is one,
-//! so it can be retargeted mid-flight, keeps its velocity, and never jolts.
-
 /// Stiffness and damping.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Config {
@@ -11,7 +8,9 @@ pub struct Config {
     pub damping: f64,
 }
 
-/// The island's size: about 3.5% overshoot, its peak at about 0.37 s, at rest by about 0.57 s.
+/// A spring that overshoots (about 3.5%, its peak at about 0.37 s): the island's size once, now only what the
+/// tests hold the spring's sums to. The island goes straight to its size (GENTLE).
+#[cfg(test)]
 pub const ISLAND: Config = Config {
     stiffness: 155.0,
     damping: 18.0,
@@ -22,6 +21,15 @@ pub const GENTLE: Config = Config {
     damping: 25.0,
 };
 
+/// GENTLE `pace` times as fast: the same curve played faster or slower (stiffness by the pace's square, damping by
+/// the pace), so it never overshoots at any pace.
+pub fn gentle(pace: f64) -> Config {
+    Config {
+        stiffness: GENTLE.stiffness * pace * pace,
+        damping: GENTLE.damping * pace,
+    }
+}
+
 const MAX_STEP: f64 = 1.0 / 240.0;
 const MAX_FRAME: f64 = 0.25;
 /// At rest within a quarter pixel and slower than 2 px/s: closer is invisible.
@@ -29,8 +37,7 @@ const REST_DISTANCE: f64 = 0.25;
 const REST_SPEED: f64 = 2.0;
 
 /// How long a frame steps the springs by: the time since the frame before while frames come one after another
-/// (spring.js's SpringDriver steps by the real time, and a new target mid-flight keeps its clock), a 60 Hz frame for
-/// the first after a rest (none before it, or none for longer than MAX_FRAME).
+/// (spring.js's SpringDriver steps by the real time, and a new target mid-flight keeps its clock).
 pub fn frame_step(since_last: Option<f64>) -> f64 {
     since_last
         .filter(|&gap| (0.0..=MAX_FRAME).contains(&gap))
@@ -62,6 +69,15 @@ impl Spring {
     pub fn set_target(&mut self, target: f64) {
         if target.is_finite() {
             self.target = target;
+        }
+    }
+
+    /// At `config`'s pace from here on: one on its way goes on along the same curve, so its velocity is that much
+    /// faster or slower too (a fast one's kept by a slow spring would carry it past its target).
+    pub fn set_pace(&mut self, config: Config) {
+        if config != self.config {
+            self.velocity *= config.damping / self.config.damping;
+            self.config = config;
         }
     }
 
@@ -97,6 +113,41 @@ impl Spring {
     }
 }
 
+/// A burst of light (spring.js's `Surge`): it rises fast to the strength it was kicked with, then sinks slowly.
+/// Stepped by its owner's frames; at rest it is 0.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Surge {
+    kick: f64,
+    pub value: f64,
+}
+
+/// How fast (per second) a burst rises and sinks.
+const SURGE_ATTACK: f64 = 16.0;
+const SURGE_RELEASE: f64 = 2.6;
+
+impl Surge {
+    /// Starts a burst `strength` (0..1) high, never lower than one still rising.
+    pub fn kick(&mut self, strength: f64) {
+        self.kick = self.kick.max(strength.clamp(0.0, 1.0));
+    }
+
+    /// Puts it out at once.
+    pub fn reset(&mut self) {
+        *self = Self::default();
+    }
+
+    /// Advances by `dt` seconds; returns its value (0..1).
+    pub fn step(&mut self, dt: f64) -> f64 {
+        let seconds = dt.clamp(0.0, MAX_FRAME);
+        self.value += (self.kick - self.value) * (1.0 - (-seconds * SURGE_ATTACK).exp());
+        self.kick *= (-seconds * SURGE_RELEASE).exp();
+        if self.kick < 0.002 && self.value < 0.002 {
+            self.reset();
+        }
+        self.value
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,6 +173,49 @@ mod tests {
         for _ in 0..120 {
             spring.step(1.0 / 60.0);
             assert!(spring.value <= 10.0 + 1e-9);
+        }
+    }
+
+    /// How long a spring at `config` takes to within 1% of its way (s), checked on every frame to only ever come
+    /// closer.
+    fn time_to_99(config: Config) -> f64 {
+        let mut spring = Spring::new(0.0, config);
+        spring.set_target(500.0);
+        let (mut t, mut last, mut reached) = (0.0, 0.0, None);
+        while !spring.step(1.0 / 240.0) {
+            t += 1.0 / 240.0;
+            assert!(spring.value >= last && spring.value <= 500.0, "at {t} s");
+            last = spring.value;
+            reached = reached.or((last >= 495.0).then_some(t));
+        }
+        reached.unwrap()
+    }
+
+    #[test]
+    fn at_any_speed_the_island_goes_straight_there_in_the_time_said() {
+        assert_eq!(gentle(1.0), GENTLE);
+        let usual = time_to_99(GENTLE);
+        assert!((0.52..=0.56).contains(&usual), "{usual} s");
+        for ms in [250.0, 550.0, 1000.0] {
+            let time = time_to_99(gentle(550.0 / ms));
+            assert!((time / usual - ms / 550.0).abs() < 0.03, "{ms}: {time} s");
+        }
+    }
+
+    #[test]
+    fn a_new_speed_on_the_way_never_carries_it_past() {
+        for (before, after) in [(2.2, 0.55), (0.55, 2.2)] {
+            let mut spring = Spring::new(0.0, gentle(before));
+            spring.set_target(500.0);
+            for _ in 0..8 {
+                spring.step(1.0 / 60.0);
+            }
+            spring.set_pace(gentle(after));
+            let mut last = spring.value;
+            while !spring.step(1.0 / 60.0) {
+                assert!(spring.value >= last && spring.value <= 500.0);
+                last = spring.value;
+            }
         }
     }
 
@@ -156,5 +250,24 @@ mod tests {
             assert!(spring.step(1.0 / 60.0) && spring.value == 10.0);
             assert!(Spring::new(wrong, ISLAND).value.is_finite());
         }
+    }
+
+    #[test]
+    fn a_surge_rises_fast_sinks_slowly_and_rests_at_nothing() {
+        let mut surge = Surge::default();
+        surge.kick(1.0);
+        for _ in 0..9 {
+            surge.step(1.0 / 60.0);
+        }
+        let peak = surge.value;
+        assert!(peak > 0.5 && peak <= 1.0, "{peak}");
+        for _ in 0..60 {
+            surge.step(1.0 / 60.0);
+        }
+        assert!(surge.value < peak / 2.0 && surge.value > 0.0);
+        for _ in 0..240 {
+            surge.step(1.0 / 60.0);
+        }
+        assert_eq!(surge, Surge::default());
     }
 }

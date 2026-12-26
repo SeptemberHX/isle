@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! What the privacy dots show, as Windows keeps it: each app that uses the camera or the microphone has its last
-//! use's start and stop recorded under the user's consent store (Settings → Privacy & security shows the same
-//! record as "Recent activity"), its stop 0 while it is in use. A thread of its own waits on Windows to say that
-//! record changed (no polling), reads it again, and tells the island when a dot comes or goes.
-
 use std::sync::{Arc, Mutex};
 
 use windows::Win32::Foundation::{
@@ -33,10 +28,16 @@ const MICROPHONE: PCWSTR = w!(
 /// Windows writes a use's start and stop as several values in a row: read once they have settled.
 const SETTLE_MS: u64 = 60;
 
+/// The apps using the microphone, each by its key and whether a program's.
+type Users = Arc<Mutex<Vec<(String, bool)>>>;
+
 /// The watch, until Isle closes.
 pub struct Privacy {
     /// What is in use, as last read.
     pub now: Arc<Mutex<Dots>>,
+    /// The apps using the microphone, as last read: each by its key in Windows' record and whether that is a
+    /// program's (under "NonPackaged").
+    microphone: Users,
     /// Set to end the watch.
     stop: Option<isize>,
 }
@@ -45,11 +46,12 @@ impl Privacy {
     /// Starts watching; each change that moves a dot posts `message` with `wparam` to the island's window.
     pub fn start(hwnd: HWND, message: u32, wparam: usize) -> Self {
         let now = Arc::new(Mutex::new(Dots::default()));
+        let microphone = Arc::new(Mutex::new(Vec::new()));
         let stop = unsafe { CreateEventW(None, true, false, PCWSTR::null()) }
             .ok()
             .map(|event| event.0 as isize);
         if let Some(stop) = stop {
-            let shared = now.clone();
+            let shared = (now.clone(), microphone.clone());
             let window = hwnd.0 as isize;
             let started = std::thread::Builder::new()
                 .name("isle-privacy".into())
@@ -58,15 +60,31 @@ impl Privacy {
                 unsafe {
                     let _ = CloseHandle(HANDLE(stop as *mut _));
                 }
-                return Self { now, stop: None };
+                return Self {
+                    now,
+                    microphone,
+                    stop: None,
+                };
             }
         }
-        Self { now, stop }
+        Self {
+            now,
+            microphone,
+            stop,
+        }
     }
 
     /// What is in use now.
     pub fn now(&self) -> Dots {
         self.now.lock().map(|dots| *dots).unwrap_or_default()
+    }
+
+    /// The apps using the microphone now (`microphone`'s).
+    pub fn microphone_apps(&self) -> Vec<(String, bool)> {
+        self.microphone
+            .lock()
+            .map(|apps| apps.clone())
+            .unwrap_or_default()
     }
 }
 
@@ -82,7 +100,13 @@ impl Drop for Privacy {
 
 /// Reads the record, then waits for it to change, until `stop`. Without either key (an older Windows, or one
 /// that never let an app at the camera or microphone) there is nothing to read: no dot.
-fn watch(window: isize, message: u32, wparam: usize, stop: isize, shared: &Mutex<Dots>) {
+fn watch(
+    window: isize,
+    message: u32,
+    wparam: usize,
+    stop: isize,
+    (shared, microphone): &(Arc<Mutex<Dots>>, Users),
+) {
     let keys = [CAMERA, MICROPHONE].map(|path| {
         let mut key = HKEY::default();
         let opened = unsafe { RegOpenKeyExW(HKEY_CURRENT_USER, path, None, KEY_READ, &mut key) };
@@ -108,17 +132,24 @@ fn watch(window: isize, message: u32, wparam: usize, stop: isize, shared: &Mutex
                 } == ERROR_SUCCESS;
             }
         }
+        let users = keys[1].map(users).unwrap_or_default();
         let read = Dots {
-            camera: keys[0].is_some_and(any_in_use),
-            microphone: keys[1].is_some_and(any_in_use),
+            camera: keys[0].is_some_and(|key| !users_of(key, true).is_empty()),
+            microphone: !users.is_empty(),
         };
-        let changed = match shared.lock() {
+        let mut changed = match shared.lock() {
             Ok(mut now) if *now != read => {
                 *now = read;
                 true
             }
             _ => false,
         };
+        if let Ok(mut apps) = microphone.lock()
+            && *apps != users
+        {
+            *apps = users;
+            changed = true;
+        }
         if changed {
             unsafe {
                 let _ = PostMessageW(
@@ -157,27 +188,39 @@ fn watch(window: isize, message: u32, wparam: usize, stop: isize, shared: &Mutex
     }
 }
 
-/// Whether any app under `key` (or under its "NonPackaged") is using it now.
-fn any_in_use(key: HKEY) -> bool {
-    let mut found = false;
+/// The apps under `key` (and under its "NonPackaged") using it now, each with whether it is a program's.
+fn users(key: HKEY) -> Vec<(String, bool)> {
+    users_of(key, false)
+}
+
+/// Those apps; only whether there is one when `any` (the rest not read).
+fn users_of(key: HKEY, any: bool) -> Vec<(String, bool)> {
+    let mut found = Vec::new();
     for name in subkeys(key) {
         if name.eq_ignore_ascii_case("NonPackaged") {
             let mut desktop = HKEY::default();
             let path = HSTRING::from(name.as_str());
             if unsafe { RegOpenKeyExW(key, &path, None, KEY_READ, &mut desktop) } == ERROR_SUCCESS {
-                found = subkeys(desktop).iter().any(|app| app_in_use(desktop, app));
+                for app in subkeys(desktop) {
+                    if app_in_use(desktop, &app) {
+                        found.push((app, true));
+                        if any {
+                            break;
+                        }
+                    }
+                }
                 unsafe {
                     let _ = RegCloseKey(desktop);
                 }
             }
-        } else {
-            found = app_in_use(key, &name);
+        } else if app_in_use(key, &name) {
+            found.push((name, false));
         }
-        if found {
-            return true;
+        if any && !found.is_empty() {
+            break;
         }
     }
-    false
+    found
 }
 
 /// The names of `key`'s subkeys.
@@ -230,9 +273,8 @@ fn app_in_use(key: HKEY, name: &str) -> bool {
     in_use(read(w!("LastUsedTimeStart")), read(w!("LastUsedTimeStop")))
 }
 
-/// Leaves `window` out of screenshots, recordings and shared screens (`hide`), or lets it show in them again:
-/// Windows' own display affinity, which the compositor honours for every way of capturing the screen. Windows tells
-/// no app that its screen is being shared, so this is the user's to switch (Settings), not Isle's to guess.
+/// Leaves `window` out of screenshots, recordings and shared screens (`hide`), or lets it show in them again: Windows'
+/// own display affinity, which the compositor honours for every way of capturing the screen.
 pub fn hide_from_capture(window: HWND, hide: bool) {
     use windows::Win32::UI::WindowsAndMessaging::{
         SetWindowDisplayAffinity, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,

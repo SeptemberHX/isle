@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// Now playing: cover on the left; title, artist, scrubber and controls beside it.
-// With lyrics on, a wider island with synced lyrics on the right. See docs/product-spec.md, section 5.
-
 import Clutter from 'gi://Clutter';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import {CavaSource, cavaInstalled} from '../cava.js';
+import {CavaSource} from '../cava.js';
 import {vividColorOfFile} from '../colors.js';
-import {VERTICAL, iconSize, onUiScale, px} from '../compat.js';
+import {VERTICAL, iconSize, onUiScale, px, uiScale} from '../compat.js';
 import {EXPANDED_WIDTH, LARGE_WIDTH, PAGE_HEIGHT} from '../expanded.js';
 import * as Format from '../format.js';
+import {SIZES, cardWidths} from '../homeRules.js';
 import {_} from '../i18n.js';
 import * as Playback from '../playback.js';
-import {Art, Bars, Slider, fence, icon, iconButton, label, ownIcon, restsAt, setButtonIcon, setEnabled, smallCover, coverKey, underGear} from '../widgets.js';
+import {Art, Bars, Slider, fence, icon, iconButton, label, memoByFile, ownIcon, pressable, restsAt, setButtonIcon,
+    setEnabled, smallCover, coverKey, coversAreShown, swapIcon, underGear} from '../widgets.js';
 import {LyricsPane} from './lyrics.js';
 import {Page} from './page.js';
 
@@ -52,6 +52,33 @@ class LyricsWidthLayout extends Clutter.LayoutManager {
     }
 });
 
+/** How much a cover may be enlarged to fill Home's music card (its 256 px copy, see `smallCover`, on the display's
+ * pixels): past it a banner looks soft. */
+const BANNER_ZOOM = 2.25;
+/** The open page's padding above its contents (`.isle-page`): a card is the page's height less it. */
+const PAGE_TOP = 6;
+
+/** A cover's size, read from its file's header: `[width, height]`, or null. */
+const coverSize = memoByFile(path => {
+    const [format, width, height] = GdkPixbuf.Pixbuf.get_file_info(path);
+    return format && width && height ? [width, height] : null;
+});
+
+/** Whether the cover at `path` fills Home's music card (`large` on Settings' Large) cleanly: its copy enlarged at
+ * most BANNER_ZOOM to cover the card (cropped to fill, as Art draws it). A tall or tiny cover would not. */
+function fillsCard(path, large) {
+    const size = path ? coverSize(path) : null;
+    if (!size)
+        return false;
+    const [width, height] = size;
+    // The copy keeps within 256 px a side, never larger than the cover.
+    const fit = Math.min(1, 256 / Math.max(width, height));
+    const {page} = large ? SIZES.large : SIZES.standard;
+    const [, music] = cardWidths('music', large);
+    const scale = uiScale();
+    return Math.max(music * scale / (width * fit), (page - PAGE_TOP) * scale / (height * fit)) <= BANNER_ZOOM;
+}
+
 /** The music page: the player, with lyrics or volume and outputs as its other modes. */
 export const MediaPage = GObject.registerClass({
     Signals: {
@@ -71,10 +98,12 @@ export const MediaPage = GObject.registerClass({
         this._settings = settings;
         // The seekbar's wave (#78): cava's levels to every scrubber; null puts back the plain line.
         this._cava = new CavaSource(levels => this._scrubbers.forEach(scrubber => (scrubber.levels = levels)));
-        this._waveSetting = settings.connect('changed::seekbar-wave', () => {
-            this._syncWaveLook();
-            this._syncWave();
-        });
+        this._waveSetting = settings.connect('changed::seekbar-wave', () => this._syncWave());
+        // After Isle's own handler has shown or hidden the covers.
+        this._coversSetting = settings.connect('changed::album-covers', () => Promise.resolve().then(() => {
+            if (!this._destroyed)
+                this._updateTint(coversAreShown() ? this.daemon.state.nowPlaying?.art_path ?? '' : '');
+        }));
         /** 'player', 'lyrics' or 'audio' (volume and outputs). */
         this._mode = 'player';
         /** The lyrics' pin (#62): the island stays open on them with the pointer away; see `holdsOpen`. */
@@ -92,6 +121,9 @@ export const MediaPage = GObject.registerClass({
         this._scrubbers = [];
         this._playButtons = [];
         this._transports = [];
+        /** The Home page's music card, once asked for (see `homeCard`), and whether Home shows it now. */
+        this._card = null;
+        this._homeShown = false;
 
         this._player = this._buildPlayer();
         this._lyricsLayout = this._buildLyricsLayout();
@@ -100,7 +132,6 @@ export const MediaPage = GObject.registerClass({
         for (const child of [this._player, this._lyricsLayout, this._audioLayout, this._empty])
             this.add_child(child);
         fence(this);
-        this._syncWaveLook();
 
         this.watch(['nowPlaying', 'lyrics'], () => this._update());
         // Left out of the island, it follows the songs again once it is back.
@@ -266,8 +297,8 @@ export const MediaPage = GObject.registerClass({
         const modes = new St.BoxLayout({style_class: 'isle-player-modes', y_align: Clutter.ActorAlign.START});
         // With more than one player running: switch to the next, shown by its app's icon.
         this._playerIcon = new St.Icon({icon_size: iconSize(16)});
-        this._playerSwitch = new St.Button({style_class: 'isle-button isle-button-flat isle-player-switch', child: this._playerIcon,
-            can_focus: true, visible: false});
+        this._playerSwitch = pressable(new St.Button({style_class: 'isle-button isle-button-flat isle-player-switch',
+            child: this._playerIcon, can_focus: true, visible: false}));
         this._playerSwitch.connect('clicked', () => {
             if (this._nextPlayer)
                 this.daemon.call('media', 'Choose', this._nextPlayer.name);
@@ -305,8 +336,7 @@ export const MediaPage = GObject.registerClass({
         this._lyricsBars.add_style_class_name('isle-side-bars');
         texts.add_child(this._lyricsBars);
         // The lyrics' pin, right of the title, small so the title keeps most of the line (it is cut short only just
-        // before it). Off until pressed: the open island covers the top of the windows below it, so it never stays
-        // by itself.
+        // before it).
         this._pin = iconButton('isle-pin', 'isle-button-flat isle-mode-toggle isle-lyrics-pin', () => (this.pinned = !this._pinned),
             {size: 13, accessibleName: _('Keep the lyrics open')});
         this._pin.set({x_expand: false, y_align: Clutter.ActorAlign.CENTER});
@@ -503,7 +533,9 @@ export const MediaPage = GObject.registerClass({
         if (this.hidden)
             return;
         const {nowPlaying} = this.daemon.state;
-        if (!this._syncMode())
+        const hasTrack = this._syncMode();
+        this._syncCard();
+        if (!hasTrack)
             return;
         // A new song changes the layouts not shown too: they are laid out ahead (see `Page.markCold`).
         const track = [nowPlaying.title, nowPlaying.artist, nowPlaying.album, nowPlaying.identity, nowPlaying.art_path].join('\u001f');
@@ -518,8 +550,9 @@ export const MediaPage = GObject.registerClass({
         playerArtist.text = [nowPlaying.artist, nowPlaying.album].filter(Boolean).join(' — ') || nowPlaying.identity;
         sideArtist.text = nowPlaying.artist || nowPlaying.identity;
         for (const art of this._arts)
-            art.setPath(nowPlaying.art_path);
-        this._updateTint(nowPlaying.art_path);
+            art.setPath(nowPlaying.art_path, art !== this._card?.banner && art !== this._card?.small);
+        // The lyrics take no colour from a cover that is not shown (#140).
+        this._updateTint(coversAreShown() ? nowPlaying.art_path : '');
 
         const playIcon = nowPlaying.status === 'Playing' ? 'isle-pause-symbolic' : 'isle-play-symbolic';
         this._dismiss.visible = nowPlaying.status !== 'Playing';
@@ -549,7 +582,7 @@ export const MediaPage = GObject.registerClass({
         this._playerSwitch.visible = Boolean(this._nextPlayer);
         if (!this._nextPlayer)
             return;
-        this._playerIcon.gicon = Playback.playerApp(this._nextPlayer)?.get_icon() ?? icon('isle-music');
+        swapIcon(this._playerIcon, Playback.playerApp(this._nextPlayer)?.get_icon() ?? icon('isle-music'));
         this._playerSwitch.accessible_name = _('Switch to {player}', {player: this._nextPlayer.identity});
     }
 
@@ -566,7 +599,9 @@ export const MediaPage = GObject.registerClass({
     /** Mute icon, slider and percentage, from the default output. */
     _updateVolume() {
         const audio = this._audio;
-        setButtonIcon(this._muteButton, audio.iconName);
+        // Muted or not is another icon; a wave more or less is the same one, louder.
+        setButtonIcon(this._muteButton, audio.iconName, {still: audio.muted === this._muted});
+        this._muted = audio.muted;
         this._volumeSlider.value = audio.muted ? 0 : audio.volume;
         this._volumeText.text = audio.muted ? _('Muted') : `${Math.round(audio.volume * 100)}%`;
     }
@@ -593,13 +628,13 @@ export const MediaPage = GObject.registerClass({
             const check = new St.Icon({gicon: icon('isle-check-symbolic'), icon_size: iconSize(14), opacity: output.active ? 255 : 0, y_align: Clutter.ActorAlign.CENTER});
             row.add_child(check);
 
-            const button = new St.Button({
+            const button = pressable(new St.Button({
                 style_class: `isle-output-button${output.active ? ' active' : ''}`,
                 child: row,
                 x_expand: true,
                 x_align: Clutter.ActorAlign.FILL,
                 can_focus: true,
-            });
+            }), {dims: true});
             button.connect('clicked', () => audio.activate(output.id));
             this._outputList.add_child(button);
         }
@@ -631,16 +666,119 @@ export const MediaPage = GObject.registerClass({
             return;
         const position = Playback.positionMs(nowPlaying);
         const length = Playback.lengthMs(nowPlaying);
-        const elapsed = Format.duration(position);
-        // A minus sign, not a hyphen.
-        const remaining = length > 0 ? `\u2212${Format.duration(length - position)}` : '';
+        const [elapsed, remaining] = Format.songTimes(position, length);
         this._elapsed.forEach(text => (text.text = elapsed));
         this._remaining.forEach(text => (text.text = remaining));
         for (const scrubber of this._scrubbers)
             scrubber.value = length > 0 ? position / length : 0;
 
-        if (this.active && Playback.isPlaying(nowPlaying))
-            this.later('progress', PROGRESS_REFRESH_MS, () => this._tickProgress());
+        // Just after the shown second turns, if that comes before the scrubber's next step: the player's second.
+        if ((this.active || this._homeShown) && Playback.isPlaying(nowPlaying)) {
+            const turn = Playback.msUntilSecondTurns(nowPlaying) ?? Infinity;
+            this.later('progress', Math.min(PROGRESS_REFRESH_MS, Math.ceil(turn) + 2), () => this._tickProgress());
+        }
+    }
+
+    // The Home page's card: the cover as a banner under a thin shade, the small cover with the artist and album, the title
+    // over the seekbar, and the controls; its parts are this page's (`_progress`, `_transport`), kept with the rest.
+
+    /** The music card (built the first time it is asked for); `setSize` gives it its room. */
+    homeCard() {
+        if (this._card)
+            return this._card.frame;
+        const frame = new St.Widget({layout_manager: new Clutter.BinLayout(), style_class: 'isle-home-music',
+            x_expand: true, y_expand: true});
+        // As large as the card, whatever its size asks: a banner cropped to fill it.
+        const banner = new Art({size: 24, radius: 12});
+        banner.set({x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.FILL, y_align: Clutter.ActorAlign.FILL});
+        banner.connect('shown', () => this._syncCard());
+        this._arts.push(banner);
+
+        // Even over the whole cover (see .isle-home-music-shade); Isle for Windows draws the same.
+        const shade = new St.Widget({style_class: 'isle-home-music-shade', x_expand: true, y_expand: true});
+
+        const player = new St.BoxLayout({...VERTICAL, style_class: 'isle-home-music-player', x_expand: true, y_expand: true});
+        const head = new St.BoxLayout({style_class: 'isle-home-music-caption'});
+        const small = new Art({size: 28, radius: 7});
+        small.connect('shown', () => this._syncCard());
+        small.y_align = Clutter.ActorAlign.START;
+        this._arts.push(small);
+        head.add_child(small);
+        const fallback = new St.Icon({icon_size: iconSize(24), y_align: Clutter.ActorAlign.CENTER});
+        head.add_child(fallback);
+        const names = new St.BoxLayout({...VERTICAL, x_expand: true, style_class: 'isle-home-music-names'});
+        const artist = label('', 'isle-home-music-artist');
+        const album = label('', 'isle-home-music-album');
+        for (const text of [artist, album]) {
+            text.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+            names.add_child(text);
+        }
+        head.add_child(names);
+        player.add_child(head);
+        player.add_child(new St.Widget({y_expand: true}));
+        const title = label('', 'isle-home-music-title');
+        title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        player.add_child(title);
+        player.add_child(this._progress());
+        player.add_child(new St.Widget({y_expand: true}));
+        const transport = this._transport();
+        transport.x_align = Clutter.ActorAlign.CENTER;
+        transport.add_style_class_name('isle-home-music-transport');
+        player.add_child(transport);
+
+        for (const child of [banner, shade, player])
+            frame.add_child(child);
+        this._card = {frame, banner, small, fallback, shade, artist, album, title};
+        // Home goes first as Isle stops: what the card held is no longer updated.
+        frame.connect('destroy', () => {
+            for (const list of [this._arts, this._elapsed, this._remaining, this._scrubbers, this._playButtons])
+                list.splice(0, list.length, ...list.filter(actor => !frame.contains(actor)));
+            this._transports = this._transports.filter(({play}) => !frame.contains(play));
+            this._card = null;
+        });
+        this._update();
+        this._syncCard();
+        return frame;
+    }
+
+    /** Whether Home shows the card: the seekbar moves and isled reads the player's position meanwhile, as for this
+     * page (see `_syncWatching`); never both at once, as only one page shows. */
+    set homeShown(shown) {
+        if (shown === this._homeShown)
+            return;
+        this._homeShown = shown;
+        this._syncWatching();
+        if (shown)
+            this._update();
+        else if (!this.active)
+            this.cancel('progress');
+    }
+
+    /** Home leaves the entire card out when there is no song. */
+    _syncCard() {
+        const card = this._card;
+        if (!card)
+            return;
+        const nowPlaying = this.daemon.state.nowPlaying;
+        const hasTrack = Playback.hasTrack(nowPlaying);
+        if (hasTrack) {
+            card.title.text = nowPlaying.title;
+            card.artist.text = nowPlaying.artist || nowPlaying.identity;
+            card.album.text = nowPlaying.album || (nowPlaying.artist ? nowPlaying.identity : '');
+            card.album.visible = card.album.text !== '';
+            card.small.visible = card.small.showsCover || card.small.showsIcon;
+            card.fallback.visible = !card.small.visible;
+            if (card.fallback.visible)
+                card.fallback.gicon = Playback.playerApp(nowPlaying)?.get_icon() ?? icon('isle-music');
+        }
+        // A cover fills the card, one large enough to fill it cleanly; a small one, a logo, the placeholder or none
+        // leaves it plain, the cover in its corner.
+        const cover = hasTrack && card.banner.showsCover && fillsCard(nowPlaying.art_path, this.pageHeight > PAGE_HEIGHT);
+        card.banner.visible = card.shade.visible = cover;
+        if (cover)
+            card.frame.add_style_class_name('cover');
+        else
+            card.frame.remove_style_class_name('cover');
     }
 
     /** The bars by the title dance while the song plays and the page is open. */
@@ -651,18 +789,6 @@ export const MediaPage = GObject.registerClass({
         if (!restsAt(this._lyricsBars, 'opacity', opacity))
             this._lyricsBars.ease({opacity, duration: 200});
         this._syncWave();
-    }
-
-    /** With the wave on (and cava there to move it), the seekbar is white throughout, as the wave is: also before
-     * cava's first frame and while paused, when it is the plain line, which otherwise takes the accent colour. */
-    _syncWaveLook() {
-        const white = this._settings.get_boolean('seekbar-wave') && cavaInstalled();
-        for (const scrubber of this._scrubbers) {
-            if (white)
-                scrubber.add_style_class_name('isle-slider-white');
-            else
-                scrubber.remove_style_class_name('isle-slider-white');
-        }
     }
 
     /** Cava runs for the seekbar's wave only while Settings want it, the page is open on the player or the lyrics,
@@ -697,7 +823,7 @@ export const MediaPage = GObject.registerClass({
      * while closed, so a closed island costs nothing. `again` tells isled even if unchanged. */
     _syncWatching({again = false} = {}) {
         this._syncWave();
-        const watching = this.active && this._mode !== 'audio' && !this._destroyed;
+        const watching = ((this.active && this._mode !== 'audio') || this._homeShown) && !this._destroyed;
         if (watching === Boolean(this._watching) && !again)
             return;
         this._watching = watching;
@@ -708,6 +834,7 @@ export const MediaPage = GObject.registerClass({
     /** Stops listening to the audio outputs, and isled reading the player. */
     _onDestroy() {
         this._settings.disconnect(this._waveSetting);
+        this._settings.disconnect(this._coversSetting);
         this._cava.destroy();
         this._audioIds.forEach(id => this._audio.disconnect(id));
         if (this._watching)

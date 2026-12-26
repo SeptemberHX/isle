@@ -1,53 +1,58 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-// The resting island: the clock, a moon before it in Do Not Disturb, between one sign on each side. Left: the first
-// live activity (recording, call, music, the timer's ring). Right: a warning, a call's muted microphone, the next
-// activity's sign, or what goes with the first (the song's bars); then the privacy dots. It is as wide as what it
-// shows: both sides as wide as the wider, each sign as far in from its end as from the top and bottom.
-
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
+import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 
 import {paletteFor} from './bot.js';
 import {BotIcon} from './botIcon.js';
-import {cssLength, iconSize, onUiScale, px, uiScale} from './compat.js';
+import {cssLength, displayScale, iconSize, onUiScale, px, uiScale} from './compat.js';
+import {fitSigns} from './barRules.js';
 import * as Format from './format.js';
 import {_} from './i18n.js';
 import * as Palette from './palette.js';
+import * as Cava from './cava.js';
+import {listener} from './cavaCore.js';
 import * as Playback from './playback.js';
 import * as Theme from './theme.js';
 import {watchClock} from './wallClock.js';
 import {leftOf} from './timerRules.js';
+import {LOW_BATTERY} from './batteryRules.js';
 import {Companion} from './companion.js';
 import {degrees, iconName, isStale} from './weather.js';
-import {Art, Bars, LOW_BATTERY, PrivacyDots, RecordingDot, Ring, icon, restsAt, slideBy} from './widgets.js';
+import {Art, Bars, PrivacyDots, RecordingDot, Ring, icon, restsAt, slideBy} from './widgets.js';
 
-/** Sizes hanging below the top bar, and inside it with smaller text, in CSS pixels. `clock` is the
- * island with nothing beside the clock, and the least it gets beside an activity. */
+/** Sizes hanging below the top bar, and inside it with smaller text, in CSS pixels. `clock` is the island with
+ * nothing beside the clock. Every sign is the height of the line of the time beside it (17 px type), on its centre
+ * line: the ring and the cover `art`, the bars as wide; an icon's ink (the bell, a call's phone) fills less of its
+ * box, as a symbol's does. */
 const SIZES = {
-    hanging: {clock: 152, art: 24, artRadius: 6, ring: 20, bars: 16, moon: 14, call: 15, bot: 19.5},
-    // In the bar (34 px with the island in it, see the stylesheet) a sign is 3 px clear of the island above and
-    // below: 24 px in a notch (30 px with the space below it), 22 px in a pill (28 px).
-    inBar: {clock: 140, art: 24, artRadius: 6, ring: 19, bars: 15, moon: 14, call: 15, bot: 19},
-    pillInBar: {clock: 140, art: 22, artRadius: 6, ring: 17, bars: 14, moon: 14, call: 15, bot: 17.5},
+    hanging: {clock: 124, art: 18, artRadius: 5, moon: 14, call: 16, bot: 15.5},
+    inBar: {clock: 116, art: 18, artRadius: 5, moon: 14, call: 16, bot: 15.5},
+    pillInBar: {clock: 116, art: 18, artRadius: 5, moon: 14, call: 16, bot: 15.5},
 };
-/** The same with Settings → Size on Large: the bar 2 px taller again (36 px), every sign and the type larger with
- * it, as clear of the island's edge as on Standard. */
+/** The same with Settings → Size on Large: the bar 2 px taller (34 px, the island 30), every sign and the type larger
+ * with it. */
 const LARGE_SIZES = {
-    hanging: {clock: 164, art: 27, artRadius: 7, ring: 22, bars: 18, moon: 15, call: 16, bot: 21.5},
-    inBar: {clock: 152, art: 26, artRadius: 7, ring: 21, bars: 17, moon: 15, call: 16, bot: 20.5},
-    pillInBar: {clock: 152, art: 24, artRadius: 7, ring: 19, bars: 15, moon: 15, call: 16, bot: 19},
+    hanging: {clock: 136, art: 20, artRadius: 5, moon: 16, call: 16, bot: 17},
+    inBar: {clock: 128, art: 20, artRadius: 5, moon: 16, call: 16, bot: 17},
+    pillInBar: {clock: 128, art: 20, artRadius: 5, moon: 16, call: 16, bot: 17},
 };
-/** The island's height below the top bar, or in it, until it is laid out (see `vfunc_allocate`); and its
- * corners' radius (COMPACT_RADIUS and IN_BAR_RADIUS in controller.js). */
+/** How far in from its end of the closed island every sign, and a text's ink, is (CSS px): the same at both ends. */
+const EDGE_INK = 8;
+/** Both sides are as wide as the wider needs, this far from the time (CSS px), so the time is in the island's middle.
+ * The bell of Do Not Disturb goes in the left gap, BELL_GAP at least from the sign and the time. */
+const SIDE_GAP = 14;
+const BELL_GAP = 6;
+/** The island's height below the top bar, or in it, until it is laid out (see `vfunc_allocate`). */
 const PILL_HEIGHT = {hanging: 32, inBar: 28};
 /** The clock alone in a pill (Settings → Shape), which needs not hold the bar's middle as the notch does: narrower. */
-const PILL_CLOCK = {hanging: 126, inBar: 116};
-const LARGE_PILL_CLOCK = {hanging: 134, inBar: 128};
+const PILL_CLOCK = {hanging: 92, inBar: 88};
+const LARGE_PILL_CLOCK = {hanging: 100, inBar: 96};
 /** The room each side of the time (and the day before it) at least, in CSS pixels: past the clock's own width, the
  * island grows by what it shows, by this much each side. */
 const CLOCK_SIDE = {hanging: 26, inBar: 24};
@@ -57,7 +62,6 @@ const PET_OVER = 4;
 /** The room the line sung has in place of the clock, in CSS pixels: about twenty Chinese characters, or a short
  * English line. */
 const LYRIC_WIDTH = {hanging: 260, inBar: 240};
-const CORNER_RADIUS = {hanging: 16, inBar: 10};
 /** How far in from the island's end text on the right (the weather) sits, in CSS pixels: as far as the round sign's
  * ink on the left looks, where the inset that suits a round sign would crowd text. */
 const TEXT_INSET = {hanging: 13, inBar: 10};
@@ -80,11 +84,53 @@ const NARROW_HOLD_MS = 160;
 const LYRIC_HOLD_MS = 1500;
 /** How long the time takes to its new place as the day or the weather beside it comes or goes. */
 const GLIDE_MS = 320;
-/** How often the timer's ring is redrawn; it moves too slowly to need more. */
+/** How often the timer's ring is redrawn where the time left is not beside it; it moves too slowly to need more. */
 const RING_REFRESH_S = 5;
-/** The focus timer's colour: white while focusing, green on a break. */
+/** The focus timer's colour: while focusing orange on black and white on glass, where orange sits badly on what
+ * shows through; green on a break. */
 export function timerColor(phase) {
-    return phase === 'focus' || phase === 'idle' ? Palette.WHITE : Palette.GREEN;
+    if (phase !== 'focus' && phase !== 'idle')
+        return Palette.GREEN;
+    return Theme.translucent() ? Palette.WHITE : Palette.ORANGE;
+}
+
+/** Text is measured laid out this many times as large: its type's hinting then rounds nothing that shows. */
+const MEASURE_SCALE = 8;
+let measureContext = null;
+
+/** How wide `label`'s text is in its stylesheet's px (Text Size's zoom already in them), as St draws it (its font,
+ * figures and letter spacing), but the same at every display scale: at 2. */
+function textWidth(label) {
+    measureContext ??= PangoCairo.FontMap.get_default().create_context();
+    const node = label.get_theme_node();
+    const font = node.get_font().copy();
+    if (font.get_size_is_absolute())
+        font.set_absolute_size(font.get_size() * MEASURE_SCALE);
+    else
+        font.set_size(font.get_size() * MEASURE_SCALE);
+    const layout = Pango.Layout.new(measureContext);
+    layout.set_font_description(font);
+    const attributes = new Pango.AttrList();
+    const features = node.get_font_features();
+    if (features)
+        attributes.insert(Pango.attr_font_features_new(features));
+    attributes.insert(Pango.attr_letter_spacing_new(Math.round(node.get_letter_spacing() * MEASURE_SCALE * Pango.SCALE)));
+    layout.set_attributes(attributes);
+    layout.set_text(label.text, -1);
+    return layout.get_extents()[1].width / Pango.SCALE / MEASURE_SCALE;
+}
+
+/** `width` stage px as the next even width in whole CSS px, in stage px: centred to the pixel, and as wide at every
+ * scale. */
+function evenWidth(width) {
+    return px(2 * Math.ceil(width / uiScale() / 2));
+}
+
+/** `art` at `size` with corners of `radius` (CSS px), resized only when either differs: a resize loads its cover
+ * again. A cover moving between the right end (square) and a capsule (round) may keep its size, not its corners. */
+function reshape(art, size, radius) {
+    if (art._size !== size || art._radius !== radius)
+        art.resize(size, radius);
 }
 
 /** Lays each child at its own size, centred, even past its box: a time fading out as a narrower one fades in
@@ -121,6 +167,21 @@ function unreadBell() {
         x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.START}));
     return bell;
 }
+/** Lays its label at its own size at the box's end, its last stroke (its ink, not its advance) on the end: the
+ * minutes left end as far in from the island's end as the ring opposite begins from its start. */
+const InkEndLayout = GObject.registerClass(
+class InkEndLayout extends CentreLayout {
+    vfunc_allocate(container, box) {
+        const label = container.get_first_child();
+        const [, width] = label.get_preferred_width(-1);
+        const [, height] = label.get_preferred_height(width);
+        // Pango's extents in the layout's units: the room after the ink, at the label's size.
+        const [ink, logical] = label.clutter_text.get_layout().get_pixel_extents();
+        const after = logical.width ? (logical.x + logical.width - ink.x - ink.width) * width / logical.width : 0;
+        const x = Math.round(box.x2 - width + after), y = Math.round(box.y1 + (box.get_height() - height) / 2);
+        label.allocate(new Clutter.ActorBox({x1: x, y1: y, x2: x + width, y2: y + height}));
+    }
+});
 
 /** The closed island's contents; emits `width-changed` when it needs another width. */
 export const CompactView = GObject.registerClass({
@@ -158,8 +219,8 @@ export const CompactView = GObject.registerClass({
         leadBox.add_child(this._lead);
         leadBox.add_child(this._leadBadge);
         this._left.child = leadBox;
-        // The timer: a ring filling as its phase runs, alone (nothing on the right) or beside the privacy dots.
-        this._ring = new Ring({size: 20, lineWidth: 3});
+        // The timer: a ring running down with its phase, the time left opposite it, or the privacy dots.
+        this._ring = new Ring({size: 20, lineWidth: 2.5, hand: true});
         this._art = new Art({size: 24, radius: 6});
         // Unread notifications: the Notifications tab's bell with a red dot, on the left, else the right.
         this._bell = unreadBell();
@@ -168,6 +229,13 @@ export const CompactView = GObject.registerClass({
         // A call: a green phone, and on the right a red microphone while it is muted.
         this._phone = new St.Icon({gicon: icon('isle-phone-symbolic'), icon_size: iconSize(15), style_class: 'isle-call-icon', y_align: Clutter.ActorAlign.CENTER});
         this._micOff = new St.Icon({gicon: icon('isle-mic-off-symbolic'), icon_size: iconSize(15), style_class: 'isle-call-muted', y_align: Clutter.ActorAlign.CENTER});
+        // How long the call has lasted ("4:12"), counted while it shows (see `_tickCall`): after its phone, or with
+        // nothing else on the right there, as the timer's time left, so the island is no wider than both need.
+        this._callTime = new St.Label({style_class: 'isle-compact-countdown isle-call-icon', y_align: Clutter.ActorAlign.CENTER});
+        this._callTime.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+        this._callSign = new St.BoxLayout({style_class: 'isle-compact-call', y_align: Clutter.ActorAlign.CENTER});
+        this._callSign.add_child(this._phone);
+        this._callSign.add_child(this._callTime);
         // isled is not running: what needs it cannot work (see the controller's service watch).
         this._serviceDown = new St.Icon({gicon: icon('dialog-warning-symbolic'), icon_size: iconSize(15), style_class: 'isle-compact-warning', y_align: Clutter.ActorAlign.CENTER});
         // The assistant at work with the island closed: still, but for a blink and a glance every few seconds.
@@ -187,6 +255,7 @@ export const CompactView = GObject.registerClass({
             () => (this._pet.kind = settings.get_string('companion-kind'))));
 
         const center = new St.Widget({layout_manager: new CentreLayout(), x_expand: true});
+        this._center = center;
         const times = new St.Widget({layout_manager: new CentreLayout(), y_align: Clutter.ActorAlign.CENTER});
         // The day before the time (Settings), quieter; the time and, with a 12-hour clock, a smaller AM or PM: each
         // its own label, so each keeps its own size. The day goes beside an activity, where the room is the sides'.
@@ -240,8 +309,8 @@ export const CompactView = GObject.registerClass({
         times.add_child(this._elapsed);
         times.add_child(this._lyric);
         times.add_child(this._song);
-        // Do Not Disturb: a moon before the time (or what takes its place), whatever the sides hold.
-        this._moon = new St.Icon({gicon: icon('isle-moon'), icon_size: iconSize(14), style_class: 'isle-dnd-moon', y_align: Clutter.ActorAlign.CENTER, visible: false});
+        // Do Not Disturb: a crossed-out bell (`_moon`, as it was one) before the time (or what takes its place), whatever the sides hold.
+        this._moon = new St.Icon({gicon: icon('isle-bell-off'), icon_size: iconSize(14), style_class: 'isle-dnd-moon', y_align: Clutter.ActorAlign.CENTER, visible: false});
         // As wide as the moon after the time, so the time itself is centred and the moon hangs before it.
         this._moonBalance = new St.Widget({visible: false});
         this._centerRow = new St.BoxLayout({style_class: 'isle-compact-clock-box', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER});
@@ -256,24 +325,38 @@ export const CompactView = GObject.registerClass({
         this._trail = new St.BoxLayout({style_class: 'isle-compact-trail', x_expand: true, x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.CENTER});
         this._rightSide.child = this._trail;
-        this._right = new St.Bin({x_expand: false, y_align: Clutter.ActorAlign.CENTER});
-        this._trail.add_child(this._right);
+        // Up to three signs, the last at the island's end: `_right` the first, shown whenever any is.
+        this._rightSlots = [0, 1, 2].map(() => new St.Bin({x_expand: false, y_align: Clutter.ActorAlign.CENTER, visible: false}));
+        [this._right] = this._rightSlots;
+        for (const slot of this._rightSlots)
+            this._trail.add_child(slot);
         this._privacyDots = new PrivacyDots();
         this._trail.add_child(this._privacyDots);
-        this._bars = new Bars({height: 16});
+        this._bars = new Bars({height: 14});
+        // The timer alone: the time left on the right ("17:32"), in its colour, as the ring on the left runs down.
+        this._countdown = new St.Label({style_class: 'isle-compact-countdown', y_align: Clutter.ActorAlign.CENTER});
+        this._countdown.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+        // At the island's end, its ink as far in as the ring's opposite (see `InkEndLayout`).
+        this._minutes = new St.Widget({layout_manager: new InkEndLayout(), y_align: Clutter.ActorAlign.CENTER});
+        this._minutes.add_child(this._countdown);
         // The next activity's sign: the timer's ring, a song's cover, a call's green phone (its length is on the open
         // island's pages).
-        this._secondRing = new Ring({size: 20, lineWidth: 3});
+        this._secondRing = new Ring({size: 20, lineWidth: 2.5, hand: true});
         this._secondArt = new Art({size: 24, radius: 6});
         this._secondPhone = new St.Icon({gicon: icon('isle-phone-symbolic'), icon_size: iconSize(15), style_class: 'isle-call-icon', y_align: Clutter.ActorAlign.CENTER});
+        // With Split pills, a third activity's sign in a capsule of its own: the music or the timer (a call comes
+        // before both, a recording before all).
+        this._thirdRing = new Ring({size: 20, lineWidth: 2.5, hand: true});
+        this._thirdArt = new Art({size: 24, radius: 6});
         /** The width the island needs for both sides around the centre, in stage pixels (0: no activity). */
         this._contentWidth = 0;
         /** The island's height where the signs sit, in stage pixels, once laid out; and the inset it gives. */
         this._pillHeight = 0;
         this._inset = -1;
         // The sides are told not to expand, or their children's x_expand (which the alignment needs) would widen them.
-        for (const actor of [this._ring, this._art, this._bell, this._recordingDot, this._phone, this._bars, this._micOff,
-            this._serviceDown, this._assistant, this._secondRing, this._secondArt, this._secondPhone, this._secondBell, this._pet])
+        for (const actor of [this._ring, this._art, this._bell, this._recordingDot, this._callSign, this._bars, this._micOff,
+            this._serviceDown, this._assistant, this._secondRing, this._secondArt, this._secondPhone, this._secondBell, this._pet,
+            this._thirdRing, this._thirdArt, this._minutes])
             actor.set({x_align: Clutter.ActorAlign.CENTER, x_expand: true});
         // From its side's start: the room `_fit` leaves after it keeps it off the island's end.
         this._sideWeather.set({x_align: Clutter.ActorAlign.START, x_expand: true});
@@ -281,6 +364,11 @@ export const CompactView = GObject.registerClass({
         row.add_child(this._left);
         row.add_child(center);
         row.add_child(this._rightSide);
+        // Split pills' capsules after the row's end: each sign placed by hand at its round capsule's middle (see `_fit`).
+        this._secondary = new St.Widget({visible: false, x_expand: false, y_align: Clutter.ActorAlign.CENTER});
+        row.add_child(this._secondary);
+        this._tertiary = new St.Widget({visible: false, x_expand: false, y_align: Clutter.ActorAlign.CENTER});
+        row.add_child(this._tertiary);
 
         this._daemonChanged = daemon.connect('changed', (_daemon, key) => {
             this._petNotices(key);
@@ -293,8 +381,19 @@ export const CompactView = GObject.registerClass({
         this._weatherChanged = ['weather-enabled', 'weather-closed'].map(key =>
             settings.connect(`changed::${key}`, () => this._syncWeather()));
         this._syncWeather();
+        settings.connectObject('changed::standalone-island', () => this._refresh(), this);
         this._settingsChanged = settings.connect('changed::privacy-indicators', () => this._refresh());
         this._songChanged = settings.connect('changed::compact-song-title', () => this._refresh());
+        this._followsMusic = false;
+        // Cava hearing nothing while the song plays (it listens elsewhere than the player sounds): the bars dance by
+        // themselves rather than lie flat, until it hears the music.
+        const heard = listener();
+        this._onLevels = levels => {
+            if (!this._gone)
+                this._bars.levels = heard(levels, GLib.get_monotonic_time() / 1000);
+        };
+        this._barsChanged = settings.connect('changed::bars-follow-music', () => this._syncBars());
+        this._bars.connect('notify::mapped', () => this._syncBars());
         this._dateChanged = settings.connect('changed::clock-date', () => {
             this._tickClock();
             this._refit();
@@ -307,6 +406,7 @@ export const CompactView = GObject.registerClass({
             this._syncBars();
             this._tickLyric();
             this._tickRecording();
+            this._tickCall();
             this._refreshRing();
             // Measure what could not be off the stage: the sides and the centre.
             if (this.mapped)
@@ -382,6 +482,8 @@ export const CompactView = GObject.registerClass({
         if (away === Boolean(this._clockAway))
             return;
         this._clockAway = away;
+        this._syncMoon();
+        this._fit();
         const opacity = away ? 0 : 255;
         const animate = this.mapped && St.Settings.get().enable_animations;
         for (const time of [this._clockDate, this._clockTime, this._meridiem]) {
@@ -393,6 +495,37 @@ export const CompactView = GObject.registerClass({
         }
     }
 
+    set split(enabled) {
+        if (enabled === this._split)
+            return;
+        this._split = enabled;
+        this._refresh();
+    }
+
+    /** The page of the sign at stage point (`x`, `y`): the timer's ring or countdown, the song's cover or bars, the
+     * call or the bell. Null over the clock or between signs: the island then opens as it sees fit. */
+    pageUnder(x, y) {
+        const signs = [
+            ['focus', [this._ring, this._secondRing, this._thirdRing, this._countdown, this._minutes]],
+            ['music', [this._art, this._secondArt, this._thirdArt, this._bars]],
+            ['call', [this._phone, this._secondPhone, this._callSign, this._callTime, this._micOff]],
+            ['notifications', [this._moon, this._bell, this._secondBell]],
+        ];
+        // Small signs: a few px around each still count as on it.
+        const reach = 5;
+        for (const [page, actors] of signs) {
+            for (const actor of actors) {
+                if (!actor?.mapped || actor.get_paint_opacity() === 0)
+                    continue;
+                const [left, top] = actor.get_transformed_position();
+                const [width, height] = actor.get_transformed_size();
+                if (width > 0 && x >= left - reach && x <= left + width + reach && y >= top - reach && y <= top + height + reach)
+                    return page;
+            }
+        }
+        return null;
+    }
+
     /** Its clock stays where it is as the island widens or narrows (see island.js `_onViewWidth`). */
     get keepsMiddle() {
         return true;
@@ -400,12 +533,15 @@ export const CompactView = GObject.registerClass({
 
     /** The width the island should have to fit what is shown. */
     get preferredWidth() {
+        const extra = this.splitWidth ? this.splitWidth + px(4) : 0;
+        if (!this._center.visible)
+            return this._contentWidth + extra;
         const size = this._sizes;
         // The clock alone (the island widens for the moon and the day only past the room it has), and no narrower
         // beside an activity.
         const place = this._inBar ? 'inBar' : 'hanging';
         const clock = this._pill ? (this._large ? LARGE_PILL_CLOCK : PILL_CLOCK)[place] : size.clock;
-        return Math.max(px(clock), this._clockWidth, this._contentWidth);
+        return Math.max(px(clock), this._clockWidth, this._contentWidth) + extra;
     }
 
     /** Sizes both sides as wide as the wider (its sign, and its gap to the centre), and finds the width
@@ -420,43 +556,109 @@ export const CompactView = GObject.registerClass({
             if (!actor.natural_width_set || actor.natural_width !== width)
                 actor.width = width;
         };
-        // Each end's square as far in as it is from the top and bottom, and the cover's corner no nearer the
-        // island's than that (a hanging island's are wider), in CSS pixels (St scales the style).
+        // The island another height: its signs may fit it at another size.
+        if (size !== this._signsFor)
+            this._sizeSigns();
+        // Every sign in a square of the cover's size, EDGE_INK in from its end, in whole stage pixels.
         const place = this._inBar ? 'inBar' : 'hanging';
         const pill = this._pillHeight / uiScale() || PILL_HEIGHT[place];
-        // In a pill the ends are half its height round: a cover at an end keeps concentric with them.
-        const corner = this._pill ? pill / 2 : CORNER_RADIUS[place];
-        const inset = Math.max(0, Math.round((pill - size.art) / 2), Math.round(corner - size.artRadius));
+        const square = Math.round(px(size.art));
+        const inset = Math.round(px(EDGE_INK));
         if (inset !== this._inset) {
             this._inset = inset;
-            this._row.style = `padding: 0 ${cssLength(inset)};`;
+            this._row.style = `padding: 0 ${cssLength(inset / uiScale())};`;
         }
-        const square = Math.round(px(size.art));
-        // The companion is wider than a sign's square.
-        const lead = this._lead.child === this._pet ? Math.max(square, widthOf(this._pet)) : square;
-        setWidth(this._lead, lead);
+        // Nothing is ever cut: the minutes left take their whole width (wider than the ring's square by an even number
+        // of pixels, so both sides stay alike), and the island grows round them.
+        const words = this._countdown.get_stage() ? Math.ceil(this._countdown.get_preferred_width(-1)[1]) : 0;
+        setWidth(this._minutes, square + 2 * Math.max(0, Math.ceil((words - square) / 2)));
         // Each part measured itself, never a box round one just resized: Clutter may still hand back the box's
         // size from before.
         const dots = this._privacyDots.visible ? widthOf(this._privacyDots) : 0;
         // Text last on the right keeps further in than a round sign.
-        const text = this._right.child === this._sideWeather && !dots ? Math.round(px(Math.max(0, TEXT_INSET[place] - inset))) : 0;
-        const right = this._right.visible ? Math.max(square, widthOf(this._right.child) + text) : 0;
-        setWidth(this._right, right || square);
-        const spacing = right && dots && stage ? this._trail.get_theme_node().get_length('spacing') : 0;
+        const text = !dots ? Math.round(px(TEXT_INSET[place] - EDGE_INK)) : 0;
+        // The right side's signs: the last in a square at the island's end, as the left one at its start (a wider one,
+        // such as the minutes left, takes its room toward the middle); those before it as wide as they are.
+        const between = stage ? this._trail.get_theme_node().get_length('spacing') : 0;
+        const signs = this._rightSlots.filter(slot => slot.visible);
+        const last = signs.at(-1);
+        let right = 0;
+        for (const slot of signs) {
+            const width = slot === last ? Math.max(square, widthOf(slot.child) + (slot.child === this._sideWeather ? text : 0)) : widthOf(slot.child);
+            setWidth(slot, width);
+            right += width + (slot === last ? 0 : between);
+            // In the island (a capsule's is round): the cover square again.
+            if (slot.child instanceof Art)
+                reshape(slot.child, size.art, size.artRadius);
+        }
+        // The left sign in the square at the island's start; a call's, with its length, as wide as that is.
+        const lead = this._lead.visible ? Math.max(square, widthOf(this._lead.child)) : square;
+        setWidth(this._lead, lead);
+        const spacing = right && dots ? between : 0;
         // The dots alone sit in the end's square, as a sign would.
         this._trail.x_align = right ? Clutter.ActorAlign.END : Clutter.ActorAlign.CENTER;
-        const side = Math.max(this._lead.visible ? lead : 0, right + spacing + dots, dots && square);
+        const leftSide = this._lead.visible ? lead : 0;
+        const rightSide = Math.max(right + spacing + dots, dots && square);
+        // Both sides as wide as the wider, so the time is in the island's middle.
+        const side = Math.max(leftSide, rightSide);
+        // Only the second and third activities cross the gap, each into a round capsule as wide as the pill is tall,
+        // its sign in the middle; both ends of the primary stay in one capsule.
+        const round = Math.round(px(pill));
+        const capsules = [this._secondary, this._tertiary].filter(capsule => capsule.visible);
+        this.splitWidth = capsules.length ? capsules.length * round + (capsules.length - 1) * px(4) : 0;
+        // A capsule's actor ends `inset` before its circle (the row's padding), so its sign sits that far further in.
+        for (const capsule of capsules) {
+            setWidth(capsule, round + px(4));
+            if (capsule.height !== square)
+                capsule.height = square;
+            const sign = capsule.get_first_child();
+            // A cover in a round capsule is round too, the ring's size, with room round it.
+            if (sign instanceof Art)
+                reshape(sign, size.art, size.art / 2);
+            if (sign) {
+                const [, signWidth] = stage ? sign.get_preferred_width(-1) : [0, square];
+                const [, signHeight] = stage ? sign.get_preferred_height(-1) : [0, square];
+                sign.set_position(Math.round((round - signWidth) / 2 + inset + px(4)), Math.round((square - signHeight) / 2));
+            }
+        }
+        this._center.visible = !(this._pill && this._split && this._clockAway && this._lead.visible && right &&
+            !this._showsSong && !this._lyricOn && !this._privacy.recording && !this._moon.visible);
+        if (!this._center.visible) {
+            const half = Math.round(px(4));
+            this._left.style = 'padding-right: 0;';
+            this._rightSide.style = 'padding-left: 0;';
+            for (const slot of [this._left, this._rightSide])
+                setWidth(slot, side + half);
+            this._contentWidth = 2 * (inset + side + half);
+            return;
+        }
+        // The gap to the time, wide enough for the bell of Do Not Disturb while it shows; the same on both sides.
+        const belled = Boolean(side) && this._moon.visible;
+        const sideGap = belled ? Math.max(SIDE_GAP, this._sizes.moon + 2 * BELL_GAP) : SIDE_GAP;
+        const styles = side ? [`padding-right: ${sideGap}px;`, `padding-left: ${sideGap}px;`] : [null, null];
+        if (this._left.style !== styles[0]) {
+            this._left.style = styles[0];
+            this._rightSide.style = styles[1];
+        }
         // Off the stage (Isle starting mid-song) there is no style to read: St complains and returns a blank one.
         const gap = side && stage ? this._left.get_theme_node().get_padding(St.Side.RIGHT) : 0;
         for (const slot of [this._left, this._rightSide])
             setWidth(slot, side && side + gap);
         const moon = this._moon.visible ? widthOf(this._moon) : 0;
         setWidth(this._moonBalance, moon);
-        this._moonBalance.visible = this._moon.visible;
-        // The day before the time, the two centred together; not beside an activity (music, a call, the timer, a
-        // recording, the assistant at work), whose sides take its room. The unread bell alone leaves it.
-        const {date, weather} = this._besideClock(this._lead.visible ? this._lead.child : null,
-            this._right.visible ? this._right.child : null);
+        // Beside an activity, and in the bar, the time itself is centred; alone without the bar, the group with
+        // the moon is.
+        this._moonBalance.visible = this._moon.visible && (belled || !this._settings.get_boolean('standalone-island'));
+        // Beside an activity the moon sits in the middle of the gap between the left sign and the time, as far from
+        // each.
+        const moonSpacing = side && moon ? (gap - moon) / 2 : null;
+        if (moonSpacing !== this._moonSpacing) {
+            this._moonSpacing = moonSpacing;
+            this._centerRow.style = moonSpacing === null ? null : `spacing: ${cssLength(moonSpacing / uiScale())};`;
+        }
+        // The day before the time, the two centred together, beside an activity too (music, a call, the timer): the
+        // island widens for it, as Show the date asks; the weather after it only with no activity (see `_besideClock`).
+        const {date, weather} = this._besideClock(this._lead.visible ? this._lead.child : null, signs.map(slot => slot.child));
         const coming = [[this._clockDate, date], [this._clockWeather, weather]]
             .filter(([part, shown]) => shown && !part.visible).map(([part]) => part);
         // One that was leaving and stays after all (see `_refreshSoon`) comes back.
@@ -485,38 +687,39 @@ export const CompactView = GObject.registerClass({
         // from before; the moon's room on both sides of it.
         let time = 0, moonRoom = 0;
         if (stage) {
-            const labels = [this._clockDate, this._clockTime, this._meridiem, this._clockWeather].filter(label => label.visible);
+            const labels = [this._clockDate, this._clockTime, this._meridiem].filter(label => label.visible);
+            const parts = labels.length + (weather ? 1 : 0);
             const dayGap = date ? Math.ceil(this._clockDate.get_theme_node().get_margin(St.Side.RIGHT)) : 0;
-            time = this._privacy.recording ? widthOf(this._elapsed)
+            // The time as wide at every scale (see `textWidth`), so the island is too.
+            time = this._privacy.recording ? textWidth(this._elapsed) * displayScale()
                 : this._showsSong ? this._fitSong()
                 : this._lyricOn ? Math.round(px(LYRIC_WIDTH[place]))
-                : labels.reduce((sum, label) => sum + widthOf(label), 0) +
-                  this._clock.get_theme_node().get_length('spacing') * (labels.length - 1) + dayGap;
-            moonRoom = moon ? 2 * (moon + this._centerRow.get_theme_node().get_length('spacing')) : 0;
+                : labels.reduce((sum, label) => sum + textWidth(label), 0) * displayScale() + (weather ? widthOf(this._clockWeather) : 0) +
+                  this._clock.get_theme_node().get_length('spacing') * (parts - 1) + dayGap;
+            moonRoom = moon && !side ? (this._moonBalance.visible ? 2 : 1) * (moon + this._centerRow.get_theme_node().get_length('spacing')) : 0;
             if (this._lyricOn)
                 setWidth(this._lyric, time);
         }
         // The clock alone with its sides: the island no wider than that needs, nor than the clock alone.
         const clockWidth = !side && time ? time + moonRoom + 2 * px((this._large ? LARGE_CLOCK_SIDE : CLOCK_SIDE)[place]) : 0;
-        this._clockWidth = 2 * Math.ceil(clockWidth / 2);
+        this._clockWidth = evenWidth(clockWidth);
         if (!side) {
             this._contentWidth = 0;
             return;
         }
-        const width = 2 * px(inset) + 2 * (side + gap) + time + moonRoom;
-        // Even, so the centre sits on whole pixels.
-        this._contentWidth = 2 * Math.ceil(width / 2);
+        this._contentWidth = evenWidth(2 * inset + 2 * (side + gap) + time + moonRoom);
     }
 
-    /** Whether the day and the weather show beside the time, with `left` and `right` the signs at the island's ends
-     * (null: none). */
+    /** Whether the day and the weather show beside the time, with `left` the sign at the island's start (or null) and
+     * `right` those at its end. The day not while a recording's length, a line sung or a song's title is in the time's
+     * place; the weather not beside an activity either. */
     _besideClock(left, right) {
-        const beside = right === this._sideWeather;
+        const beside = right.includes(this._sideWeather);
         // The bell and the companion are no activity: beside them the day and the weather keep their room.
         const quiet = sign => sign === this._bell || sign === this._pet;
-        const activity = Boolean((left && !quiet(left)) || (right && !beside && !quiet(right)));
+        const activity = Boolean(left && !quiet(left)) || right.some(sign => sign !== this._sideWeather && !quiet(sign));
         return {
-            date: this._settings.get_boolean('clock-date') && !activity && !this._privacy.recording,
+            date: this._settings.get_boolean('clock-date') && !this._privacy.recording && !this._showsSong && !this._lyricOn,
             weather: Boolean(this._weatherOn) && !activity && !beside && !this._privacy.recording,
         };
     }
@@ -558,7 +761,8 @@ export const CompactView = GObject.registerClass({
             this._songKey = key;
             const layout = text.get_layout().copy();
             layout.set_width(-1);
-            this._songWidth = Math.min(layout.get_pixel_size()[0], Math.round(px(SONG_MAX)));
+            // The layout is made at the display's own scale (a 200% display Mutter scales, St at 1): in stage px.
+            this._songWidth = Math.min(Math.ceil(layout.get_pixel_size()[0] / text.get_resource_scale()), Math.round(px(SONG_MAX)));
         }
         if (!this._song.natural_width_set || this._song.natural_width !== this._songWidth)
             this._song.width = this._songWidth;
@@ -661,6 +865,13 @@ export const CompactView = GObject.registerClass({
 
     /** Shows a moon before the time while Do Not Disturb is on. */
     set doNotDisturb(on) {
+        this._dnd = on;
+        this._syncMoon();
+    }
+
+    /** The bell shows beside the time: with the clock away (turned off, or in the bar) it has nothing to stand by. */
+    _syncMoon() {
+        const on = Boolean(this._dnd) && !this._clockAway;
         if (on === this._moon.visible)
             return;
         // Measured before it shows: the clock alone makes room for it (see `preferredWidth`).
@@ -695,9 +906,10 @@ export const CompactView = GObject.registerClass({
         if (pill === this._pill)
             return;
         this._pill = pill;
-        this._applySizes();
+        this._sizeSigns();
         // Measured afresh, not told: the island reads the width as it shapes itself (see `bodyHeight`).
-        this._fit();
+        this._refresh();
+        this._cancel('narrow');
         this._announced = this.preferredWidth;
     }
 
@@ -711,13 +923,20 @@ export const CompactView = GObject.registerClass({
             this.add_style_class_name('isle-compact-large');
         else
             this.remove_style_class_name('isle-compact-large');
-        this._applySizes();
+        this._sizeSigns();
         this._refresh();
     }
 
     /** The signs' sizes where the island is: below the bar, or in it as a notch or a pill. */
     get _sizes() {
-        return (this._large ? LARGE_SIZES : SIZES)[!this._inBar ? 'hanging' : this._pill ? 'pillInBar' : 'inBar'];
+        const sizes = (this._large ? LARGE_SIZES : SIZES)[!this._inBar ? 'hanging' : this._pill ? 'pillInBar' : 'inBar'];
+        // Fitted to the body they sit in: centred to the pixel, and in a bar shorter than Isle's own clear of the
+        // island's edge. One object per fit, kept.
+        const scale = uiScale();
+        const body = Math.round(this._pillHeight) || Math.round(PILL_HEIGHT[this._inBar ? 'inBar' : 'hanging'] * scale);
+        if (this._fitted?.from !== sizes || this._fitted.body !== body || this._fitted.scale !== scale)
+            this._fitted = {from: sizes, body, scale, sizes: fitSigns(sizes, body, scale)};
+        return this._fitted.sizes;
     }
 
     /** The island's height where the signs sit, in stage pixels, as the controller shapes it: known before it is laid
@@ -737,7 +956,7 @@ export const CompactView = GObject.registerClass({
         this._inBar = inBar;
         // Its height there is known once laid out; till then, the usual one.
         this._pillHeight = 0;
-        this._applySizes();
+        this._sizeSigns();
         if (inBar)
             this.add_style_class_name('isle-compact-in-bar');
         else
@@ -745,26 +964,24 @@ export const CompactView = GObject.registerClass({
         this._refresh();
     }
 
-    /** Every sign at the size its place asks for. */
-    _applySizes() {
-        const size = this._sizes;
-        this._sizeSigns();
-        this._bars.maxHeight = size.bars;
-        this._moon.icon_size = iconSize(size.moon);
-        this._phone.icon_size = this._micOff.icon_size = this._secondPhone.icon_size = iconSize(size.call);
-        for (const bell of [this._bell, this._secondBell])
-            bell.get_first_child().icon_size = iconSize(size.call);
-    }
-
-    /** Sizes the signs set in stage pixels (cover, assistant, the timer's ring) for the place and the scale. */
+    /** Every sign at the size its place, the island's height and the scale ask for. */
     _sizeSigns() {
         const size = this._sizes;
+        this._signsFor = size;
         this._art.resize(size.art, size.artRadius);
         this._secondArt.resize(size.art, size.artRadius);
+        this._thirdArt.resize(size.art, size.artRadius);
         this._assistant.resize(size.art, size.bot);
         this._pet.resize(size.art + PET_OVER);
         this._ring.resize(size.ring);
         this._secondRing.resize(size.ring);
+        this._thirdRing.resize(size.ring);
+        this._bars.maxHeight = size.bars;
+        this._bars.span = size.art;
+        this._moon.icon_size = iconSize(size.moon);
+        this._phone.icon_size = this._micOff.icon_size = this._secondPhone.icon_size = iconSize(size.call);
+        for (const bell of [this._bell, this._secondBell])
+            bell.get_first_child().icon_size = iconSize(size.call);
     }
 
     /** Whether the user is away (no input for a while); the bars rest meanwhile, nobody is watching. */
@@ -788,11 +1005,11 @@ export const CompactView = GObject.registerClass({
         const recording = this._privacy.recording;
         const onCall = this._call.active;
 
-        // The first activity that applies takes the left: recording, a call, the music, the timer. The next, if any,
-        // shows its sign on the right; the rest only on the open island.
+        // The first activity that applies takes the left: recording, a call, the music, the timer. The next two, if
+        // any, show their signs on the right (or each in a capsule, with Split pills).
         const activities = [recording && 'recording', onCall && 'call', hasTrack && 'music', timerActive && 'timer']
             .filter(Boolean);
-        const [primary, second] = activities;
+        const [primary, second, third] = activities;
         // On a call the green phone already says the microphone is on, unless another app records too.
         const privacy = this._showingPrivacy() ? this._privacy : {};
         const microphone = privacy.microphone && (!onCall || this._call.othersRecording);
@@ -801,7 +1018,7 @@ export const CompactView = GObject.registerClass({
         const dots = {camera: privacy.camera, microphone, screenShare: privacy.screenShare, phone};
         const anyDot = Object.values(dots).some(Boolean);
         // Left: the activity's sign, else the notifications' bell.
-        let left = {recording: this._recordingDot, call: this._phone, music: this._art, timer: this._ring}[primary] ?? null;
+        let left = {recording: this._recordingDot, call: this._callSign, music: this._art, timer: this._ring}[primary] ?? null;
         let leftPage = {call: 'call', music: 'music', timer: 'focus'}[primary] ?? null;
         const bell = this._unseen || this._waiting;
         if (!left && bell) {
@@ -812,43 +1029,47 @@ export const CompactView = GObject.registerClass({
         const pet = this._settings.get_boolean('companion');
         if (!left && pet)
             left = this._pet;
-        // Right, the first that applies: isled down, the assistant at work, a call's muted microphone, the next
-        // activity's sign, what goes with the first (the song's bars; the timer's ring says it all on the left).
-        let right = second ? {music: this._secondArt, timer: this._secondRing, call: this._secondPhone}[second]
-            : primary === 'music' ? this._bars : null;
-        let rightPage = right ? {music: 'music', timer: 'focus', call: 'call'}[second ?? primary] ?? null : null;
-        // Unread with the left taken: the bell on a free right, or in place of the song's bars (they only go
-        // with the cover), never before the timer's time left, another activity's sign or what follows.
-        // Read ones waiting take a free right only.
-        if (bell && left !== this._bell && (!right || (this._unseen && right === this._bars))) {
-            right = this._secondBell;
-            rightPage = 'notifications';
-        }
-        // The bell alone on the left and the right free: the weather there, not after the time (see `_sideWeather`).
+        // Right: isled down, or the assistant at work, alone; else a call's muted microphone, then the next two
+        // activities' signs (the song's bars before the timer's, beside its cover), or with none what goes with the
+        // first (the song's bars, the timer's time left).
+        const next = {music: this._secondArt, timer: this._secondRing, call: this._secondPhone}[second] ?? null;
+        const after = {music: this._thirdArt, timer: this._thirdRing}[third] ?? null;
+        const secondary = this._pill && this._split ? next : null;
+        const tertiary = secondary ? after : null;
+        const others = secondary ? [] : [next, after].filter(Boolean);
+        const own = {music: this._bars, timer: this._minutes}[primary] ?? null;
+        let right = others.length ? (primary === 'music' && others.length === 1 ? [own, ...others] : others) : own ? [own] : [];
+        if (onCall && this._call.muted)
+            right = [this._micOff, ...right.filter(sign => sign !== own)];
+        // The song's bars alone there: they only go with the cover, and give way.
+        const barsAlone = () => right.length === 1 && right[0] === this._bars;
+        // Unread with the left taken: the bell on a free right, or in place of the song's bars, never before the timer's
+        // time left, another activity's sign or what follows. Read ones waiting take a free right only, not a call's,
+        // which its length goes to.
+        if (left !== this._bell && (this._unseen ? !right.length || barsAlone() : bell && !right.length && primary !== 'call'))
+            right = [this._secondBell];
         // The bell on the left: the companion across from it, the weather staying after the time. A song
         // playing: it sings where the music bars would be.
-        if (pet && !anyDot && !recording && ((left === this._bell && !right) || right === this._bars)) {
-            right = this._pet;
-            rightPage = left === this._art ? 'music' : null;
-        }
-        if ((left === this._bell || left === this._pet) && !right && this._weatherOn && !anyDot && !recording) {
-            right = this._sideWeather;
-            rightPage = this._settings.get_strv('hidden-pages').includes('weather') ? null : 'weather';
-        }
-        if (onCall && this._call.muted) {
-            right = this._micOff;
-            rightPage = 'call';
-        }
-        if (this._assistantBusy) {
-            right = this._assistant;
-            rightPage = null;
-        }
-        if (this._isServiceDown) {
-            right = this._serviceDown;
-            rightPage = null;
-        }
-        return {left, right, leftPage, rightPage, primary, playing, hasTrack, timerActive, recording, dots, pomodoro,
-            nowPlaying};
+        if (pet && !anyDot && !recording && ((left === this._bell && !right.length) || barsAlone()))
+            right = [this._pet];
+        // The bell (or the companion) alone on the left and the right free: the weather there, not after the time (see
+        // `_sideWeather`).
+        if ((left === this._bell || left === this._pet) && !right.length && this._weatherOn && !anyDot && !recording)
+            right = [this._sideWeather];
+        if (primary === 'call' && !right.length)
+            right = [this._callTime];
+        if (this._assistantBusy)
+            right = [this._assistant];
+        if (this._isServiceDown)
+            right = [this._serviceDown];
+        // The page of the right side's room round its one sign; several say each their own (see `pageUnder`).
+        const pages = new Map([[this._bars, 'music'], [this._secondArt, 'music'], [this._thirdArt, 'music'], [this._minutes, 'focus'],
+            [this._secondRing, 'focus'], [this._thirdRing, 'focus'], [this._secondPhone, 'call'], [this._micOff, 'call'],
+            [this._callTime, 'call'], [this._secondBell, 'notifications'], [this._pet, left === this._art ? 'music' : null],
+            [this._sideWeather, 'weather']]);
+        const rightPage = right.length === 1 ? pages.get(right[0]) ?? null : null;
+        return {left, right, secondary, tertiary, leftPage, rightPage, primary, third, playing, hasTrack, timerActive, recording,
+            dots, pomodoro, nowPlaying};
     }
 
     /** As `_refresh`, for what goes on changing: a sign that is to leave fades out first, the sides set anew
@@ -860,11 +1081,16 @@ export const CompactView = GObject.registerClass({
         }
         if (this._timeouts.leave)
             return;
-        const {left, right} = this._pick();
-        const leaving = [[this._lead, left], [this._right, right]]
-            .filter(([side, sign]) => side.visible && side.child && side.child !== sign).map(([side]) => side.child);
+        const {left, right, secondary, tertiary} = this._pick();
+        // A sign going from one place on the right to another is not leaving.
+        const leaving = [
+            this._lead.visible && this._lead.child !== left ? this._lead.child : null,
+            ...this._rightSlots.filter(slot => slot.visible && !right.includes(slot.child)).map(slot => slot.child),
+            ...[this._secondary, this._tertiary].map(capsule => capsule.get_first_child())
+                .filter(sign => sign !== secondary && sign !== tertiary),
+        ].filter(Boolean);
         // The day and the weather beside the time go as the signs do: faded out, then the time glides over.
-        const beside = this._besideClock(left ?? null, right ?? null);
+        const beside = this._besideClock(left, right);
         for (const [part, stays] of [[this._clockDate, beside.date], [this._clockWeather, beside.weather]]) {
             if (part.visible && part.mapped && !stays && part.opacity > 0) {
                 part._leaving = true;
@@ -886,40 +1112,63 @@ export const CompactView = GObject.registerClass({
     _refresh() {
         this._refreshed = true;
         this._cancel('leave');
-        const {left, right, leftPage, rightPage, primary, playing, hasTrack, timerActive, recording, dots, pomodoro,
-            nowPlaying} = this._pick();
+        const {left, right, secondary, tertiary, leftPage, rightPage, primary, third, playing, hasTrack, timerActive, recording,
+            dots, pomodoro, nowPlaying} = this._pick();
         /** The page each side opens when the pointer rests on it (see `pageAt`). */
         this._leftPage = leftPage;
         this._rightPage = rightPage;
-        const stays = [this._lead, this._right].filter(side => side.child === (side === this._lead ? left : right))
-            .map(side => side.child);
+        const stays = [[this._lead.child, left], ...this._rightSlots.map((slot, at) => [slot.child, right[at]]),
+            [this._secondary.get_first_child(), secondary], [this._tertiary.get_first_child(), tertiary]]
+            .filter(([shown, sign]) => shown && shown === sign).map(([shown]) => shown);
         if (this._lead.child !== left)
             this._swap(this._lead, left);
         this._lead.visible = Boolean(left);
         this._pet.singing = playing && primary === 'music';
         this._pet.focusing = Boolean(pomodoro?.running && pomodoro.phase === 'focus');
-        this._assistant.alive = right === this._assistant;
+        this._assistant.alive = right[0] === this._assistant;
         // Both sides taken: the unread bell is a red dot on the left sign.
-        this._leadBadge.visible = Boolean(this._unseen && left && left !== this._bell && right !== this._secondBell);
+        this._leadBadge.visible = Boolean(this._unseen && left && left !== this._bell && !right.includes(this._secondBell));
         for (const sign of [this._bell, this._secondBell])
             sign.get_last_child().visible = Boolean(this._unseen);
         this._privacyDots.update(dots);
-        if (this._right.child !== right)
-            this._swap(this._right, right);
-        // Hidden when empty: then nothing on the right is measured (see `_fit`).
-        this._right.visible = Boolean(right);
+        this._putIn(this._secondary, secondary);
+        this._putIn(this._tertiary, tertiary);
+        // Out of the slots they leave first: a sign may move from one to the next.
+        this._rightSlots.forEach((slot, at) => {
+            if (slot.child && slot.child !== right[at])
+                slot.child = null;
+        });
+        const timeAfterPhone = !right.includes(this._callTime);
+        if (timeAfterPhone !== (this._callTime.get_parent() === this._callSign)) {
+            this._callTime.get_parent()?.remove_child(this._callTime);
+            if (timeAfterPhone) {
+                // It may have faded out as it left the right (see `_refreshSoon`).
+                this._callTime.remove_transition('opacity');
+                this._callTime.opacity = 255;
+                this._callSign.add_child(this._callTime);
+            }
+        }
+        this._rightSlots.forEach((slot, at) => {
+            const sign = right[at] ?? null;
+            if (slot.child !== sign)
+                this._swap(slot, sign);
+            // Hidden when empty: then it is not measured (see `_fit`).
+            slot.visible = Boolean(sign);
+        });
+        this._tickCall();
         // Paused: the bars rest, dimmed, and the timer's ring, all of it. Eased only to a change: each refresh ran two
         // 200 ms eases to nothing.
         for (const [actor, on, paused] of [[this._bars, playing, PAUSED_OPACITY], [this._ring, pomodoro?.running, PAUSED_OPACITY],
-            [this._secondRing, pomodoro?.running, PAUSED_OPACITY]]) {
+            [this._secondRing, pomodoro?.running, PAUSED_OPACITY], [this._thirdRing, pomodoro?.running, PAUSED_OPACITY],
+            [this._minutes, pomodoro?.running, PAUSED_OPACITY]]) {
             const opacity = on ? 255 : paused;
             if (!restsAt(actor, 'opacity', opacity))
                 actor.ease({opacity, duration: 200});
         }
         // One that was leaving and stays after all (see `_refreshSoon`) comes back; not a cover fading for the
         // next song's, which comes back with it (see `_showNextTrack`).
-        const dimmed = [this._bars, this._ring, this._secondRing];
-        const fading = this._nextTrack !== null || this._songComing ? [this._art, this._secondArt] : [];
+        const dimmed = [this._bars, this._ring, this._secondRing, this._thirdRing, this._minutes];
+        const fading = this._nextTrack !== null || this._songComing ? [this._art, this._secondArt, this._thirdArt] : [];
         for (const sign of stays) {
             if (sign && !dimmed.includes(sign) && !fading.includes(sign) && !restsAt(sign, 'opacity', 255))
                 sign.ease({opacity: 255, duration: 200});
@@ -927,12 +1176,17 @@ export const CompactView = GObject.registerClass({
         this._syncBars();
 
         if (timerActive) {
-            this._ring.color = this._secondRing.color = Theme.semantic(timerColor(pomodoro.phase));
+            const color = Theme.semantic(timerColor(pomodoro.phase));
+            this._ring.color = this._secondRing.color = this._thirdRing.color = color;
+            // Set only when it changes: a style set again restyles the label.
+            const style = `color: rgb(${color.map(c => Math.round(c * 255)).join(', ')});`;
+            if (this._countdown.style !== style)
+                this._countdown.style = style;
             this._refreshRing();
         } else {
             this._cancel('ring');
         }
-        const art = primary === 'music' ? this._art : this._secondArt;
+        const art = primary === 'music' ? this._art : third === 'music' ? this._thirdArt : this._secondArt;
         const track = hasTrack ? `${nowPlaying.title}\n${nowPlaying.artist ?? ''}` : '';
         // The title in the clock's place: only while the song plays and leads, so a pause gives the time back.
         this._showsSong = playing && primary === 'music' && !recording && this._settings.get_boolean('compact-song-title');
@@ -1003,10 +1257,33 @@ export const CompactView = GObject.registerClass({
         this._refresh();
         this._songComing = false;
         const fade = {opacity: 255, delay: SONG_IN_DELAY_MS, duration: SONG_IN_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD};
-        for (const actor of [this._art, this._secondArt])
+        for (const actor of [this._art, this._secondArt, this._thirdArt])
             actor.ease(fade);
         if (this._showsSong)
             this._song.ease(fade);
+    }
+
+    /** A split capsule holding `sign` (or nothing, hidden), faded in as `_swap` does; placed in `_fit`. */
+    _putIn(capsule, sign) {
+        capsule.visible = Boolean(sign);
+        if (capsule.get_first_child() === sign)
+            return;
+        // Out of a capsule, a sign is laid out again by its slot, not where the capsule placed it.
+        for (const old of capsule.get_children()) {
+            capsule.remove_child(old);
+            old.fixed_position_set = false;
+        }
+        if (!sign)
+            return;
+        sign.get_parent()?.remove_child(sign);
+        capsule.add_child(sign);
+        sign.remove_transition('opacity');
+        if (!this.mapped || !St.Settings.get().enable_animations) {
+            sign.opacity = 255;
+            return;
+        }
+        sign.opacity = 0;
+        sign.ease({opacity: 255, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
 
     /** Puts `sign` in `side`, fading in once on screen: one sign giving way to another reads as a change. */
@@ -1050,27 +1327,64 @@ export const CompactView = GObject.registerClass({
     /** The timer's ring, redrawn every few seconds while it shows; its words (for a screen reader) the time left. */
     _refreshRing() {
         const {pomodoro} = this._daemon.state;
-        // Only while one shows: on the left, or the timer second, on the right.
-        const ring = this._lead.child === this._ring ? this._ring : this._right.child === this._secondRing ? this._secondRing : null;
+        // Only while one shows: on the left, or the timer second (on the right or in its capsule), or third.
+        const ring = this._lead.child === this._ring ? this._ring : this._secondRing.get_parent() ? this._secondRing
+            : this._thirdRing.get_parent() ? this._thirdRing : null;
         if (!pomodoro || pomodoro.phase === 'idle' || !this.mapped || !ring) {
             this._cancel('ring');
             return;
         }
         const now = Format.nowMs();
-        // Lit with the time gone, from 12 o'clock clockwise (Ring).
-        ring.progress = 1 - leftOf(pomodoro, now);
+        // Lit with the time left, from 12 o'clock clockwise, its hand at the end: it runs down as a kitchen timer.
+        ring.progress = leftOf(pomodoro, now);
         const remaining = pomodoro.running ? Math.max(0, pomodoro.ends_at_ms - now) : pomodoro.remaining_ms;
         ring.accessible_name = pomodoro.running
             ? _('{phase}, {time} left', {phase: Format.phaseName(pomodoro.phase), time: Format.duration(remaining)})
             : _('{phase}, {time} left, paused', {phase: Format.phaseName(pomodoro.phase), time: Format.duration(remaining)});
+        // To the second, rounded up: "0:01" in the last one. Its figures are all as wide, so only another length
+        // (10:00 to 9:59) is measured again.
+        const shown = this._right.child === this._minutes;
+        const left = Format.duration(Math.ceil(remaining / 1000) * 1000);
+        if (this._countdown.text !== left) {
+            const length = this._countdown.text.length;
+            this._countdown.text = left;
+            if (left.length !== length && shown)
+                this._refit();
+        }
+        // The time left turns each second while it shows; the ring alone (the timer second or third) moves too
+        // slowly to need more than every few.
         if (pomodoro.running)
-            this._later('ring', RING_REFRESH_S * 1000, () => this._refreshRing());
+            this._later('ring', shown ? remaining % 1000 + 20 : RING_REFRESH_S * 1000, () => this._refreshRing());
     }
 
     /** Bars dance only when on screen, the user is here and the song plays. */
     _syncBars() {
         const playing = this.mapped && !this._idle && Playback.isPlaying(this._daemon.state.nowPlaying);
         this._bars.playing = playing;
+        // With Settings' "Bars move with the music", cava runs only while the bars dance on screen.
+        const follows = playing && this._bars.mapped && this._settings.get_boolean('bars-follow-music');
+        if (follows === this._followsMusic)
+            return;
+        this._followsMusic = follows;
+        if (follows)
+            Cava.listen(this._onLevels);
+        else
+            Cava.unlisten(this._onLevels);
+    }
+
+    /** A call's length after its phone, each second while it leads and is on screen. */
+    _tickCall() {
+        if (this._lead.child !== this._callSign || !this.mapped) {
+            this._cancel('call');
+            return;
+        }
+        const elapsedMs = (GLib.get_monotonic_time() - this._call.since) / 1000;
+        const length = this._callTime.text.length;
+        this._callTime.text = Format.duration(elapsedMs);
+        // Longer (9:59 to 10:00): its side is measured again.
+        if (this._callTime.text.length !== length)
+            this._refit();
+        this._later('call', 1000 - (elapsedMs % 1000) + 10, () => this._tickCall());
     }
 
     /** Shows how long the screen has been recording, once a second while on screen. */
@@ -1194,6 +1508,9 @@ export const CompactView = GObject.registerClass({
         this._daemon.disconnect(this._daemonChanged);
         this._settings.disconnect(this._settingsChanged);
         this._settings.disconnect(this._songChanged);
+        this._settings.disconnect(this._barsChanged);
+        this._gone = true;
+        Cava.unlisten(this._onLevels);
         this._settings.disconnect(this._dateChanged);
         this._weatherChanged.forEach(id => this._settings.disconnect(id));
         this._settings.disconnect(this._lyricsChanged);
@@ -1202,9 +1519,10 @@ export const CompactView = GObject.registerClass({
             this._settings.disconnect(id);
         this._privacy.disconnect(this._privacyChanged);
         this._call.disconnect(this._callChanged);
-        // Slots may hold actors that are not currently children.
-        for (const actor of [this._ring, this._art, this._bell, this._recordingDot, this._bars, this._phone, this._micOff, this._assistant, this._serviceDown,
-            this._secondRing, this._secondArt, this._secondPhone, this._secondBell, this._sideWeather, this._pet]) {
+        // Slots may hold actors that are not currently children. (The call's length before its sign, which may hold it.)
+        for (const actor of [this._ring, this._art, this._bell, this._recordingDot, this._bars, this._callTime, this._callSign, this._micOff, this._assistant, this._serviceDown,
+            this._secondRing, this._secondArt, this._secondPhone, this._secondBell, this._sideWeather, this._pet,
+            this._thirdRing, this._thirdArt, this._minutes]) {
             if (!actor.get_parent())
                 actor.destroy();
         }

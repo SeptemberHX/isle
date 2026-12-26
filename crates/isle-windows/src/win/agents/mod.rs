@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! Answering Claude Code and Codex from the island, as GNOME's controller.js does (`_onAgentAsking`,
-//! `_onAgentEvent`, `_syncAgents`, `_hookAgent`): an AI's ask shows at once with Deny, Always and Allow, unless no
-//! one would see it (the island hidden, the screen locked, the AI's own window in front: then it asks in its
-//! terminal); it waits through the island opening and comes back after. Its hooks follow Settings' switches.
-
 pub mod hook;
 mod pipe;
 mod service;
@@ -180,6 +175,20 @@ impl App {
         if turned {
             self.draw_settings();
         }
+        // Cards turned off while one waits: back to its AI (an ask's id is its AI's, then its number: service.rs).
+        let passed: Vec<String> = self
+            .agents
+            .windows
+            .keys()
+            .filter(|id| {
+                id.rsplit_once('-')
+                    .is_some_and(|(ai, _)| !agents::asks_here(&self.settings, ai))
+            })
+            .cloned()
+            .collect();
+        for id in passed {
+            self.pass(&id);
+        }
     }
 
     /// The island closed: asks it kept while open come back.
@@ -225,7 +234,7 @@ impl App {
         self.agent_withdrawn(id);
     }
 
-    /// Claude Code, Codex or Grok needs the user, or is done (`_onAgentEvent`).
+    /// Claude Code or Codex needs the user, or is done (`_onAgentEvent`).
     fn agent_event(&mut self, event: Event) {
         if !self.alerts_on(&event.provider) {
             return;
@@ -320,9 +329,8 @@ impl App {
         self.agents_post(alert, false);
     }
 
-    /// Claude Code or Codex asks a permission: an alert to answer it, unless the user would not see it (its
-    /// window in front, the island hidden, the screen locked, its alerts off); then it asks in its own terminal
-    /// (`_onAgentAsking`).
+    /// Claude Code or Codex asks a permission: an alert to answer it, unless the user would not see it (its window in
+    /// front, the island hidden, the screen locked, its alerts or its cards off); then it asks in its own terminal.
     fn agent_asking(&mut self, request: Request) {
         let now = Instant::now();
         self.agents
@@ -332,7 +340,7 @@ impl App {
             .asked_at
             .insert(format!("{}:{}", request.provider, request.session), now);
         let window = agent_window(&request.pids, &request.project);
-        let unseen = !self.alerts_on(&request.provider)
+        let unseen = !agents::asks_here(&self.settings, &request.provider)
             || self.island.hidden
             || locked()
             || (window.is_some() && window == Some(unsafe { GetForegroundWindow() }));
@@ -519,7 +527,7 @@ impl App {
         }
     }
 
-    /// Whether alerts are on for `provider`. Grok runs Claude's hooks, so it follows Claude's switch.
+    /// Whether alerts are on for `provider`.
     fn alerts_on(&self, provider: &str) -> bool {
         match provider {
             "codex" => self.settings.agent_alerts_codex,
@@ -622,9 +630,8 @@ fn locked() -> bool {
     locked.unwrap_or(false)
 }
 
-/// The window (a terminal, an editor) the agent runs in: one of the hook's parent processes' (`pids`), the one
-/// naming the project if that process has several; else the latest whose title names the project. None when
-/// unsure, so nothing is held back or sent there by mistake (`_agentWindow`).
+/// The window (a terminal, an editor) the agent runs in: one of the hook's parent processes' (`pids`), the one naming
+/// the project if that process has several; else the latest whose title names the project.
 fn agent_window(pids: &[u32], project: &str) -> Option<HWND> {
     let mut windows: Vec<(HWND, u32, String)> = Vec::new();
     unsafe {

@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zickrian
 
-//! Lyrics from LRCLIB (<https://lrclib.net>), a free database of synced lyrics, and for the songs it has
-//! none for from NetEase Cloud Music and QQ Music (lyrics_cn.rs); cached on disk so each song is only
-//! looked up once (a song without any, once a week). With Settings' say, a song none of them has is
-//! looked up with [`super::netease`] too.
-
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
