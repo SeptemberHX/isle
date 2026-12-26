@@ -161,6 +161,10 @@ export const UnreadBubbles = GObject.registerClass({
         this._center = center;
         this._bubbles = [];
         this._wanted = false;
+        this._shown = false;
+        // The shell shows chrome it hid over a full-screen window, or for the Overview, again as that ends
+        // (trackFullscreen), however it was left: not shown, it stays hidden.
+        this.connect('notify::visible', () => this.visible && !this._shown && this._putAway());
         this._attention = new Attention(() => this._update());
         this._handlers = ['changed', 'seen-changed', 'updated'].map(signal => center.connect(signal, () => this._update()));
         this.connect('destroy', () => {
@@ -200,8 +204,8 @@ export const UnreadBubbles = GObject.registerClass({
         this.emit('filter-changed');
     }
 
-    /** Not shown, it takes no pointer: the shell shows chrome it hid over a full-screen window again as that ends
-     * (trackFullscreen), faded out as it is, and a reach nobody sees would count as the island's (`addCompanion`). */
+    /** Not shown (fading out, say), it takes no pointer: a reach nobody sees would count as the island's
+     * (`addCompanion`). */
     vfunc_pick(context) {
         if (this._shown)
             super.vfunc_pick(context);
@@ -220,12 +224,18 @@ export const UnreadBubbles = GObject.registerClass({
                 this.opacity = 255;
         } else if (this.visible) {
             if (animate)
-                // Hidden however the fade ends, unless shown again meanwhile.
+                // Hidden however the fade ends (cut short too: faded out, so it can't come back half seen),
+                // unless shown again meanwhile.
                 this.ease({opacity: 0, duration: FADE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-                    onStopped: () => !this._shown && this.hide()});
+                    onStopped: () => !this._shown && this._putAway()});
             else
-                this.hide();
+                this._putAway();
         }
+    }
+
+    _putAway() {
+        this.opacity = 0;
+        this.hide();
     }
 
     /** Its width once shown, in stage pixels: the icon and the capsule's padding. */
